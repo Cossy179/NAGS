@@ -34,3 +34,7 @@ training.log
 
 # Local experiment outputs (match logs, candidate networks, data)
 /runs/
+
+# Browser build output copied into web/ for local testing
+/web/nags.js
+/web/nags.wasm

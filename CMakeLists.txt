@@ -25,7 +25,9 @@ if(NAGS_TUNE)
   add_compile_definitions(NAGS_TUNE=1)
 endif()
 
-find_package(Threads REQUIRED)
+if(NOT EMSCRIPTEN)
+  find_package(Threads REQUIRED)
+endif()
 
 # MSVC threads get the executable's stack reserve (1 MB by default); deep
 # searches (128 plies of negamax and quiescence frames) need more.
@@ -47,7 +49,9 @@ endfunction()
 add_library(fathom STATIC third_party/fathom/tbprobe.c)
 set_source_files_properties(third_party/fathom/tbprobe.c PROPERTIES LANGUAGE CXX)
 target_include_directories(fathom PUBLIC third_party/fathom)
-target_link_libraries(fathom PUBLIC Threads::Threads)
+if(NOT EMSCRIPTEN)
+  target_link_libraries(fathom PUBLIC Threads::Threads)
+endif()
 if(MSVC)
   target_compile_definitions(fathom PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
 endif()
@@ -66,6 +70,35 @@ add_custom_command(OUTPUT ${NAGS_EMBEDDED_NET}
     -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/embed_net.cmake
   DEPENDS ${embed_depends}
   COMMENT "Embedding NNUE network")
+
+# Browser build (emcmake cmake): single-threaded nags_enhanced as WebAssembly
+# for the web/ front end. No sockets (Python services), no threads, no tests.
+if(EMSCRIPTEN)
+  add_library(nags_core STATIC
+    src/Board.cpp
+    src/FastBoard.cpp
+    src/TT.cpp
+    src/Uci.cpp
+    src/Syzygy.cpp
+    src/Nnue.cpp
+    ${NAGS_EMBEDDED_NET}
+  )
+  target_include_directories(nags_core PUBLIC src)
+  target_compile_definitions(nags_core PUBLIC NAGS_NNUE_HIDDEN=${NAGS_NNUE_HIDDEN})
+  target_compile_options(nags_core PUBLIC -msimd128)
+  target_link_libraries(nags_core PRIVATE fathom)
+  nags_warnings(nags_core)
+
+  add_executable(nags_wasm src/wasm_main.cpp)
+  target_link_libraries(nags_wasm PRIVATE nags_core)
+  nags_warnings(nags_wasm)
+  set_target_properties(nags_wasm PROPERTIES OUTPUT_NAME nags SUFFIX .js)
+  target_link_options(nags_wasm PRIVATE
+    -sMODULARIZE=1 -sEXPORT_NAME=createNags -sENVIRONMENT=worker,node
+    -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=4MB
+    -sEXPORTED_FUNCTIONS=_main,_nags_command -sEXPORTED_RUNTIME_METHODS=ccall)
+  return()
+endif()
 
 # Code shared by every engine: boards, transposition table, UCI front end,
 # tablebases, NNUE, networking for the Python services.
