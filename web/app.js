@@ -1,0 +1,626 @@
+// NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
+// UCI; chess.js keeps the game record and move legality on this side.
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
+
+const $ = (id) => document.getElementById(id);
+const FILES = 'abcdefgh';
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const START_COUNT = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+const pieceImg = (c, t) => `pieces/${c}${t.toUpperCase()}.svg`;
+
+const store = {
+  get(k, d) { try { return localStorage.getItem('nags.' + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('nags.' + k, v); } catch { /* private mode */ } },
+};
+
+// ---------------------------------------------------------------- state
+const game = new Chess();
+let human = 'w';
+let flipped = false;
+let selected = null;
+let ready = false;
+let moveMs = +store.get('ms', 500);
+let soundOn = store.get('sound', '1') === '1';
+let evalHistory = []; // { ply, cp } from White's point of view
+let lastEval = null;  // { cp } or { mate }
+let pending = [];     // searches sent to the engine, oldest first: { kind, fen, stale }
+let drag = null;
+let reviewing = false;
+
+const engineColor = () => (human === 'w' ? 'b' : 'w');
+const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
+
+// ---------------------------------------------------------------- engine
+const engine = new Worker('engine-worker.js');
+const send = (cmd) => engine.postMessage(cmd);
+engine.onmessage = (e) => onEngineLine(e.data);
+send('uci');
+send('setoption name Hash value 64');
+send('isready');
+
+function startSearch(kind, ms) {
+  pending.push({ kind, fen: game.fen(), stale: false });
+  const moves = game.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? '')).join(' ');
+  send(`position startpos${moves ? ' moves ' + moves : ''}`);
+  send(`go movetime ${ms}`);
+}
+
+function abandonSearches() {
+  pending.forEach((p) => (p.stale = true));
+  clearArrows();
+}
+
+function onEngineLine(line) {
+  if (line === 'readyok' && !ready) {
+    ready = true;
+    $('loader').classList.add('gone');
+    $('enginePill').classList.add('ready');
+    $('enginePillText').textContent = 'Engine ready';
+    refresh();
+    maybeEngineMove();
+    return;
+  }
+  const head = pending[0];
+  if (line.startsWith('info depth') && head && !head.stale) {
+    const m = line.match(/depth (\d+).*?score (cp|mate) (-?\d+).*?nodes (\d+).*?nps (\d+).*? pv (.*)$/);
+    if (m) onInfo(head, +m[1], m[2], +m[3], +m[4], +m[5], m[6].split(' '));
+  } else if (line.startsWith('bestmove')) {
+    const search = pending.shift();
+    const uci = line.split(' ')[1];
+    if (!search || search.stale || !uci || uci === '(none)') {
+      refresh();
+      maybeEngineMove();
+      return;
+    }
+    if (search.kind === 'hint') {
+      drawArrow(uci.slice(0, 2), uci.slice(2, 4), 'hint');
+      select(uci.slice(0, 2));
+      refresh();
+    } else {
+      clearArrows();
+      if (lastEval) evalHistory.push({ ply: game.history().length + 1, cp: evalToCp(lastEval) });
+      const move = game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+      afterMove(move, false);
+    }
+  }
+}
+
+function onInfo(search, depth, kind, score, nodes, nps, pv) {
+  // Scores are for the side to move in the searched position.
+  const stm = search.fen.split(' ')[1];
+  const sign = stm === 'w' ? 1 : -1;
+  if (search.kind === 'move') {
+    lastEval = kind === 'mate' ? { mate: score * sign } : { cp: score * sign };
+    showEval(lastEval);
+    if (pv[0]) drawArrow(pv[0].slice(0, 2), pv[0].slice(2, 4), 'engine');
+  }
+  $('anDepth').textContent = depth;
+  $('anNodes').textContent = fmtNum(nodes);
+  $('nps').textContent = `${fmtNum(nps)} n/s`;
+  const pvBox = $('pv');
+  const san = pvToSan(search.fen, pv.slice(0, 10));
+  const stmNo = +search.fen.split(' ')[5];
+  let html = '', n = stmNo, white = stm === 'w';
+  san.forEach((s, i) => {
+    const prefix = white ? `${n}.` : i === 0 ? `${n}…` : '';
+    html += `<span>${prefix}${s}</span>`;
+    if (!white) n++;
+    white = !white;
+  });
+  pvBox.innerHTML = html;
+}
+
+function pvToSan(fen, pv) {
+  const c = new Chess(fen);
+  const out = [];
+  for (const u of pv) {
+    try { out.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); } catch { break; }
+  }
+  return out;
+}
+
+const fmtNum = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(0) + 'k' : String(n));
+const evalToCp = (e) => ('mate' in e ? Math.sign(e.mate) * 2000 : e.cp);
+const evalFrac = (e) => ('mate' in e ? (e.mate > 0 ? 1 : 0) : 1 / (1 + Math.exp(-e.cp / 280)));
+
+function showEval(e) {
+  const txt = 'mate' in e ? `M${Math.abs(e.mate)}` : (Math.abs(e.cp) / 100).toFixed(1);
+  const sc = $('anScore');
+  sc.textContent = 'mate' in e ? `${e.mate > 0 ? '+' : '−'}M${Math.abs(e.mate)}` : `${e.cp >= 0 ? '+' : '−'}${(Math.abs(e.cp) / 100).toFixed(2)}`;
+  sc.className = 'an-score ' + (evalToCp(e) >= 0 ? 'pos' : 'neg');
+  const frac = evalFrac(e);
+  $('evalfill').style.height = `${frac * 100}%`;
+  const et = $('evaltxt');
+  et.textContent = txt;
+  // The number sits on the side that is ahead.
+  const whiteAhead = frac >= 0.5;
+  et.classList.toggle('top', whiteAhead === flipped);
+}
+
+// ---------------------------------------------------------------- board
+const squaresEl = $('squares');
+const piecesEl = $('pieces');
+const arrowsEl = $('arrows');
+let pieceEls = new Map(); // square -> element
+
+function sqToXY(sq) {
+  const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
+  return flipped ? { x: 7 - f, y: r } : { x: f, y: 7 - r };
+}
+function xyToSq(x, y) {
+  return flipped ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y);
+}
+function place(el, sq) {
+  const { x, y } = sqToXY(sq);
+  el.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+}
+
+function buildSquares() {
+  squaresEl.innerHTML = '';
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const sq = xyToSq(x, y);
+      const el = document.createElement('div');
+      const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
+      el.className = 'sq' + ((f + r) % 2 === 0 ? ' d' : '');
+      el.dataset.sq = sq;
+      if (y === 7) el.insertAdjacentHTML('beforeend', `<span class="coord f">${sq[0]}</span>`);
+      if (x === 0) el.insertAdjacentHTML('beforeend', `<span class="coord r">${sq[1]}</span>`);
+      squaresEl.append(el);
+    }
+  }
+}
+
+function makePiece(c, t, sq) {
+  const el = document.createElement('div');
+  el.className = 'pc nomove';
+  el.style.backgroundImage = `url(${pieceImg(c, t)})`;
+  el.dataset.p = c + t;
+  place(el, sq);
+  piecesEl.append(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('nomove')));
+  return el;
+}
+
+// Rebuilds the piece layer from the game (new game, undo).
+function rebuildPieces(fade) {
+  piecesEl.innerHTML = '';
+  pieceEls = new Map();
+  piecesEl.classList.toggle('fadein', !!fade);
+  let i = 0;
+  for (const row of game.board()) {
+    for (const p of row) {
+      if (!p) continue;
+      const el = makePiece(p.color, p.type, p.square);
+      if (fade) el.style.animationDelay = `${(i++ % 16) * 18}ms`;
+      pieceEls.set(p.square, el);
+    }
+  }
+  if (fade) setTimeout(() => piecesEl.classList.remove('fadein'), 900);
+}
+
+// Animates one move on the piece layer.
+function animateMove(move, instant) {
+  const el = pieceEls.get(move.from);
+  if (!el) return rebuildPieces();
+  const capSq = move.flags.includes('e') ? move.to[0] + move.from[1] : move.to;
+  const victim = move.captured ? pieceEls.get(capSq) : null;
+  if (victim) {
+    pieceEls.delete(capSq);
+    victim.classList.add('dying');
+    setTimeout(() => victim.remove(), 300);
+  }
+  pieceEls.delete(move.from);
+  pieceEls.set(move.to, el);
+  if (instant) el.classList.add('nomove');
+  place(el, move.to);
+  el.style.zIndex = 3;
+  setTimeout(() => { el.style.zIndex = ''; el.classList.remove('nomove'); }, 280);
+  if (move.flags.includes('k') || move.flags.includes('q')) {
+    const r = move.from[1];
+    const [rf, rt] = move.flags.includes('k') ? ['h' + r, 'f' + r] : ['a' + r, 'd' + r];
+    const rook = pieceEls.get(rf);
+    if (rook) { pieceEls.delete(rf); pieceEls.set(rt, rook); place(rook, rt); }
+  }
+  if (move.promotion) {
+    setTimeout(() => {
+      el.style.backgroundImage = `url(${pieceImg(move.color, move.promotion)})`;
+      el.classList.add('born');
+    }, instant ? 0 : 200);
+  }
+}
+
+function decorate() {
+  const last = game.history({ verbose: true }).at(-1);
+  const targets = selected ? game.moves({ square: selected, verbose: true }) : [];
+  for (const el of squaresEl.children) {
+    const sq = el.dataset.sq;
+    const p = game.get(sq);
+    el.classList.toggle('last', !!last && (sq === last.from || sq === last.to));
+    el.classList.toggle('sel', sq === selected);
+    const t = targets.find((m) => m.to === sq);
+    el.classList.toggle('tgt', !!t);
+    el.classList.toggle('cap', !!t && (!!p || t.flags.includes('e')));
+    el.classList.toggle('check', !!p && p.type === 'k' && p.color === game.turn() && game.inCheck());
+  }
+}
+
+// ---------------------------------------------------------------- arrows
+function clearArrows(kind) {
+  arrowsEl.querySelectorAll(kind ? `polygon.${kind}` : 'polygon').forEach((n) => n.remove());
+}
+function drawArrow(from, to, kind) {
+  clearArrows(kind);
+  const a = sqToXY(from), b = sqToXY(to);
+  const x1 = a.x * 100 + 50, y1 = a.y * 100 + 50, x2 = b.x * 100 + 50, y2 = b.y * 100 + 50;
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const tipX = x2 - ux * 14, tipY = y2 - uy * 14;
+  const hx = tipX - ux * 38, hy = tipY - uy * 38;
+  const sx = x1 + ux * 22, sy = y1 + uy * 22;
+  const w = 9, hw = 25;
+  const pts = [
+    [sx + nx * w, sy + ny * w], [hx + nx * w, hy + ny * w], [hx + nx * hw, hy + ny * hw], [tipX, tipY],
+    [hx - nx * hw, hy - ny * hw], [hx - nx * w, hy - ny * w], [sx - nx * w, sy - ny * w],
+  ];
+  const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  poly.setAttribute('points', pts.map((p) => p.join(',')).join(' '));
+  poly.setAttribute('class', kind);
+  arrowsEl.append(poly);
+}
+
+// ---------------------------------------------------------------- input
+const boardEl = $('board');
+const ghost = $('ghost');
+
+function squareAt(ev) {
+  const r = boardEl.getBoundingClientRect();
+  const x = Math.floor(((ev.clientX - r.left) / r.width) * 8);
+  const y = Math.floor(((ev.clientY - r.top) / r.height) * 8);
+  if (x < 0 || x > 7 || y < 0 || y > 7) return null;
+  return xyToSq(x, y);
+}
+const canMove = () => ready && !reviewing && !game.isGameOver() && game.turn() === human && !activeMoveSearch();
+const isTarget = (from, to) => !!from && game.moves({ square: from, verbose: true }).some((m) => m.to === to);
+
+function select(sq) {
+  selected = sq;
+  decorate();
+}
+
+boardEl.addEventListener('pointerdown', (ev) => {
+  unlockAudio();
+  if (!canMove()) return;
+  const sq = squareAt(ev);
+  if (!sq) return;
+  if (selected && isTarget(selected, sq)) {
+    tryMove(selected, sq, false);
+    return;
+  }
+  const p = game.get(sq);
+  if (p && p.color === human) {
+    const wasSelected = selected === sq;
+    select(sq);
+    const el = pieceEls.get(sq);
+    drag = { from: sq, el, wasSelected, moved: false, startX: ev.clientX, startY: ev.clientY };
+    boardEl.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  } else {
+    select(null);
+  }
+});
+
+boardEl.addEventListener('pointermove', (ev) => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) < 4) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    ghost.style.backgroundImage = drag.el.style.backgroundImage;
+    ghost.style.display = 'block';
+    drag.el.classList.add('dragging');
+  }
+  const r = boardEl.getBoundingClientRect();
+  ghost.style.left = `${ev.clientX - r.left}px`;
+  ghost.style.top = `${ev.clientY - r.top}px`;
+  const sq = squareAt(ev);
+  for (const el of squaresEl.children) el.classList.toggle('hover', el.dataset.sq === sq && isTarget(drag.from, sq));
+});
+
+function endDrag(ev, cancelled) {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  ghost.style.display = 'none';
+  d.el.classList.remove('dragging');
+  for (const el of squaresEl.children) el.classList.remove('hover');
+  if (cancelled || !d.moved) {
+    if (!d.moved && d.wasSelected) select(null); // second tap on the same piece deselects
+    return;
+  }
+  const to = squareAt(ev);
+  if (to && isTarget(d.from, to)) tryMove(d.from, to, true);
+}
+boardEl.addEventListener('pointerup', (ev) => endDrag(ev, false));
+boardEl.addEventListener('pointercancel', (ev) => endDrag(ev, true));
+
+async function tryMove(from, to, instant) {
+  const opts = game.moves({ square: from, verbose: true }).filter((m) => m.to === to);
+  if (!opts.length) return;
+  let promotion;
+  if (opts[0].promotion) {
+    promotion = await askPromotion();
+    if (!promotion) return;
+  }
+  clearArrows();
+  const move = game.move({ from, to, promotion });
+  afterMove(move, instant);
+}
+
+function askPromotion() {
+  return new Promise((resolve) => {
+    const row = $('promoRow');
+    row.innerHTML = '';
+    for (const t of ['q', 'r', 'b', 'n']) {
+      const b = document.createElement('button');
+      b.innerHTML = `<img src="${pieceImg(human, t)}" alt="${t}">`;
+      b.onclick = () => { $('promo').hidden = true; resolve(t); };
+      row.append(b);
+    }
+    $('promo').onclick = (e) => { if (e.target === $('promo')) { $('promo').hidden = true; resolve(null); } };
+    $('promo').hidden = false;
+  });
+}
+
+function afterMove(move, instant) {
+  selected = null;
+  animateMove(move, instant);
+  playSound(move);
+  refresh();
+  if (game.isGameOver()) setTimeout(showGameOver, 450);
+  else maybeEngineMove();
+}
+
+function maybeEngineMove() {
+  if (!ready || reviewing || game.isGameOver() || game.turn() === human || activeMoveSearch()) return;
+  startSearch('move', moveMs);
+  refresh();
+}
+
+// ---------------------------------------------------------------- panels
+function refresh() {
+  decorate();
+  const thinking = activeMoveSearch();
+  $('thinking').classList.toggle('on', thinking);
+  $('topPlayer').classList.toggle('turn', ready && !game.isGameOver() && game.turn() === engineColor());
+  $('bottomPlayer').classList.toggle('turn', ready && !game.isGameOver() && game.turn() === human);
+  document.querySelector('.play').classList.toggle('swapped', flipped !== (human === 'b'));
+  $('evalbar').classList.toggle('flipped', flipped);
+  if (lastEval) showEval(lastEval);
+
+  let s, sub;
+  if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
+  else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
+  else if (game.isGameOver()) { s = 'Draw'; sub = drawReason(); }
+  else if (thinking) { s = 'NAGS is thinking'; sub = `Searching for ${(moveMs / 1000).toFixed(1)} s`; }
+  else { s = game.inCheck() ? 'Check! Your move' : 'Your move'; sub = `You play ${human === 'w' ? 'White' : 'Black'} · drag or tap a piece`; }
+  const st = $('status');
+  if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
+  $('substatus').textContent = sub;
+
+  $('undoBtn').disabled = !ready || game.history().length === 0;
+  $('hintBtn').disabled = !canMove();
+
+  renderMoves();
+  renderCaptures();
+  renderGraph();
+}
+
+function drawReason() {
+  if (game.isStalemate()) return 'Stalemate';
+  if (game.isThreefoldRepetition()) return 'Threefold repetition';
+  if (game.isInsufficientMaterial()) return 'Insufficient material';
+  return 'Fifty-move rule';
+}
+
+function renderMoves() {
+  const hist = game.history();
+  const ol = $('moves');
+  let html = '';
+  for (let i = 0; i < hist.length; i += 2) {
+    const cur = (j) => (j === hist.length - 1 ? ' cur' : '');
+    html += `<li><span class="n">${i / 2 + 1}.</span><span class="m${cur(i)}">${hist[i]}</span><span class="m${cur(i + 1)}">${hist[i + 1] ?? ''}</span></li>`;
+  }
+  ol.innerHTML = html;
+  ol.scrollTop = ol.scrollHeight;
+  $('opening').textContent = hist.length ? `${hist.length} ply` : '';
+}
+
+function renderCaptures() {
+  const count = { w: {}, b: {} };
+  for (const row of game.board()) for (const p of row) if (p) count[p.color][p.type] = (count[p.color][p.type] ?? 0) + 1;
+  const material = (c) => Object.entries(count[c]).reduce((s, [t, n]) => s + VALUE[t] * n, 0);
+  const capsOf = (c) => { // pieces that colour `c` has taken
+    const opp = c === 'w' ? 'b' : 'w';
+    let html = '', first = true;
+    for (const t of ['q', 'r', 'b', 'n', 'p']) {
+      const missing = Math.max(0, START_COUNT[t] - (count[opp][t] ?? 0));
+      for (let i = 0; i < missing; i++) {
+        html += `<img src="${pieceImg(opp, t)}" alt=""${i === 0 && !first ? ' class="gap"' : ''}>`;
+        first = false;
+      }
+    }
+    const diff = material(c) - material(opp);
+    if (diff > 0) html += `<span class="adv">+${diff}</span>`;
+    return html;
+  };
+  const setCaps = (el, html) => { if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } };
+  setCaps($('topCaps'), capsOf(engineColor()));
+  setCaps($('botCaps'), capsOf(human));
+}
+
+function renderGraph() {
+  const g = $('graph');
+  const W = 300, H = 80;
+  const plies = Math.max(20, game.history().length);
+  const pts = [{ ply: 0, cp: 20 }, ...evalHistory.filter((p) => p.ply <= game.history().length)];
+  const y = (cp) => H * (1 - 1 / (1 + Math.exp(-cp / 280)));
+  const x = (ply) => (ply / plies) * W;
+  let d = `M0 ${H}`;
+  for (const p of pts) d += ` L${x(p.ply).toFixed(1)} ${y(p.cp).toFixed(1)}`;
+  d += ` L${x(pts.at(-1).ply).toFixed(1)} ${H} Z`;
+  const last = pts.at(-1);
+  g.innerHTML = `<line class="zero" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="area" d="${d}"/>` +
+    (pts.length > 1 ? `<circle class="dot" cx="${x(last.ply)}" cy="${y(last.cp)}" r="3"/>` : '');
+}
+
+// ---------------------------------------------------------------- sound
+let actx = null;
+function unlockAudio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { /* no audio */ } }
+  if (actx?.state === 'suspended') actx.resume();
+}
+function tone(freq, t0, dur, vol, type = 'triangle') {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, actx.currentTime + t0);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.6, actx.currentTime + t0 + dur);
+  g.gain.setValueAtTime(vol, actx.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t0 + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(actx.currentTime + t0);
+  o.stop(actx.currentTime + t0 + dur + 0.02);
+}
+function playSound(move) {
+  if (!soundOn || !actx) return;
+  if (game.isCheckmate()) { tone(523, 0, .18, .2); tone(659, .12, .18, .2); tone(784, .24, .35, .22); }
+  else if (game.inCheck()) { tone(880, 0, .12, .16, 'square'); tone(660, .08, .14, .12, 'square'); }
+  else if (move.captured) { tone(240, 0, .09, .35); tone(170, .05, .12, .3); }
+  else tone(310, 0, .08, .3);
+}
+
+// ---------------------------------------------------------------- game over
+function showGameOver() {
+  const won = game.isCheckmate() && game.turn() !== human;
+  const lost = game.isCheckmate() && game.turn() === human;
+  $('overIcon').innerHTML = won ? `<img src="${pieceImg(human, 'k')}" alt="">`
+    : lost ? `<img src="${pieceImg(engineColor(), 'n')}" alt="">`
+    : `<img src="pieces/wK.svg" alt="" style="width:44px"><img src="pieces/bK.svg" alt="" style="width:44px;margin-left:-14px">`;
+  $('overTitle').textContent = won ? 'You won!' : lost ? 'NAGS wins' : 'Draw';
+  $('overText').textContent = won ? `Checkmate in ${Math.ceil(game.history().length / 2)} moves. Try a stronger level.`
+    : lost ? 'Checkmate. Take another shot, or drop the strength a level.' : drawReason();
+  $('over').hidden = false;
+  if (won) confetti();
+}
+$('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
+$('reviewBtn').onclick = () => { $('over').hidden = true; };
+
+function confetti() {
+  const cv = $('confetti'), ctx = cv.getContext('2d');
+  const dpr = devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+  const colors = ['#d5fa80', '#ffffff', '#8fc24a', '#ffb347', '#6fd3ff'];
+  const parts = Array.from({ length: 160 }, () => ({
+    x: innerWidth / 2, y: innerHeight / 2 - 60, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
+    w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+    c: colors[(Math.random() * colors.length) | 0],
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of parts) {
+      p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (t - t0 < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })(t0);
+}
+
+// ---------------------------------------------------------------- controls
+function newGame() {
+  abandonSearches();
+  const choice = document.querySelector('#colors .on').dataset.c;
+  human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
+  flipped = human === 'b';
+  game.reset();
+  selected = null; lastEval = null; evalHistory = []; reviewing = false;
+  send('ucinewgame');
+  $('anScore').textContent = '—'; $('anScore').className = 'an-score';
+  $('anDepth').textContent = '–'; $('anNodes').textContent = '–'; $('nps').textContent = ''; $('pv').innerHTML = '';
+  $('evalfill').style.height = '50%'; $('evaltxt').textContent = '0.0';
+  buildSquares();
+  rebuildPieces(true);
+  refresh();
+  maybeEngineMove();
+}
+
+$('newBtn').onclick = () => { unlockAudio(); newGame(); };
+$('flipBtn').onclick = () => {
+  flipped = !flipped;
+  buildSquares();
+  for (const [sq, el] of pieceEls) place(el, sq);
+  clearArrows();
+  refresh();
+};
+$('undoBtn').onclick = () => {
+  if (activeMoveSearch()) {
+    abandonSearches();
+    game.undo();
+  } else {
+    abandonSearches();
+    game.undo();
+    if (game.turn() !== human && game.history().length) game.undo();
+  }
+  const n = game.history().length;
+  evalHistory = evalHistory.filter((p) => p.ply <= n);
+  lastEval = evalHistory.length ? { cp: evalHistory.at(-1).cp } : null;
+  selected = null;
+  rebuildPieces(false);
+  refresh();
+  maybeEngineMove();
+};
+$('hintBtn').onclick = () => {
+  if (!canMove() || pending.some((p) => !p.stale)) return;
+  $('substatus').textContent = 'Looking for a good move…';
+  startSearch('hint', Math.min(Math.max(moveMs, 500), 1500));
+};
+$('soundBtn').onclick = () => {
+  soundOn = !soundOn;
+  store.set('sound', soundOn ? '1' : '0');
+  $('soundBtn').classList.toggle('muted', !soundOn);
+  unlockAudio();
+};
+
+function segment(id, onPick) {
+  const box = $(id);
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    onPick(b);
+  });
+}
+segment('levels', (b) => {
+  moveMs = +b.dataset.ms;
+  store.set('ms', moveMs);
+  $('levelBadge').textContent = b.dataset.name;
+  refresh();
+});
+segment('colors', () => {});
+segment('themes', (b) => { document.documentElement.dataset.theme = b.dataset.t; store.set('theme', b.dataset.t); });
+
+// Restore preferences.
+for (const b of document.querySelectorAll('#levels button')) {
+  const on = +b.dataset.ms === moveMs;
+  b.classList.toggle('on', on);
+  if (on) $('levelBadge').textContent = b.dataset.name;
+}
+const theme = store.get('theme', 'sage');
+document.documentElement.dataset.theme = theme;
+document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.t === theme));
+$('soundBtn').classList.toggle('muted', !soundOn);
+
+buildSquares();
+rebuildPieces(true);
+refresh();
