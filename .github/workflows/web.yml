@@ -1,0 +1,50 @@
+# Builds the WebAssembly engine and publishes web/ to GitHub Pages.
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+name: Web (WASM)
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['src/**', 'nets/**', 'third_party/**', 'cmake/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['src/**', 'nets/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.10
+      - name: Build
+        run: |
+          emcmake cmake -S . -B build-wasm
+          cmake --build build-wasm -j
+      - name: Smoke test
+        run: node tests/wasm/smoke.mjs build-wasm/nags.js
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp web/* build-wasm/nags.js build-wasm/nags.wasm site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

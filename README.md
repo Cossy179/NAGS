@@ -135,6 +135,18 @@ Run `uci` for the full live option list.
 
 </details>
 
+### In the browser
+
+`nags_enhanced` also builds to WebAssembly (single-threaded, no Syzygy) for the play page in `web/`:
+
+```bash
+emcmake cmake -S . -B build-wasm && cmake --build build-wasm
+node tests/wasm/smoke.mjs build-wasm/nags.js          # headless check
+cp build-wasm/nags.js build-wasm/nags.wasm web/ && python3 -m http.server -d web
+```
+
+`.github/workflows/web.yml` builds it and publishes the page to GitHub Pages (enable Pages with source "GitHub Actions").
+
 ## Measured progress
 
 <div align="center">
