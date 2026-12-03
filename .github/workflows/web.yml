@@ -30,7 +30,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p site
-          cp web/* build-wasm/nags.js build-wasm/nags.wasm site/
+          cp -r web/* build-wasm/nags.js build-wasm/nags.wasm site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
