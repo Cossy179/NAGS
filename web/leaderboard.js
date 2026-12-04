@@ -77,6 +77,8 @@ function renderProfile() {
   const card = $('profile');
   card.hidden = false;
   if (!player) {
+    // Preserve nickname input and validation errors across leaderboard refreshes.
+    if (card.querySelector('#joinForm')) return;
     card.innerHTML = `
       <div class="label">Join the leaderboard</div>
       <form class="join" id="joinForm">

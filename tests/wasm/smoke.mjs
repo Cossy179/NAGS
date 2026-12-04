@@ -1,6 +1,7 @@
 // Smoke test for the browser build: node tests/wasm/smoke.mjs build-wasm/nags.js
 import { createRequire } from 'module';
 import path from 'path';
+import './leaderboard.mjs';
 const require = createRequire(import.meta.url);
 const createNags = require(path.resolve(process.argv[2] ?? 'build-wasm/nags.js'));
 const lines = [];
