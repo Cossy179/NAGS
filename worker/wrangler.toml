@@ -11,5 +11,5 @@ SIGNUPS_PER_IP_PER_DAY = "5"
 [[d1_databases]]
 binding = "DB"
 database_name = "nags-leaderboard"
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "af2b9a35-6d3d-4523-a61d-95a8e0ec4205"
 migrations_dir = "migrations"
