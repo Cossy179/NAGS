@@ -81,6 +81,8 @@
       <div class="substatus" id="substatus">Downloading the 1.9 MB WebAssembly engine</div>
     </div>
 
+    <div class="card profile" id="profile" hidden></div>
+
     <div class="card">
       <div class="label">Strength</div>
       <div class="seg" id="levels">
@@ -102,6 +104,8 @@
           <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Hint</button>
         <button class="btn" id="undoBtn" title="Take back">
           <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+        <button class="btn" id="resignBtn" title="Resign">
+          <svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Resign</button>
         <button class="btn" id="flipBtn" title="Flip board">
           <svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Flip</button>
       </div>
@@ -137,6 +141,36 @@
   </aside>
 </main>
 
+<section class="lb" id="leaderboard" hidden>
+  <div class="lb-head">
+    <div>
+      <h2>Leaderboard <span class="live-dot" title="Updates live"></span></h2>
+      <p class="dim" id="lbUpdated">Loading…</p>
+    </div>
+    <div class="scoreline" id="scoreline"></div>
+  </div>
+  <div class="lb-tabs" id="lbTabs">
+    <button data-tab="winners" class="on">Top players</button>
+    <button data-tab="losers">Most defeats</button>
+    <button data-tab="recent">Live feed</button>
+  </div>
+  <div class="lb-grid">
+    <div class="card lb-col" data-col="winners">
+      <div class="label row">Top players <span class="dim">points</span></div>
+      <ol class="lb-list" id="lbWinners"></ol>
+    </div>
+    <div class="card lb-col" data-col="losers">
+      <div class="label row">Most defeats <span class="dim">losses</span></div>
+      <ol class="lb-list" id="lbLosers"></ol>
+    </div>
+    <div class="card lb-col" data-col="recent">
+      <div class="label row">Live feed <span class="dim" id="lbLive"></span></div>
+      <ul class="feed" id="lbFeed"></ul>
+    </div>
+  </div>
+  <p class="lb-note dim">A win scores 1 point at Casual, 2 at Club, 4 at Expert and 8 at Master; a draw scores half. Rated games are checked on the server, have no undo or hints, and leaving one unfinished counts as a loss.</p>
+</section>
+
 <footer class="foot">
   NAGS engine · MIT · Pieces by Colin M.L. Burnett (CC BY-SA 3.0)
 </footer>
@@ -150,6 +184,7 @@
     <div class="over-icon" id="overIcon"></div>
     <h2 id="overTitle"></h2>
     <p id="overText"></p>
+    <p class="over-rated" id="overRated"></p>
     <div class="actions"><button class="btn primary" id="againBtn">Play again</button><button class="btn" id="reviewBtn">View board</button></div>
   </div>
 </div>
