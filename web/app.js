@@ -6,7 +6,6 @@ import * as lb from './leaderboard.js';
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-const START_COUNT = { p: 8, n: 2, b: 2, r: 2, q: 1 };
 const pieceImg = (c, t) => `pieces/${c}${t.toUpperCase()}.svg`;
 
 const store = {
@@ -20,9 +19,11 @@ let human = 'w';
 let flipped = false;
 let selected = null;
 let ready = false;
+let engineFailed = false;
 let moveMs = +store.get('ms', 500);   // the chosen strength (applies from the next game)
 let gameMs = moveMs;                  // the strength of the game in progress
 let gameRated = false;                // this game counts on the leaderboard
+let gameId = 0;                       // invalidates callbacks from a previous board
 let resigned = false;
 let soundOn = store.get('sound', '1') === '1';
 let evalHistory = []; // { ply, cp } from White's point of view
@@ -40,15 +41,53 @@ const ratedUnderway = () => gameRated && lb.ratedInProgress();
 const uciMoves = () => game.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ''));
 // A rated game is registered with the server once play starts, so opening the
 // page or pressing New game without moving never costs a loss.
-const beginRated = () => { if (gameRated) lb.startRated(levelKey(gameMs), human); };
+function beginRated() {
+  if (!gameRated) return;
+  const id = gameId;
+  lb.startRated(levelKey(gameMs), human, (error) => {
+    if (id !== gameId) return;
+    gameRated = false;
+    lb.toast(`Couldn't start a rated game: ${error.message}. This game is now casual.`);
+    refresh();
+  });
+}
 
 // ---------------------------------------------------------------- engine
-const engine = new Worker('engine-worker.js');
-const send = (cmd) => engine.postMessage(cmd);
-engine.onmessage = (e) => onEngineLine(e.data);
-send('uci');
-send('setoption name Hash value 64');
-send('isready');
+let engine;
+let startupTimer;
+const send = (cmd) => { if (engine && !engineFailed) engine.postMessage(cmd); };
+
+function engineUnavailable() {
+  if (engineFailed) return;
+  engineFailed = true;
+  ready = false;
+  clearTimeout(startupTimer);
+  engine?.terminate();
+  pending = [];
+  $('loader').classList.add('gone');
+  $('enginePill').classList.remove('ready');
+  $('enginePillText').textContent = 'Engine unavailable';
+  clearArrows();
+  refresh();
+}
+
+function bootEngine() {
+  try {
+    engine = new Worker('engine-worker.js');
+    engine.onmessage = ({ data }) => {
+      if (engineFailed) return;
+      if (data?.type === 'engine-error') engineUnavailable();
+      else if (typeof data === 'string') onEngineLine(data);
+    };
+    engine.onerror = engine.onmessageerror = engineUnavailable;
+    startupTimer = setTimeout(engineUnavailable, 45000);
+    send('uci');
+    send('setoption name Hash value 64');
+    send('isready');
+  } catch {
+    engineUnavailable();
+  }
+}
 
 function startSearch(kind, ms) {
   pending.push({ kind, fen: game.fen(), stale: false });
@@ -64,6 +103,7 @@ function abandonSearches() {
 
 function onEngineLine(line) {
   if (line === 'readyok' && !ready) {
+    clearTimeout(startupTimer);
     ready = true;
     $('loader').classList.add('gone');
     $('enginePill').classList.add('ready');
@@ -301,6 +341,7 @@ function select(sq) {
 }
 
 boardEl.addEventListener('pointerdown', (ev) => {
+  if (drag || ev.isPrimary === false) return;
   unlockAudio();
   if (!canMove()) return;
   const sq = squareAt(ev);
@@ -314,7 +355,7 @@ boardEl.addEventListener('pointerdown', (ev) => {
     const wasSelected = selected === sq;
     select(sq);
     const el = pieceEls.get(sq);
-    drag = { from: sq, el, wasSelected, moved: false, startX: ev.clientX, startY: ev.clientY };
+    drag = { pointerId: ev.pointerId, from: sq, el, wasSelected, moved: false, startX: ev.clientX, startY: ev.clientY };
     boardEl.setPointerCapture(ev.pointerId);
     ev.preventDefault();
   } else {
@@ -323,7 +364,7 @@ boardEl.addEventListener('pointerdown', (ev) => {
 });
 
 boardEl.addEventListener('pointermove', (ev) => {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.pointerId) return;
   if (!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) < 4) return;
   if (!drag.moved) {
     drag.moved = true;
@@ -339,7 +380,7 @@ boardEl.addEventListener('pointermove', (ev) => {
 });
 
 function endDrag(ev, cancelled) {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.pointerId) return;
   const d = drag;
   drag = null;
   ghost.style.display = 'none';
@@ -389,8 +430,11 @@ function afterMove(move, instant) {
   animateMove(move, instant);
   playSound(move);
   refresh();
-  if (game.isGameOver()) setTimeout(showGameOver, 450);
-  else maybeEngineMove();
+  if (game.isGameOver()) {
+    const id = gameId;
+    const result = gameRated ? lb.finishRated(uciMoves()) : null;
+    setTimeout(() => { if (id === gameId && gameOver()) showGameOver(id, result); }, 450);
+  } else maybeEngineMove();
 }
 
 function maybeEngineMove() {
@@ -413,7 +457,8 @@ function refresh() {
   if (lastEval) showEval(lastEval);
 
   let s, sub;
-  if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
+  if (engineFailed) { s = 'Engine unavailable'; sub = 'Reload the page to try again'; }
+  else if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
   else if (resigned) { s = 'You resigned'; sub = 'Start a new game to play again'; }
   else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
   else if (game.isGameOver()) { s = 'Draw'; sub = drawReason(); }
@@ -462,12 +507,15 @@ function renderCaptures() {
   const count = { w: {}, b: {} };
   for (const row of game.board()) for (const p of row) if (p) count[p.color][p.type] = (count[p.color][p.type] ?? 0) + 1;
   const material = (c) => Object.entries(count[c]).reduce((s, [t, n]) => s + VALUE[t] * n, 0);
+  const captures = { w: {}, b: {} };
+  for (const { color, captured } of game.history({ verbose: true })) {
+    if (captured) captures[color][captured] = (captures[color][captured] ?? 0) + 1;
+  }
   const capsOf = (c) => { // pieces that colour `c` has taken
     const opp = c === 'w' ? 'b' : 'w';
     let html = '', first = true;
     for (const t of ['q', 'r', 'b', 'n', 'p']) {
-      const missing = Math.max(0, START_COUNT[t] - (count[opp][t] ?? 0));
-      for (let i = 0; i < missing; i++) {
+      for (let i = 0; i < (captures[c][t] ?? 0); i++) {
         html += `<img src="${pieceImg(opp, t)}" alt=""${i === 0 && !first ? ' class="gap"' : ''}>`;
         first = false;
       }
@@ -522,7 +570,8 @@ function playSound(move) {
 }
 
 // ---------------------------------------------------------------- game over
-async function showGameOver() {
+async function showGameOver(id, ratedResult = null) {
+  if (id !== gameId) return;
   const won = game.isCheckmate() && game.turn() !== human;
   const lost = resigned || (game.isCheckmate() && game.turn() === human);
   $('overIcon').innerHTML = won ? `<img src="${pieceImg(human, 'k')}" alt="">`
@@ -532,15 +581,20 @@ async function showGameOver() {
   $('overText').textContent = won ? `Checkmate in ${Math.ceil(game.history().length / 2)} moves. Try a stronger level.`
     : resigned ? 'You resigned. Take another shot, or drop the strength a level.'
     : lost ? 'Checkmate. Take another shot, or drop the strength a level.' : drawReason();
-  $('overRated').textContent = gameRated ? 'Saving result…' : '';
+  const rated = ratedResult !== null;
+  $('overRated').textContent = rated ? 'Saving result…' : '';
   $('over').hidden = false;
   if (won) confetti();
-  if (gameRated && !resigned) {
-    const r = await lb.finishRated(uciMoves());
-    $('overRated').textContent = !r ? 'The result could not be recorded.'
+  if (!rated) return;
+  if (resigned) {
+    const recorded = await ratedResult;
+    if (id !== gameId) return;
+    $('overRated').textContent = recorded ? 'Recorded on the leaderboard' : 'Could not confirm the result was recorded.';
+  } else {
+    const r = await ratedResult;
+    if (id !== gameId) return;
+    $('overRated').textContent = !r ? 'Could not confirm the result was recorded.'
       : r.points ? `+${r.points} leaderboard point${r.points === 1 ? '' : 's'}` : 'Recorded on the leaderboard';
-  } else if (gameRated) {
-    $('overRated').textContent = 'Recorded on the leaderboard';
   }
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
@@ -571,6 +625,8 @@ function confetti() {
 
 // ---------------------------------------------------------------- controls
 function newGame() {
+  gameId++;
+  $('over').hidden = true;
   abandonSearches();
   if (ratedUnderway() && !gameOver()) lb.resignRated();
   gameMs = moveMs;
@@ -602,9 +658,9 @@ $('resignBtn').onclick = () => {
   if (!confirm(gameRated ? 'Resign this rated game? It counts as a loss.' : 'Resign this game?')) return;
   abandonSearches();
   resigned = true;
-  if (gameRated) lb.resignRated();
+  const resignation = gameRated ? lb.resignRated() : null;
   refresh();
-  showGameOver();
+  showGameOver(gameId, resignation);
 };
 addEventListener('beforeunload', (e) => {
   if (ratedUnderway() && !gameOver() && game.history().length) e.preventDefault();
@@ -683,3 +739,4 @@ gameRated = lb.ratedOn();
 buildSquares();
 rebuildPieces(true);
 refresh();
+bootEngine();
