@@ -1,6 +1,7 @@
 // NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
 // UCI; chess.js keeps the game record and move legality on this side.
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
+import * as lb from './leaderboard.js';
 
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
@@ -19,7 +20,10 @@ let human = 'w';
 let flipped = false;
 let selected = null;
 let ready = false;
-let moveMs = +store.get('ms', 500);
+let moveMs = +store.get('ms', 500);   // the chosen strength (applies from the next game)
+let gameMs = moveMs;                  // the strength of the game in progress
+let gameRated = false;                // this game counts on the leaderboard
+let resigned = false;
 let soundOn = store.get('sound', '1') === '1';
 let evalHistory = []; // { ply, cp } from White's point of view
 let lastEval = null;  // { cp } or { mate }
@@ -29,6 +33,14 @@ let reviewing = false;
 
 const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
+const levelName = (ms) => document.querySelector(`#levels button[data-ms="${ms}"]`)?.dataset.name ?? 'Club';
+const levelKey = (ms) => levelName(ms).toLowerCase();
+const gameOver = () => resigned || game.isGameOver();
+const ratedUnderway = () => gameRated && lb.ratedInProgress();
+const uciMoves = () => game.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ''));
+// A rated game is registered with the server once play starts, so opening the
+// page or pressing New game without moving never costs a loss.
+const beginRated = () => { if (gameRated) lb.startRated(levelKey(gameMs), human); };
 
 // ---------------------------------------------------------------- engine
 const engine = new Worker('engine-worker.js');
@@ -40,7 +52,7 @@ send('isready');
 
 function startSearch(kind, ms) {
   pending.push({ kind, fen: game.fen(), stale: false });
-  const moves = game.history({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? '')).join(' ');
+  const moves = uciMoves().join(' ');
   send(`position startpos${moves ? ' moves ' + moves : ''}`);
   send(`go movetime ${ms}`);
 }
@@ -280,7 +292,7 @@ function squareAt(ev) {
   if (x < 0 || x > 7 || y < 0 || y > 7) return null;
   return xyToSq(x, y);
 }
-const canMove = () => ready && !reviewing && !game.isGameOver() && game.turn() === human && !activeMoveSearch();
+const canMove = () => ready && !reviewing && !gameOver() && game.turn() === human && !activeMoveSearch();
 const isTarget = (from, to) => !!from && game.moves({ square: from, verbose: true }).some((m) => m.to === to);
 
 function select(sq) {
@@ -373,6 +385,7 @@ function askPromotion() {
 
 function afterMove(move, instant) {
   selected = null;
+  if (move.color === human) beginRated();
   animateMove(move, instant);
   playSound(move);
   refresh();
@@ -381,8 +394,9 @@ function afterMove(move, instant) {
 }
 
 function maybeEngineMove() {
-  if (!ready || reviewing || game.isGameOver() || game.turn() === human || activeMoveSearch()) return;
-  startSearch('move', moveMs);
+  if (!ready || reviewing || gameOver() || game.turn() === human || activeMoveSearch()) return;
+  beginRated();
+  startSearch('move', gameMs);
   refresh();
 }
 
@@ -391,24 +405,33 @@ function refresh() {
   decorate();
   const thinking = activeMoveSearch();
   $('thinking').classList.toggle('on', thinking);
-  $('topPlayer').classList.toggle('turn', ready && !game.isGameOver() && game.turn() === engineColor());
-  $('bottomPlayer').classList.toggle('turn', ready && !game.isGameOver() && game.turn() === human);
+  $('topPlayer').classList.toggle('turn', ready && !gameOver() && game.turn() === engineColor());
+  $('bottomPlayer').classList.toggle('turn', ready && !gameOver() && game.turn() === human);
+  $('levelBadge').textContent = levelName(gameMs) + (gameRated ? ' · Rated' : '');
   document.querySelector('.play').classList.toggle('swapped', flipped !== (human === 'b'));
   $('evalbar').classList.toggle('flipped', flipped);
   if (lastEval) showEval(lastEval);
 
   let s, sub;
   if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
+  else if (resigned) { s = 'You resigned'; sub = 'Start a new game to play again'; }
   else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
   else if (game.isGameOver()) { s = 'Draw'; sub = drawReason(); }
-  else if (thinking) { s = 'NAGS is thinking'; sub = `Searching for ${(moveMs / 1000).toFixed(1)} s`; }
-  else { s = game.inCheck() ? 'Check! Your move' : 'Your move'; sub = `You play ${human === 'w' ? 'White' : 'Black'} · drag or tap a piece`; }
+  else if (thinking) { s = 'NAGS is thinking'; sub = `Searching for ${(gameMs / 1000).toFixed(1)} s`; }
+  else {
+    s = game.inCheck() ? 'Check! Your move' : 'Your move';
+    sub = `You play ${human === 'w' ? 'White' : 'Black'}` + (gameRated ? ` · rated ${levelName(gameMs)} game` : ' · drag or tap a piece');
+  }
+  if (moveMs !== gameMs && game.history().length) sub += ` · ${levelName(moveMs)} from next game`;
   const st = $('status');
   if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
   $('substatus').textContent = sub;
 
-  $('undoBtn').disabled = !ready || game.history().length === 0;
-  $('hintBtn').disabled = !canMove();
+  $('undoBtn').disabled = !ready || gameRated || resigned || game.history().length === 0;
+  $('hintBtn').disabled = gameRated || !canMove();
+  $('resignBtn').disabled = !ready || gameOver() || game.history().length < 1;
+  $('undoBtn').title = gameRated ? 'No take-backs in rated games' : 'Take back';
+  $('hintBtn').title = gameRated ? 'No hints in rated games' : 'Hint';
 
   renderMoves();
   renderCaptures();
@@ -499,17 +522,26 @@ function playSound(move) {
 }
 
 // ---------------------------------------------------------------- game over
-function showGameOver() {
+async function showGameOver() {
   const won = game.isCheckmate() && game.turn() !== human;
-  const lost = game.isCheckmate() && game.turn() === human;
+  const lost = resigned || (game.isCheckmate() && game.turn() === human);
   $('overIcon').innerHTML = won ? `<img src="${pieceImg(human, 'k')}" alt="">`
     : lost ? `<img src="${pieceImg(engineColor(), 'n')}" alt="">`
     : `<img src="pieces/wK.svg" alt="" style="width:44px"><img src="pieces/bK.svg" alt="" style="width:44px;margin-left:-14px">`;
   $('overTitle').textContent = won ? 'You won!' : lost ? 'NAGS wins' : 'Draw';
   $('overText').textContent = won ? `Checkmate in ${Math.ceil(game.history().length / 2)} moves. Try a stronger level.`
+    : resigned ? 'You resigned. Take another shot, or drop the strength a level.'
     : lost ? 'Checkmate. Take another shot, or drop the strength a level.' : drawReason();
+  $('overRated').textContent = gameRated ? 'Saving result…' : '';
   $('over').hidden = false;
   if (won) confetti();
+  if (gameRated && !resigned) {
+    const r = await lb.finishRated(uciMoves());
+    $('overRated').textContent = !r ? 'The result could not be recorded.'
+      : r.points ? `+${r.points} leaderboard point${r.points === 1 ? '' : 's'}` : 'Recorded on the leaderboard';
+  } else if (gameRated) {
+    $('overRated').textContent = 'Recorded on the leaderboard';
+  }
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
 $('reviewBtn').onclick = () => { $('over').hidden = true; };
@@ -540,6 +572,10 @@ function confetti() {
 // ---------------------------------------------------------------- controls
 function newGame() {
   abandonSearches();
+  if (ratedUnderway() && !gameOver()) lb.resignRated();
+  gameMs = moveMs;
+  gameRated = lb.ratedOn();
+  resigned = false;
   const choice = document.querySelector('#colors .on').dataset.c;
   human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
   flipped = human === 'b';
@@ -555,7 +591,24 @@ function newGame() {
   maybeEngineMove();
 }
 
-$('newBtn').onclick = () => { unlockAudio(); newGame(); };
+$('newBtn').onclick = () => {
+  unlockAudio();
+  if (ratedUnderway() && !gameOver() && game.history().length &&
+      !confirm('This rated game is still going. Starting a new one counts it as a loss. Continue?')) return;
+  newGame();
+};
+$('resignBtn').onclick = () => {
+  if (gameOver() || !game.history().length) return;
+  if (!confirm(gameRated ? 'Resign this rated game? It counts as a loss.' : 'Resign this game?')) return;
+  abandonSearches();
+  resigned = true;
+  if (gameRated) lb.resignRated();
+  refresh();
+  showGameOver();
+};
+addEventListener('beforeunload', (e) => {
+  if (ratedUnderway() && !gameOver() && game.history().length) e.preventDefault();
+});
 $('flipBtn').onclick = () => {
   flipped = !flipped;
   buildSquares();
@@ -604,7 +657,8 @@ function segment(id, onPick) {
 segment('levels', (b) => {
   moveMs = +b.dataset.ms;
   store.set('ms', moveMs);
-  $('levelBadge').textContent = b.dataset.name;
+  // Before the first move the new strength applies at once.
+  if (!game.history().length && !activeMoveSearch()) gameMs = moveMs;
   refresh();
 });
 segment('colors', () => {});
@@ -614,13 +668,18 @@ segment('themes', (b) => { document.documentElement.dataset.theme = b.dataset.t;
 for (const b of document.querySelectorAll('#levels button')) {
   const on = +b.dataset.ms === moveMs;
   b.classList.toggle('on', on);
-  if (on) $('levelBadge').textContent = b.dataset.name;
 }
 const theme = store.get('theme', 'sage');
 document.documentElement.dataset.theme = theme;
 document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.t === theme));
 $('soundBtn').classList.toggle('muted', !soundOn);
 
+lb.init(() => {
+  // Signing up or toggling Rated takes effect at once if no move has been played.
+  if (!game.history().length && !activeMoveSearch()) gameRated = lb.ratedOn();
+  refresh();
+});
+gameRated = lb.ratedOn();
 buildSquares();
 rebuildPieces(true);
 refresh();
