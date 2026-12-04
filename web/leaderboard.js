@@ -41,11 +41,27 @@ async function api(method, path, body) {
 
 // ------------------------------------------------------------ rated games
 let current = null; // { promise of id, level }
+let settling = null; // wait for the previous result before starting a rematch
 
-export function startRated(level, color) {
+function settle(promise) {
+  settling = promise;
+  promise.then(() => { if (settling === promise) settling = null; });
+  return promise;
+}
+
+export function startRated(level, color, onError) {
   if (!ratedOn() || current) return;
-  current = { level, id: api('POST', '/api/games', { level, color }).then((r) => r.id) };
-  current.id.catch((e) => { toast(`Couldn't start a rated game: ${e.message}`); current = null; onChange(); });
+  const game = { level, id: null };
+  current = game;
+  const open = () => {
+    return api('POST', '/api/games', { level, color }).then((r) => r.id);
+  };
+  game.id = settling ? settling.then(open) : open();
+  game.id.catch((error) => {
+    if (current !== game) return;
+    current = null;
+    onError?.(error);
+  });
 }
 export const ratedInProgress = () => !!current;
 export const ratedLevel = () => current?.level;
@@ -54,6 +70,10 @@ export async function finishRated(moves) {
   const g = current;
   current = null;
   if (!g) return null;
+  return settle(recordFinish(g, moves));
+}
+
+async function recordFinish(g, moves) {
   try {
     const r = await api('POST', `/api/games/${await g.id}/finish`, { moves });
     refreshSoon();
@@ -67,9 +87,19 @@ export async function finishRated(moves) {
 export async function resignRated() {
   const g = current;
   current = null;
-  if (!g) return;
-  try { await api('POST', `/api/games/${await g.id}/resign`); } catch { /* counted as abandoned later */ }
-  refreshSoon();
+  if (!g) return false;
+  return settle(recordResignation(g));
+}
+
+async function recordResignation(g) {
+  try {
+    await api('POST', `/api/games/${await g.id}/resign`);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    refreshSoon();
+  }
 }
 
 // ------------------------------------------------------------ profile card
