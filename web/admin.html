@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- No third-party code on this page: only its own script and the API. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://nags-leaderboard.nags-chess.workers.dev http://localhost:8787; base-uri 'none'; form-action 'none'">
+<title>NAGS admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main>
+  <section id="signin" class="card narrow">
+    <h1>NAGS admin</h1>
+    <p class="muted">Paste the admin token. It's kept only for this tab and forgotten when you close it.</p>
+    <form id="signinForm" autocomplete="off">
+      <input id="token" type="password" placeholder="Admin token" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="signinError" class="error" role="alert"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <header class="bar">
+      <h1>NAGS admin</h1>
+      <div class="spacer"></div>
+      <button id="logBtn" class="ghost">Audit log</button>
+      <button id="signoutBtn" class="ghost">Sign out</button>
+    </header>
+    <div id="stats" class="stats"></div>
+    <div class="filters">
+      <select id="fStatus">
+        <option value="flagged">Flagged, unreviewed</option>
+        <option value="unreviewed">All unreviewed</option>
+        <option value="wins">Player wins</option>
+        <option value="cheat">Ruled cheating</option>
+        <option value="clean">Ruled clean</option>
+        <option value="all">All rated games</option>
+      </select>
+      <select id="fLevel">
+        <option value="">Any level</option><option>casual</option><option>club</option><option>expert</option><option>master</option>
+      </select>
+      <input id="fPlayer" placeholder="Player name">
+      <select id="fSort"><option value="recent">Newest first</option><option value="suspicion">Most suspicious</option></select>
+      <button id="refreshBtn">Refresh</button>
+    </div>
+    <table class="games">
+      <thead><tr><th>Finished</th><th>Player</th><th>Level</th><th>Result</th><th>Plies</th><th>Suspicion</th><th>Flags</th><th>Verdict</th></tr></thead>
+      <tbody id="games"></tbody>
+    </table>
+    <div class="pager"><button id="prevBtn" class="ghost">‹ Newer</button><button id="nextBtn" class="ghost">Older ›</button></div>
+  </section>
+
+  <dialog id="detail"><div id="detailBody"></div><form method="dialog"><button class="ghost">Close</button></form></dialog>
+</main>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

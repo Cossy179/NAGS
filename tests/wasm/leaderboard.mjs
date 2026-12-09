@@ -64,4 +64,13 @@ assert.equal(get('joinErr').textContent, 'Nickname taken', 'a poll must keep the
 nicknameTaken = false;
 await submit();
 assert.ok(!nodes.has('joinForm') && nodes.has('ratedToggle'), 'successful sign-up renders the rated profile');
-console.log('Leaderboard sign-up regression passed.');
+const { renderBoard } = runInNewContext(src + '\n({ renderBoard })', { document, localStorage: { getItem: () => null } });
+const legacy = { winners: [{ name: 'Knight', points: 2, wins: 1, losses: 0 }], losers: [], recent: [], totals: { games: 1 } };
+renderBoard(legacy);
+assert.equal(get('lbRankingTitle').textContent, 'Top by points');
+assert.match(get('lbWinners').innerHTML, /Knight/);
+assert.match(get('lbWinners').innerHTML, /class="vl">2</);
+renderBoard({ ...legacy, ratings: [{ ...legacy.winners[0], elo: 1239 }] });
+assert.equal(get('lbRankingTitle').textContent, 'Top rated');
+assert.match(get('lbWinners').innerHTML, /class="vl">1239</);
+console.log('Leaderboard sign-up and backwards compatibility regressions passed.');

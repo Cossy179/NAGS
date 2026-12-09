@@ -61,3 +61,57 @@ assert.ok(me.elo < 1200, 'losses cost Elo');
 assert.ok(lb.ratings.find((r) => r.name === `alice_${tag}`).elo > 1200);
 assert.ok(lb.recent.every((r) => r.elo_delta !== null));
 console.log('all API tests passed');
+
+// ---------------------------------------------------------------- admin + anti-cheat
+// Needs ADMIN_TOKEN in .dev.vars (passed here as ADMIN, default below).
+const ADMIN = process.env.ADMIN ?? 'test-admin-token-0123456789abcdef0123456789';
+const admin = async (method, path, body, tok = ADMIN) => {
+  const res = await fetch(API + '/api/admin' + path, {
+    method, headers: { 'Content-Type': 'application/json', Authorization: `Admin ${tok}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, data: await res.json() };
+};
+assert.equal((await admin('GET', '/session', null, 'wrong')).status, 401, 'bad admin token');
+assert.equal((await call('GET', '/api/admin/session', null, A)).status, 401, 'player key is not an admin token');
+assert.equal((await admin('GET', '/session')).status, 200);
+
+// Carol wins at Expert by Fool's mate with tampered (instant) engine moves and no tab focus.
+const carol = await call('POST', '/api/players', { name: `carol_${tag}` });
+const C = `${carol.data.id}.${carol.data.key}`;
+const g4 = await call('POST', '/api/games', { level: 'expert', color: 'b' }, C);
+await sleep(4100); // just over the 2 engine moves x 2s x 0.6 server floor
+const mate = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
+const f4 = await call('POST', `/api/games/${g4.data.id}/finish`, { moves: mate, times: [5, 900, 4, 800], blurs: 3 }, C);
+assert.equal(f4.data.result, 'win');
+const d = (await admin('GET', `/games/${g4.data.id}`)).data;
+assert.deepEqual(d.moves, mate.join(' '));
+for (const f of ['engine_too_fast', 'short_strong_win', 'focus_loss']) assert.ok(d.flags.includes(f), f);
+assert.ok(d.suspicion >= 60, 'suspicious');
+assert.ok((await admin('GET', '/games?status=flagged&limit=200')).data.games.some((g) => g.id === g4.data.id));
+
+// Ruling it cheating removes it from the leaderboard; banning stops rated play.
+const onBoard = async () => (await call('GET', '/api/leaderboard')).data.winners.some((r) => r.name === `carol_${tag}`);
+assert.ok(await onBoard());
+const beforeReview = (await call('GET', '/api/leaderboard')).data.totals;
+assert.equal((await admin('POST', `/games/${g4.data.id}/review`, { verdict: 'cheat', note: 'test' })).status, 200);
+assert.ok(!(await onBoard()));
+const afterReview = (await call('GET', '/api/leaderboard')).data.totals;
+assert.equal(afterReview.player_wins, beforeReview.player_wins - 1);
+assert.equal(afterReview.games, beforeReview.games - 1);
+assert.equal((await admin('POST', `/games/${g4.data.id}/analysis`, { analysis: { suspicion: 99, note: 'x' } })).status, 200);
+assert.ok((await admin('GET', `/games/${g4.data.id}`)).data.analysis.note === 'x');
+assert.equal((await admin('POST', `/players/${carol.data.id}/ban`, { banned: true })).status, 200);
+assert.equal((await call('POST', '/api/games', { level: 'casual', color: 'w' }, C)).status, 403);
+assert.ok((await admin('GET', '/log')).data.log.some((r) => r.action === 'ban'));
+
+// Resigning with the moves so far records them.
+await sleep(3100);
+const g5 = await call('POST', '/api/games', { level: 'casual', color: 'w' }, A);
+assert.equal((await call('POST', `/api/games/${g5.data.id}/resign`, { moves: ['e2e4', 'e7e5'], times: [1000, 100] }, A)).status, 200);
+assert.equal((await admin('GET', `/games/${g5.data.id}`)).data.moves, 'e2e4 e7e5');
+
+// Lock-out after repeated wrong tokens (run last: it locks this machine out).
+for (let i = 0; i < 4; i++) await admin('GET', '/session', null, 'wrong' + i);
+assert.equal((await admin('GET', '/session')).status, 429, 'locked out');
+console.log('all admin/anti-cheat tests passed');

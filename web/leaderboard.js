@@ -66,16 +66,16 @@ export function startRated(level, color, onError) {
 export const ratedInProgress = () => !!current;
 export const ratedLevel = () => current?.level;
 
-export async function finishRated(moves) {
+export async function finishRated(moves, times, blurs) {
   const g = current;
   current = null;
   if (!g) return null;
-  return settle(recordFinish(g, moves));
+  return settle(recordFinish(g, { moves, times, blurs }));
 }
 
-async function recordFinish(g, moves) {
+async function recordFinish(g, record) {
   try {
-    const r = await api('POST', `/api/games/${await g.id}/finish`, { moves });
+    const r = await api('POST', `/api/games/${await g.id}/finish`, record);
     refreshSoon();
     return { ...r, eloDelta: r.elo_delta ?? null, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
   } catch (e) {
@@ -84,18 +84,18 @@ async function recordFinish(g, moves) {
   }
 }
 
-export async function resignRated() {
+export async function resignRated(moves, times, blurs) {
   const g = current;
   current = null;
   if (!g) return false;
-  return settle(recordResignation(g));
+  return settle(recordResignation(g, { moves, times, blurs }));
 }
 
-async function recordResignation(g) {
+async function recordResignation(g, record) {
   try {
-    return await api('POST', `/api/games/${await g.id}/resign`);
+    return await api('POST', `/api/games/${await g.id}/resign`, record);
   } catch {
-    return null;
+    return false;
   } finally {
     refreshSoon();
   }
@@ -139,7 +139,7 @@ function renderProfile() {
       <div class="me-avatar">${esc(player.name[0].toUpperCase())}</div>
       <div class="me-info">
         <div class="me-name">${esc(player.name)}${rank >= 0 ? `<span class="badge">#${rank + 1}</span>` : ''}</div>
-        <div class="me-stats"><b>${Math.round(s.elo ?? 1200)}</b> Elo · <b class="w">${s.wins}</b>W · <b class="l">${s.losses}</b>L · <b>${s.draws}</b>D</div>
+        <div class="me-stats"><b>${s.elo == null ? fmtPts(s.points) : Math.round(s.elo)}</b> ${s.elo == null ? 'pts' : 'Elo'} · <b class="w">${s.wins}</b>W · <b class="l">${s.losses}</b>L · <b>${s.draws}</b>D</div>
       </div>
       <label class="switch" title="Rated games count on the leaderboard">
         <input type="checkbox" id="ratedToggle" ${ratedPref ? 'checked' : ''}><span></span><em>Rated</em>
@@ -188,13 +188,16 @@ function renderBoard(b) {
   $('lbLive').textContent = t.live ? `${t.live} playing now` : '';
   $('lbUpdated').textContent = 'Updated just now';
 
-  const ratings = b.ratings ?? [];
-  const prevRanks = new Map((lastBoard?.ratings ?? []).map((r, i) => [r.name, i]));
+  const usingElo = Array.isArray(b.ratings);
+  const ratings = usingElo ? b.ratings : b.winners;
+  $('lbRankingTab').textContent = $('lbRankingTitle').textContent = usingElo ? 'Top rated' : 'Top by points';
+  $('lbRankingUnit').textContent = usingElo ? 'Elo' : 'points';
+  const prevRanks = new Map((lastBoard?.ratings ?? lastBoard?.winners ?? []).map((r, i) => [r.name, i]));
   setHtml('lbWinners', ratings.length ? ratings.map((r, i) => {
     const prev = prevRanks.get(r.name);
     const move = prev === undefined ? 'new' : prev > i ? 'up' : prev < i ? 'down' : '';
-    return row(r, i, `${Math.round(r.elo)}`, `${r.wins}W ${r.losses}L${r.draws ? ` ${r.draws}D` : ''} · ${fmtPts(r.points)} pts${r.best_level ? ` · best win ${LEVEL_LABEL[r.best_level]}` : ''}`, move);
-  }).join('') : empty('No rated games yet. Play one to get a rating.'));
+    return row(r, i, usingElo ? String(Math.round(r.elo)) : fmtPts(r.points), `${r.wins}W ${r.losses}L${r.draws ? ` ${r.draws}D` : ''}${usingElo ? ` · ${fmtPts(r.points)} pts` : ''}${r.best_level ? ` · best win ${LEVEL_LABEL[r.best_level]}` : ''}`, move);
+  }).join('') : empty(!usingElo && t.games ? 'No wins or draws yet.' : 'No rated games yet. Play one to get a rating.'));
 
   setHtml('lbLosers', b.losers.length ? b.losers.map((r, i) =>
     row(r, i, r.losses, `${plural(r.games, 'game')} · ${winRate(r)}% won`, '')).join('') : empty('Nobody has lost yet.'));
