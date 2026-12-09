@@ -89,8 +89,12 @@ assert.ok((await admin('GET', '/games?status=flagged&limit=200')).data.games.som
 // Ruling it cheating removes it from the leaderboard; banning stops rated play.
 const onBoard = async () => (await call('GET', '/api/leaderboard')).data.winners.some((r) => r.name === `carol_${tag}`);
 assert.ok(await onBoard());
+const beforeReview = (await call('GET', '/api/leaderboard')).data.totals;
 assert.equal((await admin('POST', `/games/${g4.data.id}/review`, { verdict: 'cheat', note: 'test' })).status, 200);
 assert.ok(!(await onBoard()));
+const afterReview = (await call('GET', '/api/leaderboard')).data.totals;
+assert.equal(afterReview.player_wins, beforeReview.player_wins - 1);
+assert.equal(afterReview.games, beforeReview.games - 1);
 assert.equal((await admin('POST', `/games/${g4.data.id}/analysis`, { analysis: { suspicion: 99, note: 'x' } })).status, 200);
 assert.ok((await admin('GET', `/games/${g4.data.id}`)).data.analysis.note === 'x');
 assert.equal((await admin('POST', `/players/${carol.data.id}/ban`, { banned: true })).status, 200);

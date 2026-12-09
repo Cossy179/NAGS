@@ -362,3 +362,51 @@ button { font: inherit; color: inherit; }
   .lb { padding: 0 12px 12px; }
   .lb-head h2 { font-size: 22px; }
 }
+
+/* ---------------------------------------------------------------- game review */
+.arrows polygon.best { fill: #81b64c; }
+.marker {
+  position: absolute; z-index: 4; width: 4.4%; aspect-ratio: 1; transform: translate(-70%, -30%);
+  display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #fff;
+  font: 700 clamp(9px, 1.5vw, 13px)/1 Inter, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,.45);
+  pointer-events: none; animation: arrowin .3s var(--ease);
+}
+.marker[hidden] { display: none; }
+body.reviewing .side > .card:not(.review):not(.moves-card):not(.status-card) { display: none; }
+body.reviewing .evalbar { opacity: 1; }
+.review { display: flex; flex-direction: column; gap: 12px; }
+.review[hidden] { display: none; }
+.rv-progress { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.rv-progress[hidden] { display: none; }
+.rv-progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease); }
+.rv-acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rv-acc:empty { display: none; }
+.rv-acc .lbl { grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.rv-player { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.22); border: 1px solid var(--line); }
+.rv-player.me { border-color: var(--accent); }
+.rv-player img { width: 30px; }
+.rv-player .dim { font-size: 12px; }
+.rv-player b { font-size: 22px; font-weight: 800; }
+.rv-coach { padding: 12px; border-radius: 10px; background: rgba(0,0,0,.22); min-height: 54px; font-size: 14px; line-height: 1.45; }
+.rv-coach p { margin: 6px 0 0; }
+.rv-head { display: flex; align-items: center; gap: 8px; }
+.rv-head .mono { margin-left: auto; }
+.rv-line { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+.rv-graph { cursor: pointer; }
+.graph .cursor { stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.rv-nav { display: flex; gap: 6px; }
+.rv-nav .btn { flex: 1; justify-content: center; padding-left: 0; padding-right: 0; }
+.rv-nav #rvExit { flex: 1.4; }
+.rv-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rv-table:empty { display: none; }
+.rv-table th { font-weight: 500; color: var(--muted); text-align: center; padding: 4px; }
+.rv-table td { padding: 5px 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.rv-table td:first-child { text-align: left; display: flex; align-items: center; gap: 8px; }
+.rv-table tr + tr { border-top: 1px solid var(--line); }
+i.cls {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px;
+  background: var(--c); color: #fff; font: 700 10.5px/1 Inter, sans-serif; font-style: normal;
+}
+.moves .m i.cls { margin-left: 5px; vertical-align: 1px; }
+.moves .m.jump { cursor: pointer; }
+.moves .m.jump:hover { background: rgba(255,255,255,.06); }

@@ -70,14 +70,14 @@ const $ = elements();
 let timer;
 const events = [];
 const game = { isGameOver: () => true, isCheckmate: () => true, turn: () => 'b', history: () => ['#'] };
-const gameCtx = runInNewContext('let gameId=0, gameRated=true, human="w", selected=null, resigned=false;\n'
+const gameCtx = runInNewContext('let gameId=0, gameRated=true, human="w", selected=null, resigned=false, plyTimes=[], plyStart=0, blurs=0;\n'
   + part('function afterMove', 'function maybeEngineMove')
   + part('async function showGameOver', "$('againBtn')")
   + '\n({ afterMove, showGameOver, reset: () => { gameId++; }, resign: () => { resigned=true; } })', {
-  $, game, beginRated(){}, animateMove(){}, playSound(){}, refresh(){}, gameOver: () => true,
+  $, game, performance: { now: () => 100 }, beginRated(){}, animateMove(){}, playSound(){}, refresh(){}, gameOver: () => true,
   pieceImg(){}, engineColor(){}, confetti(){}, uciMoves: () => ['mate'],
   setTimeout: (fn) => { timer = fn; },
-  lb: { finishRated: (moves) => { events.push(moves[0]); return Promise.resolve({ points: 2 }); } },
+  lb: { finishRated: (moves, times, blurs) => { assert.equal(times[0], 100); assert.equal(blurs, 0); events.push(moves[0]); return Promise.resolve({ points: 2 }); } },
 });
 gameCtx.afterMove({ color: 'w' }, true);
 assert.deepEqual(events, ['mate']);

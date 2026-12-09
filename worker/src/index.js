@@ -209,10 +209,13 @@ async function leaderboard(env) {
     env.DB.prepare(`SELECT p.name, g.level, g.color, g.result, g.reason, g.plies, g.finished_at
                     FROM games g JOIN players p ON p.id = g.player_id
                     WHERE g.result IS NOT NULL AND ${COUNTS} ORDER BY g.finished_at DESC LIMIT 20`),
-    env.DB.prepare(`SELECT COUNT(*) AS games, SUM(result = 'win') AS player_wins, SUM(result = 'loss') AS engine_wins,
-                           SUM(result = 'draw') AS draws, COUNT(DISTINCT player_id) AS players,
-                           (SELECT COUNT(*) FROM games WHERE result IS NULL AND started_at > ?) AS live
-                    FROM games WHERE result IS NOT NULL`).bind(now() - 3600),
+    env.DB.prepare(`SELECT COUNT(*) AS games, COALESCE(SUM(g.result = 'win'), 0) AS player_wins,
+                           COALESCE(SUM(g.result = 'loss'), 0) AS engine_wins,
+                           COALESCE(SUM(g.result = 'draw'), 0) AS draws, COUNT(DISTINCT g.player_id) AS players,
+                           (SELECT COUNT(*) FROM games g JOIN players p ON p.id = g.player_id
+                            WHERE g.result IS NULL AND g.started_at > ? AND ${COUNTS}) AS live
+                    FROM games g JOIN players p ON p.id = g.player_id
+                    WHERE g.result IS NOT NULL AND ${COUNTS}`).bind(now() - 3600),
   ]);
   const clean = (rows) => rows.results.map(({ id, best_weight, ...r }) => ({
     ...r, best_level: Object.keys(LEVELS).find((k) => LEVELS[k].weight === best_weight) ?? null,
