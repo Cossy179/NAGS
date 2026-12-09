@@ -5,6 +5,7 @@
 //   POST /api/games/:id/finish   {moves: [uci...]}          -> {result}    (auth)
 //   POST /api/games/:id/resign                              -> {result}    (auth)
 //   GET  /api/leaderboard                                   -> {winners, losers, recent, totals}
+//   (every finished game updates the player's Elo rating against that level's engine Elo)
 //   GET  /api/me                                            -> stats       (auth)
 //
 // Auth: "Authorization: Bearer <id>.<key>" with the key from POST /api/players.
@@ -14,12 +15,14 @@
 // unfinished records the old one as a loss, so refreshing can't dodge a defeat.
 import { Chess } from 'chess.js';
 
+// elo: the rating the engine plays at on each level (estimates, for scoring).
 export const LEVELS = {
-  casual: { ms: 100, weight: 1 },
-  club: { ms: 500, weight: 2 },
-  expert: { ms: 2000, weight: 4 },
-  master: { ms: 6000, weight: 8 },
+  casual: { ms: 100, weight: 1, elo: 1400 },
+  club: { ms: 500, weight: 2, elo: 1800 },
+  expert: { ms: 2000, weight: 4, elo: 2200 },
+  master: { ms: 6000, weight: 8, elo: 2500 },
 };
+const PROVISIONAL_GAMES = 10;
 const NAME_RE = /^[A-Za-z0-9_][A-Za-z0-9_ .-]{1,14}[A-Za-z0-9_.]$/;
 const MIN_SECONDS_BETWEEN_GAMES = 3;
 // The engine must have had at least this share of its think time per move.
@@ -133,6 +136,7 @@ async function startGame(req, env) {
     env.DB.prepare('INSERT INTO games (id, player_id, level, color, started_at) VALUES (?, ?, ?, ?, ?)')
       .bind(id, player.id, level, color, now()),
   ]);
+  await rate(env, player.id); // rates an abandoned game, if any
   return json({ id }, 201);
 }
 
@@ -158,6 +162,42 @@ export function judge(moves, color) {
   return { result: 'draw', reason };
 }
 
+// Elo update for one game. K is larger while the rating is provisional.
+export function eloDelta(rating, ratedGames, level, result) {
+  const expected = 1 / (1 + 10 ** ((LEVELS[level].elo - rating) / 400));
+  const score = result === 'win' ? 1 : result === 'draw' ? 0.5 : 0;
+  const k = ratedGames < PROVISIONAL_GAMES ? 40 : 20;
+  return Math.round(k * (score - expected) * 10) / 10;
+}
+
+// Applies Elo to a player's finished-but-unrated games, oldest first.
+async function rate(env, playerId) {
+  const [p, games] = await env.DB.batch([
+    env.DB.prepare('SELECT elo, rated_games FROM players WHERE id = ?').bind(playerId),
+    env.DB.prepare(`SELECT id, level, result FROM games WHERE player_id = ? AND result IS NOT NULL
+                    AND elo_delta IS NULL ORDER BY finished_at, started_at`).bind(playerId),
+  ]);
+  if (!games.results.length) return null;
+  let { elo, rated_games: n } = p.results[0];
+  const stmts = [];
+  let last = 0;
+  for (const g of games.results) {
+    last = eloDelta(elo, n, g.level, g.result);
+    elo = Math.round((elo + last) * 10) / 10; n++;
+    stmts.push(env.DB.prepare('UPDATE games SET elo_delta = ? WHERE id = ?').bind(last, g.id));
+  }
+  stmts.push(env.DB.prepare('UPDATE players SET elo = ?, rated_games = ? WHERE id = ?').bind(elo, n, playerId));
+  await env.DB.batch(stmts);
+  return { elo, elo_delta: last };
+}
+
+// Rates games left unrated (old games, abandons recorded at the next start).
+async function rateBacklog(env) {
+  const rows = await env.DB.prepare(`SELECT DISTINCT player_id FROM games
+                                     WHERE result IS NOT NULL AND elo_delta IS NULL LIMIT 50`).all();
+  for (const r of rows.results) await rate(env, r.player_id);
+}
+
 async function finishGame(req, env, id) {
   const player = await auth(req, env);
   const game = await openGame(env, player, id);
@@ -169,7 +209,7 @@ async function finishGame(req, env, id) {
   if (now() - game.started_at + 1 < minSeconds) fail(400, 'that game finished faster than the engine can think');
   await env.DB.prepare('UPDATE games SET result = ?, reason = ?, plies = ?, finished_at = ? WHERE id = ?')
     .bind(result, reason, moves.length, now(), id).run();
-  return json({ result, reason });
+  return json({ result, reason, ...(await rate(env, player.id)) });
 }
 
 async function resignGame(req, env, id) {
@@ -177,7 +217,7 @@ async function resignGame(req, env, id) {
   await openGame(env, player, id);
   await env.DB.prepare(`UPDATE games SET result = 'loss', reason = 'resign', finished_at = ? WHERE id = ?`)
     .bind(now(), id).run();
-  return json({ result: 'loss', reason: 'resign' });
+  return json({ result: 'loss', reason: 'resign', ...(await rate(env, player.id)) });
 }
 
 // Points: a win is worth the level's weight, a draw half of it, a loss nothing.
@@ -185,7 +225,7 @@ const POINTS_SQL = `SUM(CASE g.result
     WHEN 'win' THEN w.weight WHEN 'draw' THEN w.weight / 2.0 ELSE 0 END)`;
 const WEIGHTS_CTE = `WITH w(level, weight) AS (VALUES ${Object.entries(LEVELS).map(([k, v]) => `('${k}', ${v.weight})`).join(', ')})`;
 const STATS_SQL = `${WEIGHTS_CTE}
-  SELECT p.id, p.name,
+  SELECT p.id, p.name, ROUND(p.elo) AS elo,
          COUNT(*) AS games,
          SUM(g.result = 'win') AS wins, SUM(g.result = 'loss') AS losses, SUM(g.result = 'draw') AS draws,
          ${POINTS_SQL} AS points,
@@ -195,24 +235,26 @@ const STATS_SQL = `${WEIGHTS_CTE}
   WHERE g.result IS NOT NULL`;
 
 async function leaderboard(env) {
-  const [winners, losers, recent, totals] = await env.DB.batch([
+  await rateBacklog(env);
+  const [winners, losers, recent, totals, ratings] = await env.DB.batch([
     env.DB.prepare(`${STATS_SQL} GROUP BY p.id HAVING wins > 0 OR draws > 0
                     ORDER BY points DESC, wins DESC, losses ASC, last_played ASC LIMIT 25`),
     env.DB.prepare(`${STATS_SQL} GROUP BY p.id HAVING losses > 0
                     ORDER BY losses DESC, wins ASC, last_played DESC LIMIT 25`),
-    env.DB.prepare(`SELECT p.name, g.level, g.color, g.result, g.reason, g.plies, g.finished_at
+    env.DB.prepare(`SELECT p.name, g.elo_delta, g.level, g.color, g.result, g.reason, g.plies, g.finished_at
                     FROM games g JOIN players p ON p.id = g.player_id
                     WHERE g.result IS NOT NULL ORDER BY g.finished_at DESC LIMIT 20`),
     env.DB.prepare(`SELECT COUNT(*) AS games, SUM(result = 'win') AS player_wins, SUM(result = 'loss') AS engine_wins,
                            SUM(result = 'draw') AS draws, COUNT(DISTINCT player_id) AS players,
                            (SELECT COUNT(*) FROM games WHERE result IS NULL AND started_at > ?) AS live
                     FROM games WHERE result IS NOT NULL`).bind(now() - 3600),
+    env.DB.prepare(`${STATS_SQL} GROUP BY p.id ORDER BY p.elo DESC, games DESC, last_played ASC LIMIT 25`),
   ]);
   const clean = (rows) => rows.results.map(({ id, best_weight, ...r }) => ({
     ...r, best_level: Object.keys(LEVELS).find((k) => LEVELS[k].weight === best_weight) ?? null,
   }));
   return json({
-    winners: clean(winners), losers: clean(losers), recent: recent.results, totals: totals.results[0],
+    ratings: clean(ratings), winners: clean(winners), losers: clean(losers), recent: recent.results, totals: totals.results[0],
     levels: LEVELS, updated: now(),
   }, 200, { 'Cache-Control': 'no-store' });
 }
@@ -220,5 +262,6 @@ async function leaderboard(env) {
 async function me(req, env) {
   const player = await auth(req, env);
   const stats = await env.DB.prepare(`${STATS_SQL} AND p.id = ? GROUP BY p.id`).bind(player.id).first();
-  return json({ name: player.name, ...(stats ?? { games: 0, wins: 0, losses: 0, draws: 0, points: 0 }) });
+  const { elo } = await env.DB.prepare('SELECT ROUND(elo) AS elo FROM players WHERE id = ?').bind(player.id).first();
+  return json({ name: player.name, ...(stats ?? { games: 0, wins: 0, losses: 0, draws: 0, points: 0 }), elo });
 }

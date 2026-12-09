@@ -587,14 +587,17 @@ async function showGameOver(id, ratedResult = null) {
   if (won) confetti();
   if (!rated) return;
   if (resigned) {
-    const recorded = await ratedResult;
-    if (id !== gameId) return;
-    $('overRated').textContent = recorded ? 'Recorded on the leaderboard' : 'Could not confirm the result was recorded.';
-  } else {
     const r = await ratedResult;
     if (id !== gameId) return;
     $('overRated').textContent = !r ? 'Could not confirm the result was recorded.'
-      : r.points ? `+${r.points} leaderboard point${r.points === 1 ? '' : 's'}` : 'Recorded on the leaderboard';
+      : r.elo != null ? `Rating ${Math.round(r.elo)} (${lb.fmtDelta(r.elo_delta)})` : 'Recorded on the leaderboard';
+  } else {
+    const r = await ratedResult;
+    if (id !== gameId) return;
+    const elo = r?.elo != null ? `Rating ${Math.round(r.elo)} (${lb.fmtDelta(r.elo_delta)})` : '';
+    const pts = r?.points ? `+${r.points} point${r.points === 1 ? '' : 's'}` : '';
+    $('overRated').textContent = !r ? 'Could not confirm the result was recorded.'
+      : [elo, pts].filter(Boolean).join(' · ') || 'Recorded on the leaderboard';
   }
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };

@@ -362,3 +362,4 @@ button { font: inherit; color: inherit; }
   .lb { padding: 0 12px 12px; }
   .lb-head h2 { font-size: 22px; }
 }
+.feed .ed { font-style: normal; font: 600 12px/1 "JetBrains Mono", monospace; color: var(--muted); }

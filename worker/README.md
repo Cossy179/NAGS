@@ -12,7 +12,7 @@ Needs a Cloudflare API token with Workers Scripts: Edit and D1: Edit.
 ```bash
 cd worker && npm ci
 export CLOUDFLARE_API_TOKEN=...
-npx wrangler d1 migrations apply nags-leaderboard --remote   # after adding a migration
+npx wrangler d1 migrations apply nags-leaderboard --remote   # after adding a migration  (0002 adds Elo ratings)
 npx wrangler deploy
 ```
 

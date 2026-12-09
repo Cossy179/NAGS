@@ -150,13 +150,13 @@
     <div class="scoreline" id="scoreline"></div>
   </div>
   <div class="lb-tabs" id="lbTabs">
-    <button data-tab="winners" class="on">Top players</button>
+    <button data-tab="winners" class="on">Top rated</button>
     <button data-tab="losers">Most defeats</button>
     <button data-tab="recent">Live feed</button>
   </div>
   <div class="lb-grid">
     <div class="card lb-col" data-col="winners">
-      <div class="label row">Top players <span class="dim">points</span></div>
+      <div class="label row">Top rated <span class="dim">Elo</span></div>
       <ol class="lb-list" id="lbWinners"></ol>
     </div>
     <div class="card lb-col" data-col="losers">
@@ -168,7 +168,7 @@
       <ul class="feed" id="lbFeed"></ul>
     </div>
   </div>
-  <p class="lb-note dim">A win scores 1 point at Casual, 2 at Club, 4 at Expert and 8 at Master; a draw scores half. Rated games are checked on the server, have no undo or hints, and leaving one unfinished counts as a loss.</p>
+  <p class="lb-note dim">Everyone starts at 1200 Elo. Each rated game moves your rating against the engine's rating for that level (Casual 1400, Club 1800, Expert 2200, Master 2500), so beating a stronger level earns more and losing to a weaker one costs more. A win scores 1 point at Casual, 2 at Club, 4 at Expert and 8 at Master; a draw scores half. Rated games are checked on the server, have no undo or hints, and leaving one unfinished counts as a loss.</p>
 </section>
 
 <footer class="foot">

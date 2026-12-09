@@ -30,7 +30,8 @@ assert.equal((await call('POST', `/api/games/${g1.data.id}/finish`, { moves: ['f
 assert.equal((await call('POST', `/api/games/${g1.data.id}/finish`, { moves: ['f2f3', 'e7e5', 'g2g4', 'd8h5'] }, A)).status, 400, 'not mate');
 assert.equal((await call('POST', `/api/games/${g1.data.id}/finish`, { moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] }, B)).status, 404, 'other player');
 const fin = await call('POST', `/api/games/${g1.data.id}/finish`, { moves: ['f2f3', 'e7e5', 'g2g4', 'd8h4'] }, A);
-assert.deepEqual(fin.data, { result: 'win', reason: 'checkmate' });
+assert.equal(fin.data.result, 'win'); assert.equal(fin.data.reason, 'checkmate');
+assert.ok(fin.data.elo_delta > 30 && fin.data.elo > 1230, 'upset win against Casual gains Elo');
 assert.equal((await call('POST', `/api/games/${g1.data.id}/resign`, null, A)).status, 409, 'already finished');
 
 // A Master win that arrives faster than the engine can think is refused.
@@ -56,4 +57,7 @@ assert.equal(b.losses, 2);
 assert.ok(lb.recent.some((r) => r.reason === 'abandon'));
 const me = (await call('GET', '/api/me', null, B)).data;
 assert.equal(me.losses, 2);
+assert.ok(me.elo < 1200, 'losses cost Elo');
+assert.ok(lb.ratings.find((r) => r.name === `alice_${tag}`).elo > 1200);
+assert.ok(lb.recent.every((r) => r.elo_delta !== null));
 console.log('all API tests passed');

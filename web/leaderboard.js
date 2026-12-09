@@ -77,7 +77,7 @@ async function recordFinish(g, moves) {
   try {
     const r = await api('POST', `/api/games/${await g.id}/finish`, { moves });
     refreshSoon();
-    return { ...r, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
+    return { ...r, eloDelta: r.elo_delta ?? null, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
   } catch (e) {
     toast(`Result not recorded: ${e.message}`);
     return null;
@@ -93,10 +93,9 @@ export async function resignRated() {
 
 async function recordResignation(g) {
   try {
-    await api('POST', `/api/games/${await g.id}/resign`);
-    return true;
+    return await api('POST', `/api/games/${await g.id}/resign`);
   } catch {
-    return false;
+    return null;
   } finally {
     refreshSoon();
   }
@@ -134,13 +133,13 @@ function renderProfile() {
     return;
   }
   const s = me ?? { wins: 0, losses: 0, draws: 0, points: 0 };
-  const rank = lastBoard?.winners.findIndex((r) => r.name === player.name);
+  const rank = (lastBoard?.ratings ?? []).findIndex((r) => r.name === player.name);
   card.innerHTML = `
     <div class="me">
       <div class="me-avatar">${esc(player.name[0].toUpperCase())}</div>
       <div class="me-info">
         <div class="me-name">${esc(player.name)}${rank >= 0 ? `<span class="badge">#${rank + 1}</span>` : ''}</div>
-        <div class="me-stats"><b class="w">${s.wins}</b>W · <b class="l">${s.losses}</b>L · <b>${s.draws}</b>D · <b>${fmtPts(s.points)}</b> pts</div>
+        <div class="me-stats"><b>${Math.round(s.elo ?? 1200)}</b> Elo · <b class="w">${s.wins}</b>W · <b class="l">${s.losses}</b>L · <b>${s.draws}</b>D</div>
       </div>
       <label class="switch" title="Rated games count on the leaderboard">
         <input type="checkbox" id="ratedToggle" ${ratedPref ? 'checked' : ''}><span></span><em>Rated</em>
@@ -189,12 +188,13 @@ function renderBoard(b) {
   $('lbLive').textContent = t.live ? `${t.live} playing now` : '';
   $('lbUpdated').textContent = 'Updated just now';
 
-  const prevRanks = new Map((lastBoard?.winners ?? []).map((r, i) => [r.name, i]));
-  setHtml('lbWinners', b.winners.length ? b.winners.map((r, i) => {
+  const ratings = b.ratings ?? [];
+  const prevRanks = new Map((lastBoard?.ratings ?? []).map((r, i) => [r.name, i]));
+  setHtml('lbWinners', ratings.length ? ratings.map((r, i) => {
     const prev = prevRanks.get(r.name);
     const move = prev === undefined ? 'new' : prev > i ? 'up' : prev < i ? 'down' : '';
-    return row(r, i, `${fmtPts(r.points)}`, `${r.wins}W ${r.losses}L${r.draws ? ` ${r.draws}D` : ''}${r.best_level ? ` · best win ${LEVEL_LABEL[r.best_level]}` : ''}`, move);
-  }).join('') : empty('No wins yet. Be the first to beat NAGS.'));
+    return row(r, i, `${Math.round(r.elo)}`, `${r.wins}W ${r.losses}L${r.draws ? ` ${r.draws}D` : ''} · ${fmtPts(r.points)} pts${r.best_level ? ` · best win ${LEVEL_LABEL[r.best_level]}` : ''}`, move);
+  }).join('') : empty('No rated games yet. Play one to get a rating.'));
 
   setHtml('lbLosers', b.losers.length ? b.losers.map((r, i) =>
     row(r, i, r.losses, `${plural(r.games, 'game')} · ${winRate(r)}% won`, '')).join('') : empty('Nobody has lost yet.'));
@@ -207,7 +207,7 @@ function renderBoard(b) {
     const how = g.result === 'draw' ? ` (${g.reason})` : g.reason === 'checkmate' && g.plies ? ` in ${Math.ceil(g.plies / 2)} moves` : '';
     return `<li class="${g.result}${lastBoard && !seen.has(key(g)) ? ' fresh' : ''}">
       <span class="fi">${icon}</span>
-      <span class="ft"><b>${esc(g.name)}</b> ${verb}${how}<small>${LEVEL_LABEL[g.level]} · ${ago(g.finished_at, b.updated)}</small></span></li>`;
+      <span class="ft"><b>${esc(g.name)}</b> ${verb}${how}${g.elo_delta != null ? ` <em class="ed">${fmtDelta(g.elo_delta)}</em>` : ''}<small>${LEVEL_LABEL[g.level]} · ${ago(g.finished_at, b.updated)}</small></span></li>`;
   }).join('') : empty('No games yet.'));
 }
 
@@ -234,6 +234,7 @@ const empty = (text) => `<li class="empty">${text}</li>`;
 const key = (g) => `${g.name}|${g.finished_at}|${g.result}`;
 const pct = (n, d) => (d ? ((n ?? 0) / d) * 100 : 0).toFixed(1);
 const winRate = (r) => Math.round((r.wins / Math.max(1, r.games)) * 100);
+export const fmtDelta = (d) => (d >= 0 ? '+' : '−') + Math.abs(Math.round(d));
 const fmtPts = (p) => (Number.isInteger(+p) ? String(+p) : (+p).toFixed(1));
 function ago(t, now) {
   const s = Math.max(0, now - t);
