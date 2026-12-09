@@ -66,16 +66,16 @@ export function startRated(level, color, onError) {
 export const ratedInProgress = () => !!current;
 export const ratedLevel = () => current?.level;
 
-export async function finishRated(moves) {
+export async function finishRated(moves, times, blurs) {
   const g = current;
   current = null;
   if (!g) return null;
-  return settle(recordFinish(g, moves));
+  return settle(recordFinish(g, { moves, times, blurs }));
 }
 
-async function recordFinish(g, moves) {
+async function recordFinish(g, record) {
   try {
-    const r = await api('POST', `/api/games/${await g.id}/finish`, { moves });
+    const r = await api('POST', `/api/games/${await g.id}/finish`, record);
     refreshSoon();
     return { ...r, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
   } catch (e) {
@@ -84,16 +84,16 @@ async function recordFinish(g, moves) {
   }
 }
 
-export async function resignRated() {
+export async function resignRated(moves, times, blurs) {
   const g = current;
   current = null;
   if (!g) return false;
-  return settle(recordResignation(g));
+  return settle(recordResignation(g, { moves, times, blurs }));
 }
 
-async function recordResignation(g) {
+async function recordResignation(g, record) {
   try {
-    await api('POST', `/api/games/${await g.id}/resign`);
+    await api('POST', `/api/games/${await g.id}/resign`, record);
     return true;
   } catch {
     return false;

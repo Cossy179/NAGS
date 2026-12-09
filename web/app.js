@@ -31,6 +31,9 @@ let lastEval = null;  // { cp } or { mate }
 let pending = [];     // searches sent to the engine, oldest first: { kind, fen, stale }
 let drag = null;
 let reviewing = false;
+let plyTimes = [];    // ms spent on each ply (sent with rated results for anti-cheat)
+let plyStart = performance.now();
+let blurs = 0;        // times the tab lost focus on the player's turn
 
 const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
@@ -425,6 +428,9 @@ function askPromotion() {
 }
 
 function afterMove(move, instant) {
+  const t = performance.now();
+  plyTimes.push(Math.round(t - plyStart));
+  plyStart = t;
   selected = null;
   if (move.color === human) beginRated();
   animateMove(move, instant);
@@ -432,7 +438,7 @@ function afterMove(move, instant) {
   refresh();
   if (game.isGameOver()) {
     const id = gameId;
-    const result = gameRated ? lb.finishRated(uciMoves()) : null;
+    const result = gameRated ? lb.finishRated(uciMoves(), plyTimes.slice(), blurs) : null;
     setTimeout(() => { if (id === gameId && gameOver()) showGameOver(id, result); }, 450);
   } else maybeEngineMove();
 }
@@ -628,7 +634,7 @@ function newGame() {
   gameId++;
   $('over').hidden = true;
   abandonSearches();
-  if (ratedUnderway() && !gameOver()) lb.resignRated();
+  if (ratedUnderway() && !gameOver()) lb.resignRated(uciMoves(), plyTimes.slice(), blurs);
   gameMs = moveMs;
   gameRated = lb.ratedOn();
   resigned = false;
@@ -636,6 +642,7 @@ function newGame() {
   human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
   flipped = human === 'b';
   game.reset();
+  plyTimes = []; plyStart = performance.now(); blurs = 0;
   selected = null; lastEval = null; evalHistory = []; reviewing = false;
   send('ucinewgame');
   $('anScore').textContent = '—'; $('anScore').className = 'an-score';
@@ -646,6 +653,14 @@ function newGame() {
   refresh();
   maybeEngineMove();
 }
+
+// Leaving the tab on your own turn in a rated game is noted (anti-cheat signal).
+const noteBlur = () => { if (gameRated && !gameOver() && game.turn() === human && game.history().length) blurs++; };
+let away = false;
+const leave = () => { if (!away) { away = true; noteBlur(); } };
+addEventListener('blur', leave);
+addEventListener('focus', () => { away = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else away = false; });
 
 $('newBtn').onclick = () => {
   unlockAudio();
@@ -658,7 +673,7 @@ $('resignBtn').onclick = () => {
   if (!confirm(gameRated ? 'Resign this rated game? It counts as a loss.' : 'Resign this game?')) return;
   abandonSearches();
   resigned = true;
-  const resignation = gameRated ? lb.resignRated() : null;
+  const resignation = gameRated ? lb.resignRated(uciMoves(), plyTimes.slice(), blurs) : null;
   refresh();
   showGameOver(gameId, resignation);
 };
@@ -682,6 +697,7 @@ $('undoBtn').onclick = () => {
     if (game.turn() !== human && game.history().length) game.undo();
   }
   const n = game.history().length;
+  plyTimes.length = n; plyStart = performance.now();
   evalHistory = evalHistory.filter((p) => p.ply <= n);
   lastEval = evalHistory.length ? { cp: evalHistory.at(-1).cp } : null;
   selected = null;
