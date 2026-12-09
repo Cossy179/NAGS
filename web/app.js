@@ -474,7 +474,8 @@ function refresh() {
   let s, sub;
   if (reviewing && review) {
     s = 'Game review';
-    sub = review.done ? `Move ${Math.ceil(review.idx / 2)} of ${Math.ceil(review.moves.length / 2)} · use ← → to step through`
+    sub = engineFailed && !review.done ? 'Analysis stopped: engine unavailable. Reload the page to try again.'
+      : review.done ? `Move ${Math.ceil(review.idx / 2)} of ${Math.ceil(review.moves.length / 2)} · use ← → to step through`
       : `Analysing position ${Math.min(review.next + 1, review.fens.length)} of ${review.fens.length}…`;
   } else if (engineFailed) { s = 'Engine unavailable'; sub = 'Reload the page to try again'; }
   else if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
@@ -755,7 +756,8 @@ function renderReview() {
   const { fens, evals, results, idx, done } = review;
   const analysed = evals.filter(Boolean).length;
   const pct = Math.round((analysed / fens.length) * 100);
-  $('rvProgress').hidden = done;
+  const interrupted = engineFailed && !done;
+  $('rvProgress').hidden = done || interrupted;
   $('rvProgressFill').style.width = `${pct}%`;
   $('rvProgressTxt').textContent = done ? '' : `${pct}%`;
 
@@ -781,7 +783,8 @@ function renderReview() {
 
   const r = results[idx - 1];
   const coach = $('rvCoach');
-  if (!done) coach.innerHTML = '<span class="dim">NAGS is reviewing your game…</span>';
+  if (interrupted) coach.textContent = 'Analysis interrupted. You can still replay the moves.';
+  else if (!done) coach.innerHTML = '<span class="dim">NAGS is reviewing your game…</span>';
   else if (!r) coach.innerHTML = '<span class="dim">Starting position. Step forward with → to see each move graded.</span>';
   else {
     const c = rv.CLASS[r.key];
@@ -833,7 +836,7 @@ $('rvExit').onclick = exitReview;
 $('overReviewBtn').onclick = startReview;
 $('reviewGameBtn').onclick = startReview;
 addEventListener('keydown', (e) => {
-  if (!reviewing || !review || e.target.closest?.('input, textarea')) return;
+  if (e.defaultPrevented || !reviewing || !review || e.target.closest?.('input, textarea, select')) return;
   const to = { ArrowLeft: review.idx - 1, ArrowRight: review.idx + 1, Home: 0, End: review.moves.length }[e.key];
   if (to === undefined) return;
   e.preventDefault();

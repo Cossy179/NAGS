@@ -1,6 +1,7 @@
 // Game-review grading: node tests/wasm/review.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const src = readFileSync(new URL('../../web/review.js', import.meta.url), 'utf8');
 const rv = await import('data:text/javascript,' + encodeURIComponent(src));
@@ -27,4 +28,28 @@ assert.ok(rv.gameAccuracy([100, 100, 10]) < (210 / 3));
 assert.equal(rv.gameAccuracy([]), null);
 assert.match(rv.comment({ san: 'Qh5', color: 'w', cls: 'blunder', bestSan: 'Nf3', after: { mate: -1 } }), /allows mate in 1.*Nf3/);
 assert.equal(rv.fmtEval({ mate: 1, over: true }), '1-0');
+const app = readFileSync(new URL('../../web/app.js', import.meta.url), 'utf8');
+const part = (first, next) => app.slice(app.indexOf(first), app.indexOf(next, app.indexOf(first) + first.length));
+let keydown, ply = 0;
+runInNewContext(part("addEventListener('keydown'", '// ---------------------------------------------------------------- controls'), {
+  addEventListener: (_, handler) => { keydown = handler; },
+  reviewing: true, review: { idx: 0, moves: ['e4', 'e5'] }, setReviewPly: (n) => { ply = n; },
+});
+keydown({ key: 'ArrowRight', defaultPrevented: true, target: {} });
+assert.equal(ply, 0, 'board arrows must not also step through the replay');
+keydown({ key: 'ArrowRight', target: {}, preventDefault() {} });
+assert.equal(ply, 1, 'an unhandled arrow should still step through the replay');
+
+const elements = new Map();
+const $ = (id) => {
+  if (!elements.has(id)) elements.set(id, { style: {} });
+  return elements.get(id);
+};
+runInNewContext(part('function renderReview()', 'function renderReviewGraph()') + 'renderReview();', {
+  $, engineFailed: true, human: 'w', renderReviewGraph() {},
+  review: { fens: ['start', 'end'], evals: [], results: [], idx: 0, done: false, moves: ['e4'] },
+});
+assert.equal($('rvProgress').hidden, true, 'a failed engine must stop the progress UI');
+assert.match($('rvCoach').textContent, /interrupted/i);
+
 console.log('Game review regressions passed.');
