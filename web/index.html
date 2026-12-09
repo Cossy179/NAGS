@@ -53,7 +53,8 @@
       </div>
       <div class="board-frame">
         <div class="board" id="board">
-          <div class="squares" id="squares"></div>
+          <div class="squares" id="squares" role="group" aria-label="Chessboard" aria-describedby="boardKeys"></div>
+          <span id="boardKeys" hidden>Arrow keys move between squares. Enter or Space selects a piece or plays a move. Escape clears the selection. Tab leaves the board.</span>
           <svg class="arrows" id="arrows" viewBox="0 0 800 800" preserveAspectRatio="none">
           </svg>
           <div class="pieces" id="pieces"></div>
@@ -78,7 +79,7 @@
 
   <aside class="side">
     <div class="card status-card">
-      <div class="status" id="status">Loading engine…</div>
+      <div class="status" id="status" role="status">Loading engine…</div>
       <div class="substatus" id="substatus">Downloading the 1.9 MB WebAssembly engine</div>
     </div>
 
@@ -194,8 +195,8 @@
   NAGS engine · MIT · Pieces by Colin M.L. Burnett (CC BY-SA 3.0)
 </footer>
 
-<div class="modal" id="promo" hidden>
-  <div class="sheet promo-sheet"><div class="label">Promote to</div><div class="promo-row" id="promoRow"></div></div>
+<div class="modal" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
+  <div class="sheet promo-sheet"><div class="label" id="promoTitle">Promote to</div><div class="promo-row" id="promoRow"></div></div>
 </div>
 <div class="modal" id="over" hidden>
   <canvas id="confetti"></canvas>

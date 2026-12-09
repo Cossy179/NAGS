@@ -3,6 +3,7 @@ import { createRequire } from 'module';
 import path from 'path';
 import './leaderboard.mjs';
 import './game-ui.mjs';
+import './keyboard-board.mjs';
 const require = createRequire(import.meta.url);
 const createNags = require(path.resolve(process.argv[2] ?? 'build-wasm/nags.js'));
 const lines = [];

@@ -6,6 +6,7 @@ import * as rv from './review.js';
 
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
+const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const pieceImg = (c, t) => `pieces/${c}${t.toUpperCase()}.svg`;
 
@@ -207,6 +208,8 @@ const squaresEl = $('squares');
 const piecesEl = $('pieces');
 const arrowsEl = $('arrows');
 let pieceEls = new Map(); // square -> element
+const squareEls = new Map();
+let keyboardSquare = null;
 
 function sqToXY(sq) {
   const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
@@ -221,11 +224,17 @@ function place(el, sq) {
 }
 
 function buildSquares() {
+  const restoreFocus = squaresEl.contains(document.activeElement);
+  keyboardSquare ??= human === 'w' ? 'e2' : 'e7';
+  squareEls.clear();
   squaresEl.innerHTML = '';
   for (let y = 0; y < 8; y++) {
     for (let x = 0; x < 8; x++) {
       const sq = xyToSq(x, y);
-      const el = document.createElement('div');
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.tabIndex = sq === keyboardSquare ? 0 : -1;
+      squareEls.set(sq, el);
       const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
       el.className = 'sq' + ((f + r) % 2 === 0 ? ' d' : '');
       el.dataset.sq = sq;
@@ -234,6 +243,16 @@ function buildSquares() {
       squaresEl.append(el);
     }
   }
+  if (restoreFocus) squareEls.get(keyboardSquare).focus({ preventScroll: true });
+}
+
+function focusSquare(sq, moveFocus = true) {
+  const next = squareEls.get(sq);
+  if (!next) return;
+  if (keyboardSquare && keyboardSquare !== sq) squareEls.get(keyboardSquare).tabIndex = -1;
+  keyboardSquare = sq;
+  next.tabIndex = 0;
+  if (moveFocus) next.focus({ preventScroll: true });
 }
 
 function makePiece(c, t, sq) {
@@ -305,6 +324,9 @@ function decorate() {
     el.classList.toggle('last', !!last && (sq === last.from || sq === last.to));
     el.classList.toggle('sel', sq === selected);
     const t = targets.find((m) => m.to === sq);
+    const contents = p ? `${p.color === 'w' ? 'white' : 'black'} ${PIECE_NAMES[p.type]}` : 'empty';
+    const label = `${sq}, ${contents}${sq === selected ? ', selected' : t ? ', legal destination' : ''}`;
+    if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
     el.classList.toggle('tgt', !!t);
     el.classList.toggle('cap', !!t && (!!p || t.flags.includes('e')));
     el.classList.toggle('check', !!p && p.type === 'k' && p.color === pos.turn() && pos.inCheck());
@@ -346,13 +368,43 @@ function squareAt(ev) {
   if (x < 0 || x > 7 || y < 0 || y > 7) return null;
   return xyToSq(x, y);
 }
-const canMove = () => ready && !reviewing && !gameOver() && game.turn() === human && !activeMoveSearch();
+const canMove = () => ready && !reviewing && $('promo').hidden && !gameOver() && game.turn() === human && !activeMoveSearch();
 const isTarget = (from, to) => !!from && game.moves({ square: from, verbose: true }).some((m) => m.to === to);
 
 function select(sq) {
   selected = sq;
   decorate();
 }
+
+// Roving Tab stop: only one square is in the page's Tab order.
+const KEY_DIRECTIONS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+squaresEl.addEventListener('focusin', (ev) => {
+  const sq = ev.target.dataset.sq;
+  if (sq) focusSquare(sq, false);
+});
+squaresEl.addEventListener('keydown', (ev) => {
+  const sq = ev.target.dataset.sq;
+  if (!sq || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  const delta = Object.hasOwn(KEY_DIRECTIONS, ev.key) ? KEY_DIRECTIONS[ev.key] : null;
+  if (delta) {
+    ev.preventDefault();
+    const { x, y } = sqToXY(sq);
+    focusSquare(xyToSq(Math.min(7, Math.max(0, x + delta[0])), Math.min(7, Math.max(0, y + delta[1]))));
+  } else if (ev.key === 'Escape' && selected) {
+    ev.preventDefault();
+    select(null);
+  }
+});
+// Native button activation covers Enter, Space and assistive tech. Pointer
+// clicks have already been handled by the tap/drag path below.
+squaresEl.addEventListener('click', (ev) => {
+  const sq = ev.target.closest('.sq')?.dataset.sq;
+  // Touch can synthesize a click with detail=0 after pointer capture.
+  if (ev.pointerType || ev.detail !== 0 || !sq || drag || !canMove()) return;
+  unlockAudio();
+  if (selected && isTarget(selected, sq)) tryMove(selected, sq, false);
+  else select(selected !== sq && game.get(sq)?.color === human ? sq : null);
+});
 
 boardEl.addEventListener('pointerdown', (ev) => {
   if (drag || ev.isPrimary === false) return;
@@ -425,16 +477,38 @@ async function tryMove(from, to, instant) {
 
 function askPromotion() {
   return new Promise((resolve) => {
+    const dialog = $('promo');
     const row = $('promoRow');
+    const previousFocus = document.activeElement;
+    const close = (piece) => {
+      dialog.hidden = true;
+      if (squaresEl.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
+      else if (previousFocus && previousFocus !== document.body) previousFocus.focus({ preventScroll: true });
+      else focusSquare(keyboardSquare);
+      resolve(piece);
+    };
     row.innerHTML = '';
     for (const t of ['q', 'r', 'b', 'n']) {
       const b = document.createElement('button');
-      b.innerHTML = `<img src="${pieceImg(human, t)}" alt="${t}">`;
-      b.onclick = () => { $('promo').hidden = true; resolve(t); };
+      b.type = 'button';
+      b.setAttribute('aria-label', `Promote to ${PIECE_NAMES[t]}`);
+      b.innerHTML = `<img src="${pieceImg(human, t)}" alt="">`;
+      b.onclick = () => close(t);
       row.append(b);
     }
-    $('promo').onclick = (e) => { if (e.target === $('promo')) { $('promo').hidden = true; resolve(null); } };
-    $('promo').hidden = false;
+    dialog.onclick = (ev) => { if (ev.target === dialog) close(null); };
+    dialog.onkeydown = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        close(null);
+      } else if (ev.key === 'Tab') {
+        const first = row.firstElementChild, last = row.lastElementChild;
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      }
+    };
+    dialog.hidden = false;
+    row.firstElementChild.focus();
   });
 }
 
@@ -491,7 +565,7 @@ function refresh() {
   else if (thinking) { s = 'NAGS is thinking'; sub = `Searching for ${(gameMs / 1000).toFixed(1)} s`; }
   else {
     s = game.inCheck() ? 'Check! Your move' : 'Your move';
-    sub = `You play ${human === 'w' ? 'White' : 'Black'}` + (gameRated ? ` · rated ${levelName(gameMs)} game` : ' · drag or tap a piece');
+    sub = `You play ${human === 'w' ? 'White' : 'Black'}` + (gameRated ? ` · rated ${levelName(gameMs)} game` : ' · drag, tap or use the keyboard');
   }
   if (moveMs !== gameMs && game.history().length) sub += ` · ${levelName(moveMs)} from next game`;
   const st = $('status');
@@ -864,6 +938,7 @@ function newGame() {
   const choice = document.querySelector('#colors .on').dataset.c;
   human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
   flipped = human === 'b';
+  keyboardSquare = human === 'w' ? 'e2' : 'e7';
   game.reset();
   plyTimes = []; plyStart = performance.now(); blurs = 0;
   selected = null; lastEval = null; evalHistory = []; reviewing = false; review = null; view = null;
