@@ -2,6 +2,7 @@
 // UCI; chess.js keeps the game record and move legality on this side.
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
 import * as lb from './leaderboard.js';
+import * as rv from './review.js';
 
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
@@ -31,6 +32,12 @@ let lastEval = null;  // { cp } or { mate }
 let pending = [];     // searches sent to the engine, oldest first: { kind, fen, stale }
 let drag = null;
 let reviewing = false;
+let plyTimes = [];    // ms spent on each ply (sent with rated results for anti-cheat)
+let plyStart = performance.now();
+let blurs = 0;        // times the tab lost focus on the player's turn
+let review = null;     // post-game review: { fens, moves, evals, best, results, idx, done }
+let view = null;       // the position shown while reviewing (a Chess instance)
+const shown = () => (reviewing && view ? view : game);
 
 const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
@@ -114,11 +121,17 @@ function onEngineLine(line) {
   }
   const head = pending[0];
   if (line.startsWith('info depth') && head && !head.stale) {
+    if (head.kind === 'review') {
+      const r = line.match(/score (cp|mate) (-?\d+).*? pv (.*)$/);
+      if (r) head.info = { kind: r[1], score: +r[2], pv: r[3].split(' ') };
+      return;
+    }
     const m = line.match(/depth (\d+).*?score (cp|mate) (-?\d+).*?nodes (\d+).*?nps (\d+).*? pv (.*)$/);
     if (m) onInfo(head, +m[1], m[2], +m[3], +m[4], +m[5], m[6].split(' '));
   } else if (line.startsWith('bestmove')) {
     const search = pending.shift();
     const uci = line.split(' ')[1];
+    if (search?.kind === 'review' && !search.stale) return onReviewResult(search, uci && uci !== '(none)' ? uci : null);
     if (!search || search.stale || !uci || uci === '(none)') {
       refresh();
       maybeEngineMove();
@@ -240,7 +253,7 @@ function rebuildPieces(fade) {
   pieceEls = new Map();
   piecesEl.classList.toggle('fadein', !!fade);
   let i = 0;
-  for (const row of game.board()) {
+  for (const row of shown().board()) {
     for (const p of row) {
       if (!p) continue;
       const el = makePiece(p.color, p.type, p.square);
@@ -283,17 +296,18 @@ function animateMove(move, instant) {
 }
 
 function decorate() {
-  const last = game.history({ verbose: true }).at(-1);
-  const targets = selected ? game.moves({ square: selected, verbose: true }) : [];
+  const pos = shown();
+  const last = reviewing && review ? review.moves[review.idx - 1] : game.history({ verbose: true }).at(-1);
+  const targets = selected && !reviewing ? game.moves({ square: selected, verbose: true }) : [];
   for (const el of squaresEl.children) {
     const sq = el.dataset.sq;
-    const p = game.get(sq);
+    const p = pos.get(sq);
     el.classList.toggle('last', !!last && (sq === last.from || sq === last.to));
     el.classList.toggle('sel', sq === selected);
     const t = targets.find((m) => m.to === sq);
     el.classList.toggle('tgt', !!t);
     el.classList.toggle('cap', !!t && (!!p || t.flags.includes('e')));
-    el.classList.toggle('check', !!p && p.type === 'k' && p.color === game.turn() && game.inCheck());
+    el.classList.toggle('check', !!p && p.type === 'k' && p.color === pos.turn() && pos.inCheck());
   }
 }
 
@@ -425,6 +439,9 @@ function askPromotion() {
 }
 
 function afterMove(move, instant) {
+  const t = performance.now();
+  plyTimes.push(Math.round(t - plyStart));
+  plyStart = t;
   selected = null;
   if (move.color === human) beginRated();
   animateMove(move, instant);
@@ -432,7 +449,7 @@ function afterMove(move, instant) {
   refresh();
   if (game.isGameOver()) {
     const id = gameId;
-    const result = gameRated ? lb.finishRated(uciMoves()) : null;
+    const result = gameRated ? lb.finishRated(uciMoves(), plyTimes.slice(), blurs) : null;
     setTimeout(() => { if (id === gameId && gameOver()) showGameOver(id, result); }, 450);
   } else maybeEngineMove();
 }
@@ -454,10 +471,19 @@ function refresh() {
   $('levelBadge').textContent = levelName(gameMs) + (gameRated ? ' · Rated' : '');
   document.querySelector('.play').classList.toggle('swapped', flipped !== (human === 'b'));
   $('evalbar').classList.toggle('flipped', flipped);
-  if (lastEval) showEval(lastEval);
+  if (reviewing && review) showEval(review.evals[review.idx] ?? { cp: 0 });
+  else if (lastEval) showEval(lastEval);
+  document.body.classList.toggle('reviewing', reviewing);
+  $('reviewGameBtn').hidden = !gameOver() || !game.history().length;
+  $('reviewGameBtn').disabled = !ready || reviewing;
 
   let s, sub;
-  if (engineFailed) { s = 'Engine unavailable'; sub = 'Reload the page to try again'; }
+  if (reviewing && review) {
+    s = 'Game review';
+    sub = engineFailed && !review.done ? 'Analysis stopped: engine unavailable. Reload the page to try again.'
+      : review.done ? `Move ${Math.ceil(review.idx / 2)} of ${Math.ceil(review.moves.length / 2)} · use ← → to step through`
+      : `Analysing position ${Math.min(review.next + 1, review.fens.length)} of ${review.fens.length}…`;
+  } else if (engineFailed) { s = 'Engine unavailable'; sub = 'Reload the page to try again'; }
   else if (!ready) { s = 'Loading engine…'; sub = 'Downloading the 1.9 MB WebAssembly engine'; }
   else if (resigned) { s = 'You resigned'; sub = 'Start a new game to play again'; }
   else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
@@ -472,15 +498,16 @@ function refresh() {
   if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
   $('substatus').textContent = sub;
 
-  $('undoBtn').disabled = !ready || gameRated || resigned || game.history().length === 0;
+  $('undoBtn').disabled = !ready || reviewing || gameRated || resigned || game.history().length === 0;
   $('hintBtn').disabled = gameRated || !canMove();
   $('resignBtn').disabled = !ready || gameOver() || game.history().length < 1;
   $('undoBtn').title = gameRated ? 'No take-backs in rated games' : 'Take back';
   $('hintBtn').title = gameRated ? 'No hints in rated games' : 'Hint';
 
   renderMoves();
-  renderCaptures();
+  renderCaptures(shown(), reviewing && review ? review.moves.slice(0, review.idx) : undefined);
   renderGraph();
+  if (reviewing && review) renderReview();
 }
 
 function drawReason() {
@@ -493,22 +520,30 @@ function drawReason() {
 function renderMoves() {
   const hist = game.history();
   const ol = $('moves');
+  const curPly = reviewing && review ? review.idx - 1 : hist.length - 1;
+  const cell = (j) => {
+    if (j >= hist.length) return '<span class="m"></span>';
+    const r = reviewing && review?.results[j];
+    const c = r ? rv.CLASS[r.key] : null;
+    const tag = c && !['best', 'excellent', 'good', 'forced'].includes(r.key)
+      ? `<i class="cls" style="--c:${c.color}" title="${c.label}">${c.sym}</i>` : '';
+    return `<span class="m${j === curPly ? ' cur' : ''}${reviewing ? ' jump' : ''}" data-ply="${j + 1}">${hist[j]}${tag}</span>`;
+  };
   let html = '';
-  for (let i = 0; i < hist.length; i += 2) {
-    const cur = (j) => (j === hist.length - 1 ? ' cur' : '');
-    html += `<li><span class="n">${i / 2 + 1}.</span><span class="m${cur(i)}">${hist[i]}</span><span class="m${cur(i + 1)}">${hist[i + 1] ?? ''}</span></li>`;
-  }
+  for (let i = 0; i < hist.length; i += 2) html += `<li><span class="n">${i / 2 + 1}.</span>${cell(i)}${cell(i + 1)}</li>`;
   ol.innerHTML = html;
-  ol.scrollTop = ol.scrollHeight;
+  const cur = ol.querySelector('.cur');
+  if (reviewing && cur) cur.scrollIntoView({ block: 'nearest' });
+  else ol.scrollTop = ol.scrollHeight;
   $('opening').textContent = hist.length ? `${hist.length} ply` : '';
 }
 
-function renderCaptures() {
+function renderCaptures(src = game, moves = src.history({ verbose: true })) {
   const count = { w: {}, b: {} };
-  for (const row of game.board()) for (const p of row) if (p) count[p.color][p.type] = (count[p.color][p.type] ?? 0) + 1;
+  for (const row of src.board()) for (const p of row) if (p) count[p.color][p.type] = (count[p.color][p.type] ?? 0) + 1;
   const material = (c) => Object.entries(count[c]).reduce((s, [t, n]) => s + VALUE[t] * n, 0);
   const captures = { w: {}, b: {} };
-  for (const { color, captured } of game.history({ verbose: true })) {
+  for (const { color, captured } of moves) {
     if (captured) captures[color][captured] = (captures[color][captured] ?? 0) + 1;
   }
   const capsOf = (c) => { // pieces that colour `c` has taken
@@ -561,10 +596,10 @@ function tone(freq, t0, dur, vol, type = 'triangle') {
   o.start(actx.currentTime + t0);
   o.stop(actx.currentTime + t0 + dur + 0.02);
 }
-function playSound(move) {
+function playSound(move, pos = game) {
   if (!soundOn || !actx) return;
-  if (game.isCheckmate()) { tone(523, 0, .18, .2); tone(659, .12, .18, .2); tone(784, .24, .35, .22); }
-  else if (game.inCheck()) { tone(880, 0, .12, .16, 'square'); tone(660, .08, .14, .12, 'square'); }
+  if (pos.isCheckmate()) { tone(523, 0, .18, .2); tone(659, .12, .18, .2); tone(784, .24, .35, .22); }
+  else if (pos.inCheck()) { tone(880, 0, .12, .16, 'square'); tone(660, .08, .14, .12, 'square'); }
   else if (move.captured) { tone(240, 0, .09, .35); tone(170, .05, .12, .3); }
   else tone(310, 0, .08, .3);
 }
@@ -587,14 +622,17 @@ async function showGameOver(id, ratedResult = null) {
   if (won) confetti();
   if (!rated) return;
   if (resigned) {
-    const recorded = await ratedResult;
-    if (id !== gameId) return;
-    $('overRated').textContent = recorded ? 'Recorded on the leaderboard' : 'Could not confirm the result was recorded.';
-  } else {
     const r = await ratedResult;
     if (id !== gameId) return;
     $('overRated').textContent = !r ? 'Could not confirm the result was recorded.'
-      : r.points ? `+${r.points} leaderboard point${r.points === 1 ? '' : 's'}` : 'Recorded on the leaderboard';
+      : r.elo != null ? `Rating ${Math.round(r.elo)} (${lb.fmtDelta(r.elo_delta)})` : 'Recorded on the leaderboard';
+  } else {
+    const r = await ratedResult;
+    if (id !== gameId) return;
+    const elo = r?.elo != null ? `Rating ${Math.round(r.elo)} (${lb.fmtDelta(r.elo_delta)})` : '';
+    const pts = r?.points ? `+${r.points} point${r.points === 1 ? '' : 's'}` : '';
+    $('overRated').textContent = !r ? 'Could not confirm the result was recorded.'
+      : [elo, pts].filter(Boolean).join(' · ') || 'Recorded on the leaderboard';
   }
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
@@ -623,12 +661,203 @@ function confetti() {
   })(t0);
 }
 
+// ---------------------------------------------------------------- review
+// Chess.com-style game review: every position is searched once, then each
+// move is graded by how much winning chance it gave away.
+const REVIEW_MS = 300;
+
+function startReview() {
+  if (!ready || engineFailed || !gameOver() || !game.history().length) return;
+  abandonSearches();
+  $('over').hidden = true;
+  const moves = game.history({ verbose: true });
+  const replay = new Chess();
+  const fens = [replay.fen()];
+  for (const m of moves) { replay.move(m.san); fens.push(replay.fen()); }
+  review = { fens, moves, evals: [], best: [], lines: [], results: [], idx: 0, next: 0, done: false };
+  // A finished position needs no search.
+  if (replay.isCheckmate()) review.evals[moves.length] = { mate: replay.turn() === 'w' ? -1 : 1, over: true };
+  else if (replay.isGameOver()) review.evals[moves.length] = { cp: 0, over: true };
+  reviewing = true;
+  selected = null;
+  $('review').hidden = false;
+  setReviewPly(0, true);
+  analyseNext();
+}
+
+function analyseNext() {
+  if (!review) return;
+  while (review.next < review.fens.length && review.evals[review.next]) review.next++;
+  if (review.next >= review.fens.length) return finishReview();
+  const fen = review.fens[review.next];
+  pending.push({ kind: 'review', fen, ply: review.next, stale: false, info: null });
+  send(`position fen ${fen}`);
+  send(`go movetime ${REVIEW_MS}`);
+  refresh();
+}
+
+function onReviewResult(search, uci) {
+  if (!review) return;
+  const sign = search.fen.split(' ')[1] === 'w' ? 1 : -1;
+  const info = search.info;
+  review.evals[search.ply] = !info ? { cp: 0 }
+    : info.kind === 'mate' ? { mate: info.score * sign } : { cp: info.score * sign };
+  review.best[search.ply] = uci;
+  review.lines[search.ply] = info?.pv ?? (uci ? [uci] : []);
+  analyseNext();
+}
+
+function finishReview() {
+  const { fens, moves, evals, best } = review;
+  review.results = moves.map((m, i) => {
+    const played = m.from + m.to + (m.promotion ?? '');
+    const legal = new Chess(fens[i]).moves().length;
+    const r = rv.classify({ before: evals[i], after: evals[i + 1], color: m.color, played, best: best[i], legal });
+    const bestSan = best[i] && best[i] !== played ? pvToSan(fens[i], [best[i]])[0] : null;
+    return { ...r, san: m.san, color: m.color, bestSan, after: evals[i + 1], comment: '' };
+  });
+  for (const r of review.results) r.comment = rv.comment({ ...r, cls: r.key });
+  review.done = true;
+  setReviewPly(review.idx || 1, true);
+}
+
+function exitReview() {
+  abandonSearches();
+  reviewing = false;
+  review = null;
+  view = null;
+  $('review').hidden = true;
+  $('marker').hidden = true;
+  rebuildPieces(false);
+  refresh();
+}
+
+function setReviewPly(k, rebuild) {
+  if (!review) return;
+  k = Math.max(0, Math.min(review.moves.length, k));
+  const step = k === review.idx + 1 && !rebuild;
+  review.idx = k;
+  view = new Chess(review.fens[k]);
+  clearArrows();
+  if (step) {
+    animateMove(review.moves[k - 1], false);
+    playSound(review.moves[k - 1], view);
+  } else rebuildPieces(false);
+  const r = review.results[k - 1];
+  const marker = $('marker');
+  if (r) {
+    const c = rv.CLASS[r.key];
+    const m = review.moves[k - 1];
+    const { x, y } = sqToXY(m.to);
+    marker.style.left = `${(x + 1) * 12.5}%`;
+    marker.style.top = `${y * 12.5}%`;
+    marker.style.setProperty('--c', c.color);
+    marker.textContent = c.sym;
+    marker.title = c.label;
+    marker.hidden = false;
+    const b = review.best[k - 1];
+    if (b && !['best', 'forced'].includes(r.key)) drawArrow(b.slice(0, 2), b.slice(2, 4), 'best');
+  } else marker.hidden = true;
+  refresh();
+}
+
+function renderReview() {
+  const { fens, evals, results, idx, done } = review;
+  const analysed = evals.filter(Boolean).length;
+  const pct = Math.round((analysed / fens.length) * 100);
+  const interrupted = engineFailed && !done;
+  $('rvProgress').hidden = done || interrupted;
+  $('rvProgressFill').style.width = `${pct}%`;
+  $('rvProgressTxt').textContent = done ? '' : `${pct}%`;
+
+  const name = (c) => (c === human ? 'You' : 'NAGS');
+  if (done) {
+    const acc = (c) => rv.gameAccuracy(results.filter((r) => r.color === c).map((r) => r.accuracy));
+    const tile = (c) => {
+      const a = acc(c);
+      return `<div class="rv-player${c === human ? ' me' : ''}"><img src="${pieceImg(c, 'k')}" alt=""><div><div class="dim">${name(c)}</div>`
+        + `<b>${a === null ? '–' : a.toFixed(1)}</b></div></div>`;
+    };
+    $('rvAcc').innerHTML = `<div class="dim lbl">Accuracy</div>${tile('w')}${tile('b')}`;
+    let rows = `<tr><th></th><th>${name('w')}</th><th>${name('b')}</th></tr>`;
+    for (const c of rv.CLASSES) {
+      const n = (col) => results.filter((r) => r.key === c.key && r.color === col).length;
+      rows += `<tr><td><i class="cls" style="--c:${c.color}">${c.sym}</i>${c.label}</td><td>${n('w')}</td><td>${n('b')}</td></tr>`;
+    }
+    $('rvTable').innerHTML = rows;
+  } else {
+    $('rvAcc').innerHTML = '';
+    $('rvTable').innerHTML = '';
+  }
+
+  const r = results[idx - 1];
+  const coach = $('rvCoach');
+  if (interrupted) coach.textContent = 'Analysis interrupted. You can still replay the moves.';
+  else if (!done) coach.innerHTML = '<span class="dim">NAGS is reviewing your game…</span>';
+  else if (!r) coach.innerHTML = '<span class="dim">Starting position. Step forward with → to see each move graded.</span>';
+  else {
+    const c = rv.CLASS[r.key];
+    const line = review.lines[idx - 1]?.length && !['best', 'forced'].includes(r.key)
+      ? `<div class="rv-line mono">${pvToSan(fens[idx - 1], review.lines[idx - 1].slice(0, 6)).join(' ')}</div>` : '';
+    coach.innerHTML = `<div class="rv-head"><i class="cls" style="--c:${c.color}">${c.sym}</i><b style="color:${c.color}">${c.label}</b>`
+      + `<span class="mono dim">${rv.fmtEval(evals[idx])}</span></div><p>${r.comment}</p>${line}`;
+  }
+  renderReviewGraph();
+  $('rvFirst').disabled = $('rvPrev').disabled = idx === 0;
+  $('rvNext').disabled = $('rvLast').disabled = idx === review.moves.length;
+}
+
+function renderReviewGraph() {
+  const { evals, results, idx, moves } = review;
+  const W = 300, H = 80, n = Math.max(1, moves.length);
+  const x = (ply) => (ply / n) * W;
+  const y = (e) => H * (1 - rv.winPercent(e) / 100);
+  const pts = evals.map((e, i) => (e ? [i, e] : null)).filter(Boolean);
+  let svg = `<line class="zero" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`;
+  if (pts.length) {
+    let d = `M0 ${H}`;
+    for (const [i, e] of pts) d += ` L${x(i).toFixed(1)} ${y(e).toFixed(1)}`;
+    d += ` L${x(pts.at(-1)[0]).toFixed(1)} ${H} Z`;
+    svg += `<path class="area" d="${d}"/>`;
+  }
+  svg += `<line class="cursor" x1="${x(idx)}" x2="${x(idx)}" y1="0" y2="${H}"/>`;
+  results.forEach((r, i) => {
+    if (!['inaccuracy', 'mistake', 'miss', 'blunder'].includes(r.key)) return;
+    svg += `<circle cx="${x(i + 1)}" cy="${y(evals[i + 1])}" r="3.2" fill="${rv.CLASS[r.key].color}"/>`;
+  });
+  $('rvGraph').innerHTML = svg;
+}
+
+$('rvGraph').addEventListener('click', (e) => {
+  if (!review) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  setReviewPly(Math.round(((e.clientX - r.left) / r.width) * review.moves.length));
+});
+$('moves').addEventListener('click', (e) => {
+  const m = e.target.closest('.m.jump');
+  if (m && review) setReviewPly(+m.dataset.ply);
+});
+$('rvFirst').onclick = () => setReviewPly(0);
+$('rvPrev').onclick = () => setReviewPly(review.idx - 1);
+$('rvNext').onclick = () => setReviewPly(review.idx + 1);
+$('rvLast').onclick = () => setReviewPly(review.moves.length);
+$('rvExit').onclick = exitReview;
+$('overReviewBtn').onclick = startReview;
+$('reviewGameBtn').onclick = startReview;
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || !reviewing || !review || e.target.closest?.('input, textarea, select')) return;
+  const to = { ArrowLeft: review.idx - 1, ArrowRight: review.idx + 1, Home: 0, End: review.moves.length }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  setReviewPly(to);
+});
+
 // ---------------------------------------------------------------- controls
 function newGame() {
   gameId++;
   $('over').hidden = true;
   abandonSearches();
-  if (ratedUnderway() && !gameOver()) lb.resignRated();
+  if (ratedUnderway() && !gameOver()) lb.resignRated(uciMoves(), plyTimes.slice(), blurs);
   gameMs = moveMs;
   gameRated = lb.ratedOn();
   resigned = false;
@@ -636,7 +865,9 @@ function newGame() {
   human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
   flipped = human === 'b';
   game.reset();
-  selected = null; lastEval = null; evalHistory = []; reviewing = false;
+  plyTimes = []; plyStart = performance.now(); blurs = 0;
+  selected = null; lastEval = null; evalHistory = []; reviewing = false; review = null; view = null;
+  $('review').hidden = true; $('marker').hidden = true;
   send('ucinewgame');
   $('anScore').textContent = '—'; $('anScore').className = 'an-score';
   $('anDepth').textContent = '–'; $('anNodes').textContent = '–'; $('nps').textContent = ''; $('pv').innerHTML = '';
@@ -646,6 +877,14 @@ function newGame() {
   refresh();
   maybeEngineMove();
 }
+
+// Leaving the tab on your own turn in a rated game is noted (anti-cheat signal).
+const noteBlur = () => { if (gameRated && !gameOver() && game.turn() === human && game.history().length) blurs++; };
+let away = false;
+const leave = () => { if (!away) { away = true; noteBlur(); } };
+addEventListener('blur', leave);
+addEventListener('focus', () => { away = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); else away = false; });
 
 $('newBtn').onclick = () => {
   unlockAudio();
@@ -658,7 +897,7 @@ $('resignBtn').onclick = () => {
   if (!confirm(gameRated ? 'Resign this rated game? It counts as a loss.' : 'Resign this game?')) return;
   abandonSearches();
   resigned = true;
-  const resignation = gameRated ? lb.resignRated() : null;
+  const resignation = gameRated ? lb.resignRated(uciMoves(), plyTimes.slice(), blurs) : null;
   refresh();
   showGameOver(gameId, resignation);
 };
@@ -670,7 +909,8 @@ $('flipBtn').onclick = () => {
   buildSquares();
   for (const [sq, el] of pieceEls) place(el, sq);
   clearArrows();
-  refresh();
+  if (reviewing && review) setReviewPly(review.idx, true);
+  else refresh();
 };
 $('undoBtn').onclick = () => {
   if (activeMoveSearch()) {
@@ -682,6 +922,7 @@ $('undoBtn').onclick = () => {
     if (game.turn() !== human && game.history().length) game.undo();
   }
   const n = game.history().length;
+  plyTimes.length = n; plyStart = performance.now();
   evalHistory = evalHistory.filter((p) => p.ply <= n);
   lastEval = evalHistory.length ? { cp: evalHistory.at(-1).cp } : null;
   selected = null;

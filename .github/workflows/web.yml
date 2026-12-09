@@ -27,6 +27,8 @@ jobs:
           cmake --build build-wasm -j
       - name: Smoke test
         run: node tests/wasm/smoke.mjs build-wasm/nags.js
+      - name: Game review tests
+        run: node tests/wasm/review.mjs
       - name: Assemble site
         run: |
           mkdir -p site

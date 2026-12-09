@@ -57,6 +57,7 @@
           <svg class="arrows" id="arrows" viewBox="0 0 800 800" preserveAspectRatio="none">
           </svg>
           <div class="pieces" id="pieces"></div>
+          <div class="marker" id="marker" hidden></div>
           <div class="ghost" id="ghost"></div>
           <div class="loader" id="loader">
             <div class="spinner"><img src="pieces/wN.svg" alt=""></div>
@@ -83,6 +84,22 @@
 
     <div class="card profile" id="profile" hidden></div>
 
+    <div class="card review" id="review" hidden>
+      <div class="label row">Game review <span class="dim mono" id="rvProgressTxt"></span></div>
+      <div class="rv-progress" id="rvProgress"><div id="rvProgressFill"></div></div>
+      <div class="rv-acc" id="rvAcc"></div>
+      <div class="rv-coach" id="rvCoach"></div>
+      <svg class="graph rv-graph" id="rvGraph" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Evaluation chart: click to jump to a move"></svg>
+      <div class="rv-nav">
+        <button class="btn" id="rvFirst" title="Start (Home)" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5l-8 7 8 7"/></svg></button>
+        <button class="btn" id="rvPrev" title="Previous move (←)" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="btn" id="rvNext" title="Next move (→)" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="btn" id="rvLast" title="End (End)" aria-label="End"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l8 7-8 7"/></svg></button>
+        <button class="btn" id="rvExit" title="Leave review">Close</button>
+      </div>
+      <table class="rv-table" id="rvTable"></table>
+    </div>
+
     <div class="card">
       <div class="label">Strength</div>
       <div class="seg" id="levels">
@@ -106,6 +123,8 @@
           <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
         <button class="btn" id="resignBtn" title="Resign">
           <svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Resign</button>
+        <button class="btn" id="reviewGameBtn" title="Review the finished game" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Review</button>
         <button class="btn" id="flipBtn" title="Flip board">
           <svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Flip</button>
       </div>
@@ -150,13 +169,13 @@
     <div class="scoreline" id="scoreline"></div>
   </div>
   <div class="lb-tabs" id="lbTabs">
-    <button data-tab="winners" class="on">Top players</button>
+    <button id="lbRankingTab" data-tab="winners" class="on">Top rated</button>
     <button data-tab="losers">Most defeats</button>
     <button data-tab="recent">Live feed</button>
   </div>
   <div class="lb-grid">
     <div class="card lb-col" data-col="winners">
-      <div class="label row">Top players <span class="dim">points</span></div>
+      <div class="label row"><span id="lbRankingTitle">Top rated</span> <span class="dim" id="lbRankingUnit">Elo</span></div>
       <ol class="lb-list" id="lbWinners"></ol>
     </div>
     <div class="card lb-col" data-col="losers">
@@ -168,7 +187,7 @@
       <ul class="feed" id="lbFeed"></ul>
     </div>
   </div>
-  <p class="lb-note dim">A win scores 1 point at Casual, 2 at Club, 4 at Expert and 8 at Master; a draw scores half. Rated games are checked on the server, have no undo or hints, and leaving one unfinished counts as a loss.</p>
+  <p class="lb-note dim">Everyone starts at 1200 Elo. Each rated game moves your rating against the engine's rating for that level (Casual 1400, Club 1800, Expert 2200, Master 2500), so beating a stronger level earns more and losing to a weaker one costs more. A win scores 1 point at Casual, 2 at Club, 4 at Expert and 8 at Master; a draw scores half. Rated games are checked on the server, have no undo or hints, and leaving one unfinished counts as a loss.</p>
 </section>
 
 <footer class="foot">
@@ -185,7 +204,7 @@
     <h2 id="overTitle"></h2>
     <p id="overText"></p>
     <p class="over-rated" id="overRated"></p>
-    <div class="actions"><button class="btn primary" id="againBtn">Play again</button><button class="btn" id="reviewBtn">View board</button></div>
+    <div class="actions"><button class="btn primary" id="overReviewBtn">Game review</button><button class="btn" id="againBtn">Play again</button><button class="btn" id="reviewBtn">View board</button></div>
   </div>
 </div>
 
