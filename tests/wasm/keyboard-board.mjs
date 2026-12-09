@@ -32,7 +32,7 @@ const vm = runInNewContext(`
   ${chunk('function buildSquares', 'function makePiece')}
   ${chunk('const KEY_DIRECTIONS', "boardEl.addEventListener('pointerdown'")}
   ${chunk('function askPromotion', 'function afterMove')}
-  ({buildSquares, askPromotion, flip: () => { flipped = true; buildSquares(); }});
+  ({buildSquares, askPromotion, selection: () => selected, flip: () => { flipped = true; buildSquares(); }});
 `, {
   document: doc, squaresEl, $: (id) => id === 'promo' ? dialog : row,
   game: {get: (sq) => sq === 'e2' ? {color: 'w',type: 'p'} : undefined},
@@ -45,11 +45,15 @@ const key = (key, opts = {}) => {
   squaresEl.events.keydown(ev);
   return ev;
 };
-const click = (detail) => squaresEl.events.click({detail, target: doc.activeElement});
+const click = (detail, pointerType) => squaresEl.events.click({detail, pointerType, target: doc.activeElement});
 vm.buildSquares();
 assert.deepEqual(squaresEl.children.filter((el) => el.tabIndex === 0).map((el) => el.dataset.sq), ['e2']);
 square('e2').focus();
+click(0, 'touch'); // A synthesized touch click must not also select/deselect.
+assert.equal(vm.selection(), null);
 click(0);
+click(0, 'touch');
+assert.equal(vm.selection(), 'e2');
 key('ArrowUp'); key('ArrowUp');
 assert.equal(doc.activeElement.dataset.sq, 'e4');
 click(1); // The pointer path owns pointer clicks.

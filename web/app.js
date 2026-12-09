@@ -385,7 +385,8 @@ squaresEl.addEventListener('keydown', (ev) => {
 // clicks have already been handled by the tap/drag path below.
 squaresEl.addEventListener('click', (ev) => {
   const sq = ev.target.closest('.sq')?.dataset.sq;
-  if (ev.detail !== 0 || !sq || drag || !canMove()) return;
+  // Touch can synthesize a click with detail=0 after pointer capture.
+  if (ev.pointerType || ev.detail !== 0 || !sq || drag || !canMove()) return;
   unlockAudio();
   if (selected && isTarget(selected, sq)) tryMove(selected, sq, false);
   else select(selected !== sq && game.get(sq)?.color === human ? sq : null);
