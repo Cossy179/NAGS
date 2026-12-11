@@ -55,7 +55,16 @@ games adjudicated as a win at ≥10 points material lead after ply 40, draw at
 asserts the stronger preset scores ≥ 55%. This proves monotone ordering, not
 ratings. Measured matrix (stronger preset's score):
 
-MATRIX_PLACEHOLDER
+| pair | W-D-L (stronger) | score |
+| --- | --- | --- |
+| b600 vs b200 | 19-0-1 | 95.0% |
+| b1000 vs b600 | 20-0-0 | 100.0% |
+| b1500 vs b1000 | 20-0-0 | 100.0% |
+| max (500 ms) vs b1500 | 16-4-0 | 90.0% |
+
+(2026-12-11, engine build-wasm/nags.js, total run ~5.5 min, almost all of it Max.)
+The gaps are large, so adjacent presets are likely several hundred Elo apart;
+whether those gaps match the labels is what the calibration plan below measures.
 
 20 games give a 95% confidence interval of roughly ±20 percentage points, so
 only large gaps are meaningful here.
