@@ -210,6 +210,12 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .foot a:hover { color: var(--print); }
 
 /* ---------------------------------------------------------------- small screens */
+@media (max-width: 1000px) {
+  /* Brand, nav and the play tools share one row down to tablet width. */
+  .mast { gap: var(--s4); }
+  .mast-sub { display: none; }
+  .site-nav a { padding: 0 12px; }
+}
 @media (max-width: 720px) {
   .mast { gap: 0; min-height: 0; padding-top: 12px; }
   .mast-brand { min-height: 48px; }

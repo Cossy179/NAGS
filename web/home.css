@@ -7,8 +7,8 @@ main { display: block; outline: none; }
 /* ---------------------------------------------------------------- hero */
 .hero {
   /* One square of the board is the module for the whole first viewport: the
-     header, headline, two rails and the roll take about 290px of height. */
-  --sq: clamp(52px, min(calc((100svh - 290px) / 8), calc((100vw - 2 * var(--gutter) - 2 * var(--rail) - 64px) / 15)), 86px);
+     header, headline, two rails and the roll take about 306px of height. */
+  --sq: clamp(52px, min(calc((100svh - 306px) / 8), calc((100vw - 2 * var(--gutter) - 2 * var(--rail) - 64px) / 15)), 86px);
   padding: clamp(18px, 3vh, 36px) var(--page-pad) 0;
 }
 .hero-title {
@@ -50,8 +50,8 @@ main { display: block; outline: none; }
 .hint-btn:disabled { opacity: .35; cursor: default; }
 .hg-go { grid-row: 6; }
 .hg-go2 { grid-row: 7; }
-.hg-quick { width: min(100%, 440px); height: calc(var(--sq) - 12px); min-height: 52px; justify-content: space-between; }
-.hg-contract { width: min(100%, 440px); height: calc(var(--sq) - 22px); min-height: 44px; justify-content: flex-start; gap: 0; white-space: nowrap; }
+.hg-quick { width: 100%; height: calc(var(--sq) - 12px); min-height: 52px; justify-content: space-between; }
+.hg-contract { width: 100%; height: calc(var(--sq) - 22px); min-height: 44px; justify-content: flex-start; gap: 0; white-space: nowrap; }
 .hg-contract-name { color: var(--chalk); overflow: hidden; text-overflow: ellipsis; }
 
 /* Your record: three columns spanning ranks 2 and 1. */
@@ -80,18 +80,18 @@ main { display: block; outline: none; }
 .section-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s6) var(--s8); align-items: end; margin-bottom: var(--s5); }
 .section-title { margin: 0; font-size: clamp(2.5rem, 5.4vw, 4.75rem); font-weight: 900; font-stretch: 62%; line-height: .88; text-wrap: balance; }
 .section-lead { margin: 0; color: var(--print-2); max-width: 50ch; font-size: 1.0625rem; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.steps { --step-base: 150px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .steps li { display: flex; padding-top: 84px; }
 .step {
   --h: 0; position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
-  min-height: calc(176px + var(--h) * 44px); padding: 22px 20px;
+  min-height: calc(var(--step-base) + var(--h) * 14px); padding: 20px 20px 22px;
   background: var(--buff); color: var(--ink); text-decoration: none; border-radius: 2px; box-shadow: var(--lift-sm);
   transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), background-color var(--t-fast);
 }
 .steps li:nth-child(2) .step { --h: 1; } .steps li:nth-child(3) .step { --h: 2; } .steps li:nth-child(4) .step { --h: 3; } .steps li:nth-child(5) .step { --h: 4; }
-.steps li:nth-child(5) .step { background: var(--mat-deep); color: var(--print); box-shadow: inset 0 0 0 2px var(--rule-strong); }
+.steps li:nth-child(5) .step { background: var(--ink); color: var(--print); box-shadow: var(--lift); }
 .step:hover { transform: translateY(-6px); box-shadow: var(--lift); background: var(--buff-hi); }
-.steps li:nth-child(5) .step:hover { background: var(--mat-lift); }
+.steps li:nth-child(5) .step:hover { background: #0b1d13; }
 /* The piece's base sits on the top edge of its step. */
 .step img { position: absolute; left: 10px; bottom: calc(100% - 9px); width: 80px; height: 80px; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .28)); transition: translate var(--t) var(--ease); }
 .step:hover img { translate: 0 -4px; }
@@ -123,19 +123,24 @@ main { display: block; outline: none; }
 .spec dd { margin: 0; font-weight: 650; text-align: right; }
 
 /* ---------------------------------------------------------------- the roll
-   The rest of the vinyl, still rolled up at the bottom of the screen. It turns
-   as the page scrolls and comes to rest above the footer. */
-.roll {
-  position: sticky; bottom: 0; z-index: 4; height: 30px; margin-top: var(--s6); pointer-events: none;
+   The hero's sheet of vinyl ends in its roll: a matte curl at the mat's edge, its
+   underside in shadow. As it travels up the screen it turns and lies flat. */
+.roll { position: relative; height: 34px; margin: var(--s3) calc(var(--page-pad) * -1) 0; pointer-events: none; view-timeline: --roll block; }
+.roll::before {
+  content: ""; position: absolute; inset: 0; transform-origin: 50% 0;
   background:
-    repeating-linear-gradient(to bottom, rgba(243, 239, 226, .05) 0 1px, transparent 1px 9px),
-    linear-gradient(to bottom, #0b2216 0%, #1d5035 16%, #33714c 36%, #5f9a75 47%, #3b7652 58%, #1d4f34 82%, #0a1d13 100%);
-  box-shadow: 0 -14px 22px -12px rgba(0, 0, 0, .65), 0 -1px 0 rgba(243, 239, 226, .08);
+    repeating-linear-gradient(to bottom, rgba(243, 239, 226, .045) 0 1px, transparent 1px 7px),
+    linear-gradient(to bottom, var(--mat) 0%, #1a4630 30%, #143a27 58%, #0e2c1d 84%, #0a2116 100%);
+  box-shadow: 0 18px 22px -16px rgba(0, 0, 0, .75);
 }
-@supports (animation-timeline: scroll()) {
-  .roll { animation: roll-turn linear both; animation-timeline: scroll(root); }
-  @keyframes roll-turn { from { background-position: 0 0, 0 0; } to { background-position: 0 360px, 0 0; } }
+@supports (animation-timeline: view()) {
+  .roll::before { animation: unroll linear both; animation-timeline: --roll; animation-range: cover 0% cover 100%; }
+  @keyframes unroll {
+    from { transform: scaleY(1); background-position: 0 0, 0 0; }
+    to { transform: scaleY(.2); background-position: 0 42px, 0 0; box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .4); }
+  }
 }
+@media (prefers-reduced-motion: reduce) { .roll::before { animation: none; } }
 
 /* ---------------------------------------------------------------- narrower screens */
 @media (max-width: 1000px) {
@@ -172,6 +177,5 @@ main { display: block; outline: none; }
   .hero-title { font-size: clamp(2.5rem, 12.5vw, 4rem); }
   .contract-band, .ladder { padding-top: var(--s8); }
   .record dd { font-size: 2rem; }
-  /* On a phone the board needs every pixel: the roll waits at the end of the page. */
-  .roll { position: relative; height: 22px; }
+  .roll { height: 26px; }
 }

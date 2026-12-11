@@ -39,7 +39,7 @@ export const BOTS = Object.freeze([
     select: freeze({ temperature: 18, maxLoss: 90, randomMove: 0, missCapture: 0 }),
   }),
   freeze({
-    id: 'max', name: 'NAGS Max', elo: null, label: 'Max',
+    id: 'max', name: 'NAGS Max', elo: null, label: 'Full strength',
     blurb: 'Full engine strength at a short browser think time.',
     search: freeze({ multipv: 1, depth: 0, nodes: 0, movetime: 2500 }),
     select: freeze({ temperature: 0, maxLoss: 0, randomMove: 0, missCapture: 0 }),

@@ -690,6 +690,8 @@ function renderGraph() {
   for (const p of pts) d += ` L${x(p.ply).toFixed(1)} ${y(p.cp).toFixed(1)}`;
   d += ` L${x(pts.at(-1).ply).toFixed(1)} ${H} Z`;
   const last = pts.at(-1);
+  // Nothing to chart until the engine has scored at least one move.
+  g.toggleAttribute('hidden', pts.length < 2);
   g.innerHTML = `<line class="zero" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="area" d="${d}"/>` +
     (pts.length > 1 ? `<circle class="dot" cx="${x(last.ply)}" cy="${y(last.cp)}" r="3"/>` : '');
 }
@@ -901,7 +903,7 @@ function renderReview() {
     const c = rv.CLASS[r.key];
     const line = review.lines[idx - 1]?.length && !['best', 'forced'].includes(r.key)
       ? `<div class="rv-line mono">${pvToSan(fens[idx - 1], review.lines[idx - 1].slice(0, 6)).join(' ')}</div>` : '';
-    coach.innerHTML = `<div class="rv-head"><i class="cls" style="--c:${c.color}">${c.sym}</i><b style="color:${c.color}">${c.label}</b>`
+    coach.innerHTML = `<div class="rv-head"><i class="cls" style="--c:${c.color}">${c.sym}</i><b>${c.label}</b>`
       + `<span class="mono dim">${rv.fmtEval(evals[idx])}</span></div><p>${r.comment}</p>${line}`;
   }
   renderReviewGraph();
@@ -973,7 +975,7 @@ function newGame() {
   selected = null; lastEval = null; evalHistory = []; reviewing = false; review = null; view = null;
   $('review').hidden = true; $('marker').hidden = true;
   send('ucinewgame');
-  $('anScore').textContent = '—'; $('anScore').className = 'an-score';
+  $('anScore').textContent = 'No evaluation yet'; $('anScore').className = 'an-score idle';
   $('anDepth').textContent = '–'; $('anNodes').textContent = '–'; $('nps').textContent = ''; $('pv').innerHTML = '';
   $('evalfill').style.height = '50%'; $('evaltxt').textContent = '0.0';
   buildSquares();
