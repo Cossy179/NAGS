@@ -1,45 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="club">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1114">
-<title>Play · NAGS Chess</title>
-<meta name="description" content="Play the NAGS chess engine in your browser, powered by WebAssembly.">
+<meta name="theme-color" content="#1c4b32">
+<title>Play · NAGS</title>
+<meta name="description" content="Play the NAGS chess engine at five levels in your browser, then review the game move by move. Free, no sign-up.">
 <link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="nav.css">
 <link rel="stylesheet" href="contracts.css">
 </head>
 <body>
-<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div></div>
-
-<header class="top">
-  <a class="brand" href="./" aria-label="NAGS home">
-    <div class="mark" aria-hidden="true"><img src="pieces/wN.svg" alt=""></div>
-    <div>
-      <div class="name">NAGS</div>
-      <div class="tag">Neuro-Adaptive Graph Search</div>
-    </div>
+<a class="skip-link" href="#main">Skip to the board</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home">
+    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
+    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
   </a>
   <nav class="site-nav" aria-label="Main">
     <a href="./">Home</a><a href="play.html" aria-current="page">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
   </nav>
-  <div class="top-actions">
-    <span class="engine-pill" id="enginePill"><span class="dot"></span><span id="enginePillText">Loading engine</span></span>
+  <div class="mast-tools">
+    <span class="engine-pill" id="enginePill"><span class="dot" aria-hidden="true"></span><span id="enginePillText">Loading engine</span></span>
     <button class="icon-btn" id="soundBtn" title="Sound" aria-label="Toggle sound">
-      <svg viewBox="0 0 24 24" class="snd-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" class="wave"/></svg>
+      <svg viewBox="0 0 24 24" class="snd-on" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" class="wave"/></svg>
     </button>
-    <a class="icon-btn" href="https://github.com/Cossy179/NAGS" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub">
-      <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-    </a>
   </div>
 </header>
 
-<main class="layout">
+<main class="layout" id="main" tabindex="-1">
   <section class="play">
     <div class="player" id="topPlayer">
       <div class="avatar engine"><img src="pieces/bN.svg" alt=""></div>
@@ -47,7 +38,7 @@
         <div class="pname"><span class="pn">NAGS</span><span class="badge" id="levelBadge">Club</span></div>
         <div class="captures" id="topCaps"></div>
       </div>
-      <div class="thinking" id="thinking"><span></span><span></span><span></span></div>
+      <div class="thinking" id="thinking" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
 
     <div class="board-row">
@@ -56,7 +47,7 @@
         <div class="mid"></div>
         <div class="evaltxt" id="evaltxt">0.0</div>
       </div>
-      <div class="board-frame">
+      <div class="board-frame rail">
         <div class="board" id="board">
           <div class="squares" id="squares" role="group" aria-label="Chessboard" aria-describedby="boardKeys"></div>
           <span id="boardKeys" hidden>Arrow keys move between squares. Enter or Space selects a piece or plays a move. Escape clears the selection. Tab leaves the board.</span>
@@ -66,15 +57,16 @@
           <div class="marker" id="marker" hidden></div>
           <div class="ghost" id="ghost"></div>
           <div class="loader" id="loader">
-            <div class="spinner"><img src="pieces/wN.svg" alt=""></div>
-            <div>Loading engine…</div>
+            <img src="pieces/wN.svg" alt="" width="64" height="64">
+            <div class="loader-text">Loading engine…</div>
+            <div class="loader-bar" aria-hidden="true"><i></i></div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="player" id="bottomPlayer">
-      <div class="avatar you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+      <div class="avatar you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
       <div class="pinfo">
         <div class="pname"><span class="pn">You</span></div>
         <div class="captures" id="botCaps"></div>
@@ -82,18 +74,16 @@
     </div>
   </section>
 
-  <aside class="side">
+  <aside class="side" aria-label="Game">
     <div class="card status-card">
-      <div class="status" id="status" role="status">Loading engine…</div>
+      <div class="status print" id="status" role="status">Loading engine…</div>
       <div class="substatus" id="substatus">Downloading the 1.9 MB WebAssembly engine</div>
     </div>
 
-    <div class="card contract-card" id="contract" hidden></div>
+    <div class="card contract-slot" id="contract" hidden></div>
 
-    <div class="card profile" id="profile" hidden></div>
-
-    <div class="card review" id="review" hidden>
-      <div class="label row">Game review <span class="dim mono" id="rvProgressTxt"></span></div>
+    <div class="card review plate" id="review" hidden>
+      <div class="label row">Game review <span class="num" id="rvProgressTxt"></span></div>
       <div class="rv-progress" id="rvProgress"><div id="rvProgressFill"></div></div>
       <div class="rv-acc" id="rvAcc"></div>
       <div class="rv-coach" id="rvCoach"></div>
@@ -108,24 +98,8 @@
       <table class="rv-table" id="rvTable"></table>
     </div>
 
-    <div class="card">
-      <div class="label">Strength</div>
-      <div class="seg bots" id="bots" aria-label="Casual bot level"></div>
-      <div class="seg" id="levels" hidden>
-        <button data-ms="100" data-name="Casual">Casual<small>0.1 s</small></button>
-        <button data-ms="500" data-name="Club" class="on">Club<small>0.5 s</small></button>
-        <button data-ms="2000" data-name="Expert">Expert<small>2 s</small></button>
-        <button data-ms="6000" data-name="Master">Master<small>6 s</small></button>
-      </div>
-      <div class="label">Play as</div>
-      <div class="seg colors" id="colors">
-        <button data-c="w" class="on"><img src="pieces/wK.svg" alt="">White</button>
-        <button data-c="r"><span class="rnd"><img src="pieces/wK.svg" alt=""><img src="pieces/bK.svg" alt=""></span>Random</button>
-        <button data-c="b"><img src="pieces/bK.svg" alt="">Black</button>
-      </div>
-      <div class="actions">
-        <button class="btn primary" id="newBtn">
-          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New game</button>
+    <div class="card controls">
+      <div class="actions game-actions">
         <button class="btn" id="hintBtn" title="Hint">
           <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Hint</button>
         <button class="btn" id="undoBtn" title="Take back">
@@ -139,8 +113,35 @@
       </div>
     </div>
 
+    <div class="card moves-card plate">
+      <div class="label row">Scoresheet <span class="num" id="opening"></span></div>
+      <div class="moves-head" aria-hidden="true"><span></span><span>White</span><span>Black</span></div>
+      <ol class="moves" id="moves" aria-label="Moves"></ol>
+    </div>
+
+    <div class="card setup">
+      <div class="label" id="strengthLabel">Opponent</div>
+      <div class="seg bots" id="bots" role="group" aria-labelledby="strengthLabel"></div>
+      <div class="seg levels" id="levels" role="group" aria-labelledby="strengthLabel" hidden>
+        <button data-ms="100" data-name="Casual">Casual<small>0.1 s</small></button>
+        <button data-ms="500" data-name="Club" class="on">Club<small>0.5 s</small></button>
+        <button data-ms="2000" data-name="Expert">Expert<small>2 s</small></button>
+        <button data-ms="6000" data-name="Master">Master<small>6 s</small></button>
+      </div>
+      <div class="label" id="colorLabel">Play as</div>
+      <div class="setup-row">
+        <div class="seg colors" id="colors" role="group" aria-labelledby="colorLabel">
+          <button data-c="w" class="on" title="White"><img src="pieces/wK.svg" alt=""><span class="sr">White</span></button>
+          <button data-c="r" title="Random"><span class="rnd"><img src="pieces/wK.svg" alt=""><img src="pieces/bK.svg" alt=""></span><span class="sr">Random</span></button>
+          <button data-c="b" title="Black"><img src="pieces/bK.svg" alt=""><span class="sr">Black</span></button>
+        </div>
+        <button class="btn primary new-game" id="newBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New game</button>
+      </div>
+    </div>
+
     <div class="card analysis">
-      <div class="label row">Engine analysis <span class="mono dim" id="nps"></span></div>
+      <div class="label row">Engine analysis <span class="num" id="nps"></span></div>
       <div class="an-head">
         <div class="an-score" id="anScore">—</div>
         <div class="an-meta">
@@ -152,18 +153,16 @@
       <svg class="graph" id="graph" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Evaluation history"></svg>
     </div>
 
-    <div class="card moves-card">
-      <div class="label row">Moves <span class="dim mono" id="opening"></span></div>
-      <ol class="moves" id="moves"></ol>
-    </div>
+    <div class="card profile" id="profile" hidden></div>
 
     <div class="card themes">
-      <div class="label">Board</div>
-      <div class="swatches" id="themes">
-        <button data-t="sage" class="on" title="Sage"><i style="--a:#e9e6d6;--b:#7f9672"></i></button>
-        <button data-t="walnut" title="Walnut"><i style="--a:#efd9b5;--b:#b07c55"></i></button>
-        <button data-t="ocean" title="Ocean"><i style="--a:#dfe6ee;--b:#6f8aa6"></i></button>
-        <button data-t="slate" title="Slate"><i style="--a:#c9ccd1;--b:#5d646e"></i></button>
+      <div class="label" id="themeLabel">Board</div>
+      <div class="swatches" id="themes" role="group" aria-labelledby="themeLabel">
+        <button data-t="club" class="on" title="Club" aria-label="Club board"><i style="--a:#efe7cf;--b:#4f8a5e"></i></button>
+        <button data-t="sage" title="Sage" aria-label="Sage board"><i style="--a:#e9e6d6;--b:#7f9672"></i></button>
+        <button data-t="walnut" title="Walnut" aria-label="Walnut board"><i style="--a:#efd9b5;--b:#b07c55"></i></button>
+        <button data-t="ocean" title="Ocean" aria-label="Ocean board"><i style="--a:#dfe6ee;--b:#6f8aa6"></i></button>
+        <button data-t="slate" title="Slate" aria-label="Slate board"><i style="--a:#c9ccd1;--b:#5d646e"></i></button>
       </div>
     </div>
   </aside>
@@ -172,7 +171,7 @@
 <section class="lb" id="leaderboard" hidden>
   <div class="lb-head">
     <div>
-      <h2>Leaderboard <span class="live-dot" title="Updates live"></span></h2>
+      <h2 class="print">Leaderboard</h2>
       <p class="dim" id="lbUpdated">Loading…</p>
     </div>
     <div class="scoreline" id="scoreline"></div>
@@ -200,17 +199,20 @@
 </section>
 
 <footer class="foot">
-  NAGS engine · MIT · Pieces by Colin M.L. Burnett (CC BY-SA 3.0)
+  <span class="print">NAGS</span>
+  <span>Engine: MIT licence</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <span>Type: Archivo (SIL OFL)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
 </footer>
 
 <div class="modal" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
-  <div class="sheet promo-sheet"><div class="label" id="promoTitle">Promote to</div><div class="promo-row" id="promoRow"></div></div>
+  <div class="sheet promo-sheet plate"><div class="label" id="promoTitle">Promote to</div><div class="promo-row" id="promoRow"></div></div>
 </div>
-<div class="modal" id="over" hidden>
-  <canvas id="confetti"></canvas>
-  <div class="sheet over-sheet">
+<div class="modal" id="over" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+  <div class="sheet over-sheet plate">
     <div class="over-icon" id="overIcon"></div>
-    <h2 id="overTitle"></h2>
+    <h2 class="print" id="overTitle"></h2>
     <p id="overText"></p>
     <p class="over-rated" id="overRated"></p>
     <div class="over-contract" id="overContract" hidden></div>

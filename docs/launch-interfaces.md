@@ -23,12 +23,22 @@ All links and asset URLs are **relative** (`play.html`, `pieces/wK.svg`), never
 Old `index.html?…`/`#…` links: the homepage forwards any query string or hash
 it does not understand to `play.html` with the same query/hash.
 
-Shared nav markup (each page includes it; style in `web/nav.css`, owned by Agent 1):
+Shared header markup. Every page links `web/kit.css` first; it holds the design
+tokens, the self-hosted Archivo font, the header, tiles, plates, the board and the
+footer. Page stylesheets (`home.css`, `style.css`, `puzzles.css`, `contracts.css`)
+only arrange those parts. `DESIGN.md` describes the system.
 
 ```html
-<nav class="site-nav" aria-label="Main">
-  <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
-</nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home">
+    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
+    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
+  </nav>
+</header>
 ```
 Mark the current page with `aria-current="page"`.
 
@@ -39,8 +49,10 @@ Mark the current page with `aria-current="page"`.
   class or instance as an argument so Node tests can inject one
   (`npm i chess.js@1.0.0` in a scratch dir for tests; tests load it from
   `tests/wasm/node_modules` if present, otherwise skip with a clear message — see below).
-- Pieces: `pieces/{w,b}{K,Q,R,B,N,P}.svg`. Board CSS classes from `style.css`:
+- Pieces: `pieces/{w,b}{K,Q,R,B,N,P}.svg`. Board CSS classes from `kit.css`:
   `.board`, `.squares`, `.sq`, `.sq.d`, `.pc`, `.sel`, `.tgt`, `.cap`, `.last`, `.check`.
+  Wrap a board in `.rail` to print the coordinates on the mat around it; both
+  board renderers emit `.coord` spans for all four sides.
 - localStorage keys are prefixed `nags.`; each workstream uses its own sub-prefix:
   `nags.puzzles.*`, `nags.contracts.*`, `nags.bot` (lead). Never touch `nags.player`,
   `nags.ms`, `nags.rated` or other existing keys.

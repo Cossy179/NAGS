@@ -3,33 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1114">
-<title>Challenges · NAGS Chess</title>
-<meta name="description" content="NAGS contracts: win a casual game against NAGS while meeting a special objective.">
+<meta name="theme-color" content="#1c4b32">
+<title>Contracts · NAGS</title>
+<meta name="description" content="NAGS Contracts: win a casual game against NAGS while meeting one extra objective. A new contract every day at 00:00 UTC.">
 <link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="nav.css">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="contracts.css">
 </head>
 <body>
-<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div></div>
-<nav class="site-nav" aria-label="Main">
-  <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html" aria-current="page">Challenges</a>
-</nav>
-<main class="ch-main">
-  <header>
-    <h1>Contracts</h1>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home">
+    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
+    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html" aria-current="page">Challenges</a>
+  </nav>
+</header>
+<main class="ch-main" id="main" tabindex="-1">
+  <header class="ch-head">
+    <h1 class="ch-title print">Contracts</h1>
     <p class="ch-lead">Play a casual game against NAGS with one extra objective. Your game result and your contract result are separate: you can win the game and still fail the contract.</p>
   </header>
-  <section aria-labelledby="dailyHead">
-    <h2 id="dailyHead" class="contract-kicker">Today's contract (UTC)</h2>
-    <div id="daily"></div>
-  </section>
-  <section aria-labelledby="allHead">
-    <h2 id="allHead" class="contract-kicker">All contracts</h2>
-    <ul class="ch-grid" id="list"></ul>
+  <section aria-label="Today's contract" id="daily"></section>
+  <section class="ch-all" aria-labelledby="allHead">
+    <h2 class="ch-all-title print" id="allHead">All six contracts</h2>
+    <ol class="ch-list" id="list"></ol>
   </section>
 </main>
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Contracts are casual: they never change your rating.</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
 <script type="module" src="challenges.js"></script>
 </body>
 </html>

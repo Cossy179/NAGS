@@ -14,14 +14,13 @@ export function mountContract(rootEl, contract, opts = {}) {
   card.setAttribute('aria-labelledby', 'contractTitle');
   card.innerHTML = `
     <div class="contract-head">
-      <span class="contract-kicker">${opts.daily ? 'Daily contract' : 'Contract'}</span>
+      <h2 class="contract-title" id="contractTitle">${esc(contract.title)}</h2>
       <span class="contract-state" data-state="open">${LABEL.open}</span>
     </div>
-    <h2 class="contract-title" id="contractTitle">${esc(contract.title)}</h2>
     <p class="contract-brief">${esc(contract.brief)}</p>
-    <ul class="contract-rules">${contract.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
-    <p class="contract-note">You can win the game and still fail the contract. Contract games are casual.</p>
-    <p class="contract-progress" aria-live="polite"></p>`;
+    <ol class="contract-rules">${contract.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
+    <p class="contract-progress" aria-live="polite"></p>
+    <p class="contract-note">${opts.daily ? "Today's contract. " : ''}Casual game: you can win it and still fail the contract.</p>`;
   rootEl.appendChild(card);
   const stateEl = card.querySelector('.contract-state');
   const progEl = card.querySelector('.contract-progress');
@@ -47,8 +46,8 @@ export function mountContract(rootEl, contract, opts = {}) {
       }
     }
     const html = `<div class="contract-result" data-state="${v.state}">
-      <div class="contract-result-head"><span class="contract-kicker">Contract</span>
-        <strong>${esc(contract.title)}: ${ok ? 'Completed' : 'Failed'}</strong></div>
+      <div class="contract-result-head"><strong>${esc(contract.title)}</strong>
+        <span class="contract-state" data-state="${ok ? 'success' : 'failed'}">Contract ${ok ? 'completed' : 'failed'}</span></div>
       <p>${esc(v.reason)}</p></div>`;
     return { html, verdict: v };
   }

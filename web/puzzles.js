@@ -259,7 +259,7 @@ async function init() {
     $('stats').textContent = `Solved ${solved}/${all.length} · Streak ${progress.streak} · Best ${progress.best}`;
     const today = utcDayKey();
     $('dailyLink').classList.toggle('done', !!progress.daily[today]);
-    $('dailyLink').textContent = progress.daily[today] ? 'Daily puzzle ✓'
+    $('dailyLink').textContent = progress.daily[today] ? 'Daily puzzle · solved'
       : progress.dailyRevealed?.[today] ? 'Daily puzzle (solution seen)' : 'Daily puzzle';
     const seen = Object.keys(progress.revealed ?? {}).filter((id) => !progress.solved[id]).length;
     if (seen) $('stats').textContent += ` · Solutions seen ${seen}`;

@@ -3,35 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c4b32">
 <title>Puzzles · NAGS</title>
-<meta name="description" content="Chess puzzles and a daily puzzle, from the Lichess puzzle database.">
-<link rel="stylesheet" href="nav.css">
+<meta name="description" content="100 chess puzzles and a daily puzzle from the Lichess puzzle database, on the NAGS club board. Free, no sign-up.">
+<link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="puzzles.css">
 <script type="module" src="puzzles.js"></script>
 </head>
 <body>
-<nav class="site-nav" aria-label="Main">
-  <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html" aria-current="page">Puzzles</a><a href="challenges.html">Challenges</a>
-</nav>
-<main id="puzzleApp" class="pz">
-  <section class="pz-board-col">
+<a class="skip-link" href="#puzzleApp">Skip to the puzzle</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home">
+    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
+    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html" aria-current="page">Puzzles</a><a href="challenges.html">Challenges</a>
+  </nav>
+</header>
+<main id="puzzleApp" class="pz" tabindex="-1">
+  <section class="pz-board-col rail" aria-label="Board">
     <div id="board" class="pz-board"></div>
   </section>
   <section class="pz-side" aria-label="Puzzle">
     <div class="pz-head">
-      <h1 id="title">Puzzle</h1>
+      <h1 id="title" class="pz-title print">Puzzle</h1>
       <a id="dailyLink" href="#daily" class="pz-daily">Daily puzzle</a>
     </div>
     <p id="meta" class="pz-meta"></p>
-    <p class="pz-status"><span id="turn" class="pz-turn" aria-hidden="true"></span><span id="status" role="status" aria-live="polite">Loading puzzles…</span></p>
+    <p class="pz-status"><span id="turn" class="pz-turn" aria-hidden="true"></span><span id="status" class="print" role="status" aria-live="polite">Loading puzzles…</span></p>
     <div class="pz-actions">
-      <button type="button" id="hintBtn" disabled>Hint</button>
-      <button type="button" id="retryBtn" disabled>Retry</button>
-      <button type="button" id="solutionBtn" disabled>Show solution</button>
-      <button type="button" id="nextBtn" class="primary">Next puzzle</button>
+      <button type="button" class="pz-btn" id="hintBtn" disabled>Hint</button>
+      <button type="button" class="pz-btn" id="retryBtn" disabled>Retry</button>
+      <button type="button" class="pz-btn" id="solutionBtn" disabled>Show solution</button>
+      <button type="button" class="pz-btn primary" id="nextBtn">Next puzzle <span class="arrow" aria-hidden="true"></span></button>
     </div>
     <fieldset class="pz-filters">
-      <legend>Filter</legend>
+      <legend class="label">Filter</legend>
       <label>Difficulty
         <select id="difficulty">
           <option value="">Any</option>
@@ -46,10 +56,16 @@
       </label>
       <span id="filterCount" class="pz-muted"></span>
     </fieldset>
-    <p id="stats" class="pz-muted"></p>
+    <p id="stats" class="pz-stats num"></p>
     <p id="storageNote" class="pz-muted" hidden>Progress can't be saved in this browser (storage is unavailable).</p>
     <p class="pz-credit">Puzzles from the <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess puzzle database</a> (CC0). <a id="source" href="#" rel="noopener" hidden>View this puzzle on Lichess</a></p>
   </section>
 </main>
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Puzzle progress stays in this browser. Puzzles never affect your rating.</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
 </body>
 </html>

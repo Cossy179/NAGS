@@ -1,34 +1,80 @@
-/* Contracts: briefing card, game-over verdict, challenges page. Uses style.css tokens. */
-.contract-card { background: var(--card, #161d22); border: 1px solid var(--line, rgba(255,255,255,.07));
-  border-radius: var(--radius, 14px); padding: 14px 16px; backdrop-filter: blur(10px); display: grid; gap: 6px; }
-.contract-card[data-state="success"] { border-color: var(--accent, #d5fa80); }
-.contract-card[data-state="failed"] { border-color: rgba(255, 107, 94, .45); }
-.contract-head, .contract-result-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.contract-kicker { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #8e9aa1); }
-.contract-state { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.06); color: var(--muted, #8e9aa1); }
-.contract-state[data-state="met"] { background: var(--accent-soft); color: var(--accent); }
-.contract-state[data-state="success"] { background: var(--accent); color: var(--accent-ink); }
-.contract-state[data-state="failed"] { background: rgba(255, 107, 94, .14); color: var(--danger, #ff6b5e); }
-.contract-title { margin: 0; font-size: 18px; font-weight: 800; }
-.contract-brief { margin: 0; }
-.contract-rules { margin: 0; padding-left: 18px; color: var(--muted, #8e9aa1); font-size: 13px; }
-.contract-note { margin: 0; font-size: 12px; color: var(--dim, #5f6b72); }
-.contract-progress { margin: 4px 0 0; font-weight: 600; min-height: 1.4em; }
-.contract-card[data-state="failed"] .contract-progress { color: var(--danger, #ff6b5e); }
-.contract-result { margin-top: 12px; padding: 12px 14px; border-radius: 12px; text-align: left;
-  border: 1px solid var(--line2, rgba(255,255,255,.12)); background: rgba(255,255,255,.03); }
-.contract-result[data-state="success"] { border-color: var(--accent); background: var(--accent-soft); }
-.contract-result[data-state="failed"] { border-color: rgba(255, 107, 94, .45); }
-.contract-result p { margin: 6px 0 0; color: var(--muted, #8e9aa1); }
+/* Contracts: the briefing card beside the board, the verdict on the game-over
+   sheet, and the challenges page. Uses kit.css tokens. */
 
-/* challenges.html */
-.ch-main { max-width: 880px; margin: 0 auto; padding: 12px 16px 48px; display: grid; gap: 18px; }
-.ch-main h1 { margin: 8px 0 0; font-size: 28px; font-weight: 800; }
-.ch-lead { margin: 0; color: var(--muted); }
-.ch-daily { border-color: var(--accent-soft); }
-.ch-grid { display: grid; gap: 12px; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
-@media (min-width: 640px) { .ch-grid { grid-template-columns: 1fr 1fr; } }
-.ch-play { justify-self: start; margin-top: 6px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
-  border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
-.ch-play:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.ch-done { font-size: 12px; color: var(--accent); font-weight: 600; }
+/* ---------------------------------------------------------------- briefing card (play page) */
+.card.contract-slot { padding: var(--s2) 0 var(--s5); border-top: 0; }
+.contract-card {
+  display: grid; gap: var(--s3); padding: var(--s5); background: var(--buff); color: var(--ink);
+  border-radius: 2px; box-shadow: var(--lift), inset 0 0 0 2px transparent; transition: box-shadow var(--t) var(--ease);
+}
+.contract-card[data-state="success"] { box-shadow: var(--lift), inset 0 0 0 3px var(--mat); }
+.contract-card[data-state="failed"] { box-shadow: var(--lift), inset 0 0 0 3px var(--flag); }
+.contract-head, .contract-result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.contract-title { margin: 0; font-size: 2.25rem; font-weight: 900; font-stretch: 62%; line-height: .9; text-transform: uppercase; text-wrap: balance; }
+.contract-state {
+  flex: none; padding: 5px 8px; font-size: .6875rem; font-weight: 780; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--buff-rule); white-space: nowrap;
+}
+.contract-state[data-state="met"] { color: var(--mat); box-shadow: inset 0 0 0 2px var(--mat); }
+.contract-state[data-state="success"] { background: var(--mat); color: var(--print); box-shadow: none; }
+.contract-state[data-state="failed"] { background: var(--flag); color: var(--print); box-shadow: none; }
+.contract-brief { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+.contract-rules { list-style: none; counter-reset: rule; margin: 0; padding: 0; border-top: 2px solid var(--ink); font-size: .9375rem; }
+.contract-rules li { counter-increment: rule; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid var(--buff-rule); }
+.contract-rules li::before { content: counter(rule); font-weight: 820; font-stretch: 70%; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.contract-progress { margin: 0; min-height: 1.4em; font-weight: 750; }
+.contract-progress:empty { display: none; }
+.contract-card[data-state="failed"] .contract-progress { color: var(--flag); }
+.contract-note { margin: 0; font-size: .8125rem; color: var(--ink-2); }
+/* Unknown contract: the slot holds a plain line of text instead of a card. */
+.contract-slot:not(:has(.contract-card)) { color: var(--print-2); }
+
+/* ---------------------------------------------------------------- verdict (game-over sheet) */
+.contract-result { padding: var(--s4); background: var(--buff-hi); box-shadow: inset 0 0 0 1px var(--buff-rule); text-align: left; }
+.contract-result[data-state="success"] { box-shadow: inset 0 0 0 2px var(--mat); }
+.contract-result[data-state="failed"] { box-shadow: inset 0 0 0 2px var(--flag); }
+.contract-result strong { font-size: 1.375rem; font-weight: 880; font-stretch: 66%; line-height: 1; text-transform: uppercase; }
+.contract-result p { margin: var(--s2) 0 0 !important; color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- challenges page */
+.ch-main { display: block; outline: none; padding: 0 var(--page-pad) var(--s8); }
+.ch-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5) var(--s8); align-items: end; padding: clamp(28px, 6vh, 64px) 0 var(--s7); }
+.ch-title { margin: 0; font-size: clamp(3.5rem, 10vw, 8.5rem); font-weight: 900; font-stretch: 62%; line-height: .82; }
+.ch-lead { margin: 0; max-width: 46ch; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); color: var(--print); }
+
+.ch-daily { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); padding: clamp(28px, 4.5vw, 64px); }
+.ch-daily-title { margin: 0 0 var(--s5); font-size: clamp(3rem, 7vw, 5.75rem); font-weight: 900; font-stretch: 62%; line-height: .86; text-wrap: balance; }
+.ch-daily-brief { margin: 0; max-width: 30ch; font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.4; }
+.ch-daily .ch-rules { margin-bottom: var(--s5); font-size: 1.0625rem; border-top-width: 3px; }
+.ch-daily .ch-rules li { padding: 13px 0; grid-template-columns: 2.25rem minmax(0, 1fr); }
+.ch-meta { margin: var(--s4) 0 0; font-size: .875rem; color: var(--ink-2); }
+
+.ch-rules { list-style: none; counter-reset: rule; margin: 0; padding: 0; border-top: 2px solid currentColor; }
+.ch-rules li { counter-increment: rule; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid var(--buff-rule); }
+.ch-rules li::before { content: counter(rule); font-weight: 820; font-stretch: 70%; font-variant-numeric: tabular-nums; opacity: .75; }
+
+.ch-all { padding-top: var(--s9); }
+.ch-all-title { margin: 0 0 var(--s5); font-size: clamp(2.5rem, 5.4vw, 4.75rem); font-weight: 900; font-stretch: 62%; line-height: .88; }
+.ch-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--print); }
+.ch-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: var(--s4) clamp(24px, 4vw, 64px); align-items: start;
+  padding: var(--s6) 0; border-bottom: 1px solid var(--rule);
+}
+.ch-name { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 880; font-stretch: 64%; line-height: .92; }
+.ch-short { margin: var(--s2) 0 0; color: var(--print-2); font-weight: 600; }
+.ch-today { display: inline-block; margin-top: var(--s3); padding: 4px 8px; background: var(--chalk); color: var(--ink); font-size: .6875rem; font-weight: 800; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; }
+.ch-brief { margin: 0 0 var(--s3); font-size: 1.0625rem; }
+.ch-row .ch-rules { color: var(--print-2); border-top: 1px solid var(--rule-strong); font-size: .9375rem; }
+.ch-row .ch-rules li { border-bottom-color: var(--rule); }
+.ch-act { display: grid; justify-items: end; gap: var(--s3); }
+.ch-done { font-size: .75rem; font-weight: 760; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; color: var(--chalk); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .ch-head { grid-template-columns: 1fr; }
+  .ch-daily { grid-template-columns: 1fr; }
+  .ch-row { grid-template-columns: 1fr; }
+  .ch-act { justify-items: start; grid-auto-flow: column; align-items: center; justify-content: start; }
+}
+@media (max-width: 720px) {
+  .ch-all { padding-top: var(--s8); }
+}

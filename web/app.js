@@ -225,11 +225,15 @@ function showEval(e) {
   sc.className = 'an-score ' + (evalToCp(e) >= 0 ? 'pos' : 'neg');
   const frac = evalFrac(e);
   $('evalfill').style.height = `${frac * 100}%`;
+  $('evaltxt').textContent = txt;
+  setEvalSide(frac >= 0.5);
+}
+
+// The number sits on the side that is ahead, and takes that side's colour.
+function setEvalSide(whiteAhead) {
   const et = $('evaltxt');
-  et.textContent = txt;
-  // The number sits on the side that is ahead.
-  const whiteAhead = frac >= 0.5;
   et.classList.toggle('top', whiteAhead === flipped);
+  et.classList.toggle('on-dark', !whiteAhead);
 }
 
 // ---------------------------------------------------------------- board
@@ -267,8 +271,11 @@ function buildSquares() {
       const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
       el.className = 'sq' + ((f + r) % 2 === 0 ? ' d' : '');
       el.dataset.sq = sq;
-      if (y === 7) el.insertAdjacentHTML('beforeend', `<span class="coord f">${sq[0]}</span>`);
-      if (x === 0) el.insertAdjacentHTML('beforeend', `<span class="coord r">${sq[1]}</span>`);
+      // Coordinates are printed on the mat around the board, on all four sides.
+      if (y === 7) el.insertAdjacentHTML('beforeend', `<span class="coord f" aria-hidden="true">${sq[0]}</span>`);
+      if (y === 0) el.insertAdjacentHTML('beforeend', `<span class="coord f t" aria-hidden="true">${sq[0]}</span>`);
+      if (x === 0) el.insertAdjacentHTML('beforeend', `<span class="coord r" aria-hidden="true">${sq[1]}</span>`);
+      if (x === 7) el.insertAdjacentHTML('beforeend', `<span class="coord r e" aria-hidden="true">${sq[1]}</span>`);
       squaresEl.append(el);
     }
   }
@@ -576,6 +583,7 @@ function refresh() {
   $('evalbar').classList.toggle('flipped', flipped);
   if (reviewing && review) showEval(review.evals[review.idx] ?? { cp: 0 });
   else if (lastEval) showEval(lastEval);
+  else setEvalSide(true);
   document.body.classList.toggle('reviewing', reviewing);
   $('reviewGameBtn').hidden = !gameOver() || !game.history().length;
   $('reviewGameBtn').disabled = !ready || reviewing;
@@ -736,7 +744,6 @@ async function showGameOver(id, ratedResult = null) {
   $('overContract').innerHTML = contractUi ? contractUi.showResult(contractState()).html : '';
   $('overContract').hidden = !contractUi;
   $('over').hidden = false;
-  if (won) confetti();
   if (!rated) return;
   if (resigned) {
     const r = await ratedResult;
@@ -754,29 +761,6 @@ async function showGameOver(id, ratedResult = null) {
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
 $('reviewBtn').onclick = () => { $('over').hidden = true; };
-
-function confetti() {
-  const cv = $('confetti'), ctx = cv.getContext('2d');
-  const dpr = devicePixelRatio || 1;
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-  ctx.scale(dpr, dpr);
-  const colors = ['#d5fa80', '#ffffff', '#8fc24a', '#ffb347', '#6fd3ff'];
-  const parts = Array.from({ length: 160 }, () => ({
-    x: innerWidth / 2, y: innerHeight / 2 - 60, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
-    w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
-    c: colors[(Math.random() * colors.length) | 0],
-  }));
-  const t0 = performance.now();
-  (function frame(t) {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of parts) {
-      p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
-    }
-    if (t - t0 < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
-  })(t0);
-}
 
 // ---------------------------------------------------------------- review
 // Chess.com-style game review: every position is searched once, then each
@@ -1097,13 +1081,13 @@ for (const b of document.querySelectorAll('#levels button')) {
   const on = +b.dataset.ms === moveMs;
   b.classList.toggle('on', on);
 }
-const theme = store.get('theme', 'sage');
+const theme = store.get('theme', 'club');
 document.documentElement.dataset.theme = theme;
 document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.t === theme));
 $('soundBtn').classList.toggle('muted', !soundOn);
 
 $('bots').innerHTML = bots.BOTS.map((b) => `<button data-bot="${b.id}"${b.id === botId ? ' class="on"' : ''}`
-  + ` title="${b.name}: ${b.label}${b.elo ? ' — an estimate, not yet measured' : ''}">${b.name}<small>${b.label}</small></button>`).join('');
+  + ` title="${b.name}: ${b.label}${b.elo ? ' — an estimate, not yet measured' : ''}"><span class="bn">${b.name}</span> <small>${b.label}</small></button>`).join('');
 
 lb.init(() => {
   // Signing up or toggling Rated takes effect at once if no move has been played.

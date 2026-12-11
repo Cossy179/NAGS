@@ -7,62 +7,127 @@
 if (location.search || (location.hash && location.hash !== '#main')) location.replace('play.html' + location.search + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1114">
-<title>NAGS Chess: play, puzzles and challenges</title>
-<meta name="description" content="Play the NAGS chess engine in your browser at five bot levels, solve puzzles and take on daily NAGS Contracts.">
+<meta name="theme-color" content="#1c4b32">
+<title>NAGS · Get better at chess</title>
+<meta name="description" content="Play the NAGS chess engine at five levels, review every game move by move, solve today's puzzle and take on today's contract. Free, in your browser, no sign-up.">
 <link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="nav.css">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="home.css">
+<script type="module" src="home.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <a class="site-brand" href="./"><img src="pieces/wN.svg" alt="" width="28" height="28"><span>NAGS</span></a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home">
+    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
+    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
+  </a>
   <nav class="site-nav" aria-label="Main">
     <a href="./" aria-current="page">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
   </nav>
 </header>
 
 <main id="main" tabindex="-1">
-  <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title">Chess against NAGS, right in your browser</h1>
-    <p class="lede">A neural chess engine running locally on your device. No sign-up, no download.</p>
-    <a class="btn primary big" href="play.html">Quick Play</a>
+  <section class="hero" aria-labelledby="heroTitle">
+    <h1 class="hero-title print" id="heroTitle">Get better at chess against NAGS.</h1>
+    <div class="hero-grid">
+      <div class="hero-board rail">
+        <div class="home-board" id="dailyBoard" aria-label="Today's puzzle"></div>
+      </div>
+      <p class="lg hg-date print"><span><span id="todayDate">Today</span> · <a href="puzzles.html#daily">Daily puzzle</a><span id="puzzleMeta"></span></span></p>
+      <p class="lg hg-offer">Play NAGS at five levels, review every game move by move, then solve today's puzzle and take on today's contract. Free, in your browser, no sign-up.</p>
+      <div class="lg hg-status">
+        <p class="print" id="puzzleStatus" role="status" aria-live="polite">Setting up today's puzzle…</p>
+        <button type="button" class="hint-btn" id="hintBtn" disabled>Hint</button>
+      </div>
+      <div class="lg hg-go"><a class="tile tile--big hg-quick" href="play.html">Quick Play <span class="arrow" aria-hidden="true"></span></a></div>
+      <div class="lg hg-go2"><a class="tile tile--line hg-contract" href="play.html?contract=daily"><span>Today's contract</span><span class="hg-contract-name" id="contractLinkName"></span></a></div>
+      <dl class="lg record" aria-label="Your record on this device">
+        <div><dt>Puzzle streak</dt><dd class="num" id="recStreak">0</dd></div>
+        <div><dt>Puzzles solved</dt><dd class="num"><span id="recSolved">0</span><small>/100</small></dd></div>
+        <div><dt>Contracts done</dt><dd class="num"><span id="recContracts">0</span><small>/6</small></dd></div>
+      </dl>
+    </div>
   </section>
 
-  <section class="cards" aria-label="Ways to play">
-    <article class="card">
-      <h2><a href="play.html">Play NAGS</a></h2>
-      <p>Pick from five bot levels, from gentle beginner to full strength, then review your game move by move.</p>
-      <div class="card-links">
-        <a class="btn primary" href="play.html">Play now</a>
-        <a class="btn" href="play.html">Leaderboard</a>
+  <section class="contract-band" aria-labelledby="contractName">
+    <article class="plate contract-plate">
+      <div class="cp-main">
+        <h2 class="cp-name print" id="contractName">Today's contract</h2>
+        <p class="cp-brief" id="contractBrief">Play a normal game against NAGS with one extra objective. A new contract starts every day at 00:00 UTC.</p>
+        <p class="cp-twist">You can win the game and still fail the contract.</p>
       </div>
-      <p class="hint">The leaderboard is on the Play page.</p>
-    </article>
-    <article class="card">
-      <h2><a href="puzzles.html">Puzzles</a></h2>
-      <p>Sharpen your tactics with hand-picked positions. Find the best move, with a new puzzle every day.</p>
-      <div class="card-links">
-        <a class="btn primary" href="puzzles.html#daily">Daily puzzle</a>
-        <a class="btn" href="puzzles.html">All puzzles</a>
-      </div>
-    </article>
-    <article class="card">
-      <h2><a href="challenges.html">Challenges</a></h2>
-      <p>NAGS Contracts: win while meeting a special objective. A new contract every day.</p>
-      <div class="card-links">
-        <a class="btn primary" href="play.html?contract=daily">Today's contract</a>
-        <a class="btn" href="challenges.html">All contracts</a>
+      <div class="cp-side">
+        <ol class="cp-rules" id="contractRules"></ol>
+        <div class="cp-actions">
+          <a class="tile tile--mat" href="play.html?contract=daily">Take today's contract <span class="arrow" aria-hidden="true"></span></a>
+          <a class="tile tile--ink-line" href="challenges.html">All six contracts</a>
+        </div>
+        <p class="cp-meta" id="contractMeta">Today's contract · casual, never rated</p>
       </div>
     </article>
   </section>
+
+  <section class="ladder" aria-labelledby="ladderTitle">
+    <div class="section-head">
+      <h2 class="section-title print" id="ladderTitle">Five opponents, one engine</h2>
+      <p class="section-lead">Every level is NAGS. The lower levels search less and choose from a shortlist of moves, so they play like weaker players, not just faster ones. Ratings are estimates until they are measured.</p>
+    </div>
+    <ol class="steps">
+      <li><a class="step" href="play.html?bot=b200"><img src="pieces/wP.svg" alt="" width="56" height="56"><span class="step-name print">Pawnstorm</span><span class="step-rate num">~200 (est.)</span><span class="step-blurb">Just learning. Grabs pieces, forgets about threats.</span></a></li>
+      <li><a class="step" href="play.html?bot=b600"><img src="pieces/wR.svg" alt="" width="56" height="56"><span class="step-name print">Rookie Rook</span><span class="step-rate num">~600 (est.)</span><span class="step-blurb">Knows the rules and some tactics, but drops material.</span></a></li>
+      <li><a class="step" href="play.html?bot=b1000"><img src="pieces/wN.svg" alt="" width="56" height="56"><span class="step-name print">Clubhouse Knight</span><span class="step-rate num">~1000 (est.)</span><span class="step-blurb">Solid casual player. Punishes big mistakes.</span></a></li>
+      <li><a class="step" href="play.html?bot=b1500"><img src="pieces/wB.svg" alt="" width="56" height="56"><span class="step-name print">Tournament Bishop</span><span class="step-rate num">~1500 (est.)</span><span class="step-blurb">Tactically alert, occasional inaccuracy.</span></a></li>
+      <li><a class="step" href="play.html?bot=max"><img src="pieces/wQ.svg" alt="" width="56" height="56"><span class="step-name print">NAGS Max</span><span class="step-rate num">Max</span><span class="step-blurb">Full engine strength at a short browser think time.</span></a></li>
+    </ol>
+  </section>
+
+  <section class="columns" aria-label="What else is on the board">
+    <article class="col">
+      <h2 class="col-title print">Every game, reviewed</h2>
+      <p>Finish a game and NAGS reviews it: every move graded, accuracy for both sides, and the better move drawn on the board when you missed it.</p>
+      <ul class="grades" aria-label="Move grades">
+        <li><i style="--c:#81b64c"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 .8l1.53 3.27 3.57.43-2.63 2.46.68 3.54L6 8.75 2.85 10.5l.68-3.54L.9 4.5l3.57-.43z"/></svg></i>Best</li><li><i style="--c:#96bc4b">!</i>Excellent</li><li><i style="--c:#f7c631">?!</i>Inaccuracy</li>
+        <li><i style="--c:#ffa459">?</i>Mistake</li><li><i style="--c:#fa412d">??</i>Blunder</li>
+      </ul>
+      <a class="text-link" href="play.html">Play a game to review</a>
+    </article>
+    <article class="col">
+      <h2 class="col-title print">100 puzzles</h2>
+      <p>Real positions from the Lichess puzzle database, rated 860 to 2372, with a filter for difficulty and theme.</p>
+      <table class="bands">
+        <caption class="sr">Puzzles by difficulty</caption>
+        <tbody>
+          <tr><th scope="row">Easy</th><td class="num">28</td></tr>
+          <tr><th scope="row">Medium</th><td class="num">28</td></tr>
+          <tr><th scope="row">Hard</th><td class="num">24</td></tr>
+          <tr><th scope="row">Expert</th><td class="num">20</td></tr>
+        </tbody>
+      </table>
+      <a class="text-link" href="puzzles.html">Browse the puzzles</a>
+    </article>
+    <article class="col">
+      <h2 class="col-title print">Built from scratch</h2>
+      <p>NAGS is an independent engine, written in C++ and compiled to WebAssembly so it runs on your own device. Nothing to install, nothing to sign up for.</p>
+      <dl class="spec">
+        <div><dt>Search</dt><dd>Alpha-beta (PVS)</dd></div>
+        <div><dt>Evaluation</dt><dd>NNUE</dd></div>
+        <div><dt>Runs on</dt><dd>Your device</dd></div>
+        <div><dt>Engine size</dt><dd>1.9 MB, loads on Play only</dd></div>
+      </dl>
+      <a class="text-link" href="https://github.com/Cossy179/NAGS" rel="noopener">Read the source on GitHub</a>
+    </article>
+  </section>
+
+  <div class="roll" aria-hidden="true"></div>
 </main>
 
-<footer class="site-footer">
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <span>Puzzles from the <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess database</a> (CC0)</span>
+  <span>Type: Archivo (SIL OFL)</span>
   <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
 </footer>
 </body>

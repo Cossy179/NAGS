@@ -81,8 +81,11 @@ export function createBoard(root, opts = {}) {
         const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
         b.className = 'sq' + ((f + r) % 2 === 0 ? ' d' : '');
         b.dataset.sq = sq;
-        if (y === 7) b.insertAdjacentHTML('beforeend', `<span class="coord f">${sq[0]}</span>`);
-        if (x === 0) b.insertAdjacentHTML('beforeend', `<span class="coord r">${sq[1]}</span>`);
+        // Coordinates are printed on the mat around the board, on all four sides.
+        if (y === 7) b.insertAdjacentHTML('beforeend', `<span class="coord f" aria-hidden="true">${sq[0]}</span>`);
+        if (y === 0) b.insertAdjacentHTML('beforeend', `<span class="coord f t" aria-hidden="true">${sq[0]}</span>`);
+        if (x === 0) b.insertAdjacentHTML('beforeend', `<span class="coord r" aria-hidden="true">${sq[1]}</span>`);
+        if (x === 7) b.insertAdjacentHTML('beforeend', `<span class="coord r e" aria-hidden="true">${sq[1]}</span>`);
         squareEls.set(sq, b);
         row.append(b);
       }

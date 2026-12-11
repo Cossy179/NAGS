@@ -204,12 +204,13 @@ function renderBoard(b) {
 
   const seen = new Set((lastBoard?.recent ?? []).map(key));
   setHtml('lbFeed', b.recent.length ? b.recent.map((g) => {
-    const icon = g.result === 'win' ? '🏆' : g.result === 'draw' ? '🤝' : g.reason === 'resign' ? '🏳️' : g.reason === 'abandon' ? '🚪' : '♚';
+    // Scored as on a crosstable: 1 for a win, ½ for a draw, 0 for a loss.
+    const icon = g.result === 'win' ? '1' : g.result === 'draw' ? '½' : '0';
     const verb = g.result === 'win' ? 'beat NAGS' : g.result === 'draw' ? 'drew with NAGS'
       : g.reason === 'resign' ? 'resigned to NAGS' : g.reason === 'abandon' ? 'abandoned a game vs NAGS' : 'lost to NAGS';
     const how = g.result === 'draw' ? ` (${g.reason})` : g.reason === 'checkmate' && g.plies ? ` in ${Math.ceil(g.plies / 2)} moves` : '';
     return `<li class="${g.result}${lastBoard && !seen.has(key(g)) ? ' fresh' : ''}">
-      <span class="fi">${icon}</span>
+      <span class="fi" aria-hidden="true">${icon}</span>
       <span class="ft"><b>${esc(g.name)}</b> ${verb}${how}${g.elo_delta != null ? ` <em class="ed">${fmtDelta(g.elo_delta)}</em>` : ''}<small>${LEVEL_LABEL[g.level]} · ${ago(g.finished_at, b.updated)}</small></span></li>`;
   }).join('') : empty('No games yet.'));
 }
