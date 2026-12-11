@@ -1,0 +1,34 @@
+/* Contracts: briefing card, game-over verdict, challenges page. Uses style.css tokens. */
+.contract-card { background: var(--card, #161d22); border: 1px solid var(--line, rgba(255,255,255,.07));
+  border-radius: var(--radius, 14px); padding: 14px 16px; backdrop-filter: blur(10px); display: grid; gap: 6px; }
+.contract-card[data-state="success"] { border-color: var(--accent, #d5fa80); }
+.contract-card[data-state="failed"] { border-color: rgba(255, 107, 94, .45); }
+.contract-head, .contract-result-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.contract-kicker { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #8e9aa1); }
+.contract-state { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.06); color: var(--muted, #8e9aa1); }
+.contract-state[data-state="met"] { background: var(--accent-soft); color: var(--accent); }
+.contract-state[data-state="success"] { background: var(--accent); color: var(--accent-ink); }
+.contract-state[data-state="failed"] { background: rgba(255, 107, 94, .14); color: var(--danger, #ff6b5e); }
+.contract-title { margin: 0; font-size: 18px; font-weight: 800; }
+.contract-brief { margin: 0; }
+.contract-rules { margin: 0; padding-left: 18px; color: var(--muted, #8e9aa1); font-size: 13px; }
+.contract-note { margin: 0; font-size: 12px; color: var(--dim, #5f6b72); }
+.contract-progress { margin: 4px 0 0; font-weight: 600; min-height: 1.4em; }
+.contract-card[data-state="failed"] .contract-progress { color: var(--danger, #ff6b5e); }
+.contract-result { margin-top: 12px; padding: 12px 14px; border-radius: 12px; text-align: left;
+  border: 1px solid var(--line2, rgba(255,255,255,.12)); background: rgba(255,255,255,.03); }
+.contract-result[data-state="success"] { border-color: var(--accent); background: var(--accent-soft); }
+.contract-result[data-state="failed"] { border-color: rgba(255, 107, 94, .45); }
+.contract-result p { margin: 6px 0 0; color: var(--muted, #8e9aa1); }
+
+/* challenges.html */
+.ch-main { max-width: 880px; margin: 0 auto; padding: 12px 16px 48px; display: grid; gap: 18px; }
+.ch-main h1 { margin: 8px 0 0; font-size: 28px; font-weight: 800; }
+.ch-lead { margin: 0; color: var(--muted); }
+.ch-daily { border-color: var(--accent-soft); }
+.ch-grid { display: grid; gap: 12px; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .ch-grid { grid-template-columns: 1fr 1fr; } }
+.ch-play { justify-self: start; margin-top: 6px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.ch-play:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ch-done { font-size: 12px; color: var(--accent); font-weight: 600; }
