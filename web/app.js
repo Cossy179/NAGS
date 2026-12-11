@@ -1116,7 +1116,7 @@ if (contractParam) {
     const contract = contractParam === 'daily' ? dailyContract() : contractById(contractParam);
     if (!contract) { $('contract').textContent = 'Unknown contract. Playing a normal casual game.'; $('contract').hidden = false; return; }
     $('contract').hidden = false;
-    contractUi = ui.mountContract($('contract'), contract);
+    contractUi = ui.mountContract($('contract'), contract, { daily: contractParam === 'daily' });
     refresh();
   });
 }
