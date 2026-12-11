@@ -4,25 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1114">
-<title>NAGS Chess</title>
+<title>Play · NAGS Chess</title>
 <meta name="description" content="Play the NAGS chess engine in your browser, powered by WebAssembly.">
 <link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="contracts.css">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div></div>
 
 <header class="top">
-  <div class="brand">
+  <a class="brand" href="./" aria-label="NAGS home">
     <div class="mark" aria-hidden="true"><img src="pieces/wN.svg" alt=""></div>
     <div>
       <div class="name">NAGS</div>
       <div class="tag">Neuro-Adaptive Graph Search</div>
     </div>
-  </div>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a><a href="play.html" aria-current="page">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
+  </nav>
   <div class="top-actions">
     <span class="engine-pill" id="enginePill"><span class="dot"></span><span id="enginePillText">Loading engine</span></span>
     <button class="icon-btn" id="soundBtn" title="Sound" aria-label="Toggle sound">
@@ -83,6 +88,8 @@
       <div class="substatus" id="substatus">Downloading the 1.9 MB WebAssembly engine</div>
     </div>
 
+    <div class="card contract-card" id="contract" hidden></div>
+
     <div class="card profile" id="profile" hidden></div>
 
     <div class="card review" id="review" hidden>
@@ -103,7 +110,8 @@
 
     <div class="card">
       <div class="label">Strength</div>
-      <div class="seg" id="levels">
+      <div class="seg bots" id="bots" aria-label="Casual bot level"></div>
+      <div class="seg" id="levels" hidden>
         <button data-ms="100" data-name="Casual">Casual<small>0.1 s</small></button>
         <button data-ms="500" data-name="Club" class="on">Club<small>0.5 s</small></button>
         <button data-ms="2000" data-name="Expert">Expert<small>2 s</small></button>
@@ -205,6 +213,7 @@
     <h2 id="overTitle"></h2>
     <p id="overText"></p>
     <p class="over-rated" id="overRated"></p>
+    <div class="over-contract" id="overContract" hidden></div>
     <div class="actions"><button class="btn primary" id="overReviewBtn">Game review</button><button class="btn" id="againBtn">Play again</button><button class="btn" id="reviewBtn">View board</button></div>
   </div>
 </div>
