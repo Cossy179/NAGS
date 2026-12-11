@@ -39,3 +39,4 @@ training.log
 /web/nags.js
 /web/nags.wasm
 node_modules/
+.claude/worktrees/
