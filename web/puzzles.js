@@ -148,9 +148,10 @@ export function parseRoute(hash) {
 }
 
 // ---------------------------------------------------------------- progress
-// { solved: {id: 'clean'|'assisted'}, failed: {id: true}, streak, best, daily: {dayKey: true} }
+// { solved: {id: 'clean'|'assisted'}, failed: {id: true}, revealed: {id: true}, streak, best,
+//   daily: {dayKey: true} (solved by playing), dailyRevealed: {dayKey: true} }
 export function emptyProgress() {
-  return { solved: {}, failed: {}, streak: 0, best: 0, daily: {} };
+  return { solved: {}, failed: {}, revealed: {}, streak: 0, best: 0, daily: {}, dailyRevealed: {} };
 }
 
 export function safeStorage(storage) {
@@ -169,7 +170,7 @@ export function loadProgress(storage) {
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return p;
     const v = JSON.parse(raw);
-    for (const k of ['solved', 'failed', 'daily']) if (v[k] && typeof v[k] === 'object') p[k] = v[k];
+    for (const k of ['solved', 'failed', 'revealed', 'daily', 'dailyRevealed']) if (v[k] && typeof v[k] === 'object') p[k] = v[k];
     p.streak = Number.isFinite(v.streak) ? v.streak : 0;
     p.best = Number.isFinite(v.best) ? v.best : 0;
   } catch { /* corrupt or unavailable */ }
@@ -182,8 +183,16 @@ export function saveProgress(progress, storage) {
 }
 
 // Records the end of one puzzle attempt. clean = solved without mistakes/hints.
-export function recordResult(progress, id, { clean, dailyKey = null }) {
-  const p = structuredClone(progress);
+// revealed = the solution was shown: tracked separately, never counted as a solve.
+export function recordResult(progress, id, { clean, revealed = false, dailyKey = null }) {
+  const p = { ...emptyProgress(), ...structuredClone(progress) };
+  if (revealed) {
+    p.revealed[id] = true;
+    p.failed[id] = true;
+    p.streak = 0;
+    if (dailyKey) p.dailyRevealed[dailyKey] = true;
+    return p;
+  }
   if (clean) {
     if (!p.solved[id]) p.streak += 1;
     p.solved[id] = 'clean';
@@ -250,7 +259,10 @@ async function init() {
     $('stats').textContent = `Solved ${solved}/${all.length} · Streak ${progress.streak} · Best ${progress.best}`;
     const today = utcDayKey();
     $('dailyLink').classList.toggle('done', !!progress.daily[today]);
-    $('dailyLink').textContent = progress.daily[today] ? 'Daily puzzle ✓' : 'Daily puzzle';
+    $('dailyLink').textContent = progress.daily[today] ? 'Daily puzzle ✓'
+      : progress.dailyRevealed?.[today] ? 'Daily puzzle (solution seen)' : 'Daily puzzle';
+    const seen = Object.keys(progress.revealed ?? {}).filter((id) => !progress.solved[id]).length;
+    if (seen) $('stats').textContent += ` · Solutions seen ${seen}`;
   }
   function save() { saveProgress(progress, storage); renderStats(); }
 
@@ -269,7 +281,9 @@ async function init() {
   }
 
   function load(p, daily) {
+    // Cancelled timers never release their busy count, so reset it with them.
     clearTimers();
+    busy = 0;
     current = p;
     isDaily = daily;
     state = createPuzzle(Chess, p);
@@ -282,7 +296,8 @@ async function init() {
     const src = $('source');
     if (p.url) { src.href = p.url; src.hidden = false; } else src.hidden = true;
     const prev = progress.solved[p.id];
-    setStatus(`You play ${state.solver === 'w' ? 'White' : 'Black'}${prev ? ` · already solved${prev === 'clean' ? '' : ' (with help)'}` : ''}`);
+    const note = prev ? ` · already solved${prev === 'clean' ? '' : ' (with help)'}` : progress.revealed?.[p.id] ? ' · solution seen before' : '';
+    setStatus(`You play ${state.solver === 'w' ? 'White' : 'Black'}${note}`);
     $('turn').dataset.color = state.solver;
     buttons();
     later(() => {
@@ -355,9 +370,9 @@ async function init() {
     const moves = state.reveal();
     moves.forEach((m, i) => later(() => board.playMove(m), 500 * i));
     later(() => {
-      progress = recordResult(progress, current.id, { clean: false, dailyKey: isDaily ? utcDayKey() : null });
+      progress = recordResult(progress, current.id, { clean: false, revealed: true, dailyKey: isDaily ? utcDayKey() : null });
       save();
-      setStatus(`Solution: ${moves.map((m) => m.san).join(' ')}`, 'bad');
+      setStatus(`Solution shown (not counted as solved): ${moves.map((m) => m.san).join(' ')}`, 'bad');
       buttons();
     }, 500 * moves.length);
   };

@@ -161,6 +161,26 @@ test('progress round trip, streaks, no rated keys', () => {
   assert.deepEqual(loadProgress(st), emptyProgress());
 });
 
+test('revealing a solution is tracked separately, never as a solve', () => {
+  const st = new MemStorage();
+  let p = recordResult(emptyProgress(), 'a', { clean: true });
+  p = recordResult(p, 'd', { clean: false, revealed: true, dailyKey: '2026-12-11' });
+  assert.equal(p.solved.d, undefined, 'a reveal is not a solve');
+  assert.equal(Object.keys(p.solved).length, 1);
+  assert.equal(p.revealed.d, true);
+  assert.equal(p.daily['2026-12-11'], undefined, 'a revealed daily gets no tick');
+  assert.equal(p.dailyRevealed['2026-12-11'], true);
+  assert.equal(p.streak, 0);
+  // Solving it properly later still counts.
+  p = recordResult(p, 'd', { clean: false, dailyKey: '2026-12-11' });
+  assert.equal(p.solved.d, 'assisted');
+  // Old saved progress without the new fields still loads.
+  st.setItem(STORAGE_KEY, JSON.stringify({ solved: { x: 'clean' }, failed: {}, streak: 1, best: 1, daily: {} }));
+  const old = loadProgress(st);
+  assert.deepEqual(old.revealed, {}); assert.equal(old.solved.x, 'clean');
+  assert.equal(recordResult(old, 'y', { clean: false, revealed: true }).revealed.y, true);
+});
+
 test('storage unavailable is handled', () => {
   const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() {} };
   assert.equal(safeStorage(broken), null);
