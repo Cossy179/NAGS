@@ -161,8 +161,11 @@ function onEngineLine(line) {
       return;
     }
     if (search.bot && search.fen === game.fen()) {
-      const legal = game.moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ''));
-      uci = bots.pickMove(search.bot, search.lines.filter(Boolean), legal, gameRng) ?? uci;
+      const verbose = game.moves({ verbose: true });
+      const legal = verbose.map((m) => m.from + m.to + (m.promotion ?? ''));
+      const captures = new Set(verbose.filter((m) => m.captured).map((m) => m.from + m.to));
+      const lines = search.lines.filter(Boolean).map((l) => ({ ...l, capture: captures.has(l.move.slice(0, 4)) }));
+      uci = bots.pickMove(search.bot, lines, legal, gameRng) ?? uci;
     }
     if (search.kind === 'hint') {
       drawArrow(uci.slice(0, 2), uci.slice(2, 4), 'hint');
