@@ -1,0 +1,18 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-11T17:51:18.139Z",
+        "reason": "Homepage legend rows are one board rank tall and flex-centred, so text sits 10-35px from each printed rank rule; the first record column has no border. Static reading of border-top/left only."
+      }
+    ]
+  }
+}
