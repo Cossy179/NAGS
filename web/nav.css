@@ -1,0 +1,14 @@
+/* Shared site header + nav. Contract: .skip-link, .site-header, .site-brand, .site-nav (a[aria-current="page"]). */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 12px 16px; border-radius: 10px;
+  background: #d5fa80; color: #11160a; font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 8px; }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 8px 16px; border-bottom: 1px solid rgba(255,255,255,.07); background: #0d1114; }
+.site-brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #e8ece4;
+  font: 800 18px/1 Inter, system-ui, sans-serif; letter-spacing: .04em; text-decoration: none; border-radius: 8px; }
+.site-nav { display: flex; gap: 4px; overflow-x: auto; max-width: 100%; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  color: #b9c3c8; font: 600 15px/1 Inter, system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.site-nav a:hover { color: #e8ece4; background: rgba(255,255,255,.06); }
+.site-nav a[aria-current="page"] { color: #d5fa80; background: rgba(213,250,128,.14); }
+.site-brand:focus-visible, .site-nav a:focus-visible, .skip-link:focus-visible { outline: 3px solid #d5fa80; outline-offset: 2px; }

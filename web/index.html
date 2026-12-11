@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// Legacy links: the play page used to live at index.html. Forward any query/hash.
+if (location.search || (location.hash && location.hash !== '#main')) location.replace('play.html' + location.search + location.hash);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1114">
+<title>NAGS Chess: play, puzzles and challenges</title>
+<meta name="description" content="Play the NAGS chess engine in your browser at five bot levels, solve puzzles and take on daily NAGS Contracts.">
+<link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-brand" href="./"><img src="pieces/wN.svg" alt="" width="28" height="28"><span>NAGS</span></a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./" aria-current="page">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">Chess against NAGS, right in your browser</h1>
+    <p class="lede">A neural chess engine running locally on your device. No sign-up, no download.</p>
+    <a class="btn primary big" href="play.html">Quick Play</a>
+  </section>
+
+  <section class="cards" aria-label="Ways to play">
+    <article class="card">
+      <h2><a href="play.html">Play NAGS</a></h2>
+      <p>Pick from five bot levels, from gentle beginner to full strength, then review your game move by move.</p>
+      <div class="card-links">
+        <a class="btn primary" href="play.html">Play now</a>
+        <a class="btn" href="play.html">Leaderboard</a>
+      </div>
+      <p class="hint">The leaderboard is on the Play page.</p>
+    </article>
+    <article class="card">
+      <h2><a href="puzzles.html">Puzzles</a></h2>
+      <p>Sharpen your tactics with hand-picked positions. Find the best move, with a new puzzle every day.</p>
+      <div class="card-links">
+        <a class="btn primary" href="puzzles.html#daily">Daily puzzle</a>
+        <a class="btn" href="puzzles.html">All puzzles</a>
+      </div>
+    </article>
+    <article class="card">
+      <h2><a href="challenges.html">Challenges</a></h2>
+      <p>NAGS Contracts: win while meeting a special objective. A new contract every day.</p>
+      <div class="card-links">
+        <a class="btn primary" href="play.html?contract=daily">Today's contract</a>
+        <a class="btn" href="challenges.html">All contracts</a>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
+</body>
+</html>

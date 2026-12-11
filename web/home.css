@@ -1,0 +1,31 @@
+:root { --bg: #0d1114; --card: #161d22; --line: rgba(255,255,255,.1); --fg: #e8ece4; --muted: #a3aeb4;
+  --accent: #d5fa80; --accent-ink: #11160a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg) radial-gradient(ellipse at 20% -10%, rgba(111,154,74,.25), transparent 60%);
+  color: var(--fg); min-height: 100vh; overflow-x: hidden;
+  font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; outline: none; }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.hero { padding: 16px 0 28px; }
+h1 { font-size: clamp(28px, 7vw, 48px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; font-weight: 800; }
+.lede { color: var(--muted); font-size: 17px; margin: 0 0 24px; max-width: 36em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--fg);
+  font-weight: 600; text-decoration: none; }
+.btn:hover { background: rgba(255,255,255,.1); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.big { min-height: 56px; padding: 0 32px; font-size: 18px; font-weight: 800; width: 100%; max-width: 360px; }
+.cards { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .cards { grid-template-columns: repeat(3, 1fr); } main { padding-top: 48px; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; }
+.card h2 { margin: 0 0 8px; font-size: 20px; }
+.card h2 a { color: var(--fg); text-decoration: none; }
+.card h2 a:hover { text-decoration: underline; }
+.card p { margin: 0 0 16px; color: var(--muted); }
+.card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.card .hint { margin: 10px 0 0; font-size: 14px; }
+.site-footer { text-align: center; padding: 16px 16px 32px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
