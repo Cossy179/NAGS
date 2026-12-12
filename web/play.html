@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c4b32">
+<meta name="theme-color" content="#080a09">
 <title>Play · NAGS</title>
 <meta name="description" content="Play the NAGS chess engine at five levels in your browser, then review the game move by move. Free, no sign-up.">
-<link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="style.css">
@@ -15,12 +15,12 @@
 <body>
 <a class="skip-link" href="#main">Skip to the board</a>
 <header class="mast">
-  <a class="mast-brand" href="./" aria-label="NAGS home">
-    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
-    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
-  </a>
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
   <nav class="site-nav" aria-label="Main">
-    <a href="./">Home</a><a href="play.html" aria-current="page">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
+    <a href="./">Home</a>
+    <a href="play.html" aria-current="page">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
   </nav>
   <div class="mast-tools">
     <span class="engine-pill" id="enginePill"><span class="dot" aria-hidden="true"></span><span id="enginePillText">Loading engine</span></span>
@@ -29,6 +29,7 @@
     </button>
   </div>
 </header>
+
 
 <main class="layout" id="main" tabindex="-1">
   <section class="play">
@@ -158,7 +159,7 @@
     <div class="card themes">
       <div class="label" id="themeLabel">Board</div>
       <div class="swatches" id="themes" role="group" aria-labelledby="themeLabel">
-        <button data-t="club" class="on" title="Club" aria-label="Club board"><i style="--a:#efe7cf;--b:#4f8a5e"></i></button>
+        <button data-t="club" class="on" title="Club" aria-label="Club board"><i style="--a:#d8dfd4;--b:#64756a"></i></button>
         <button data-t="sage" title="Sage" aria-label="Sage board"><i style="--a:#e9e6d6;--b:#7f9672"></i></button>
         <button data-t="walnut" title="Walnut" aria-label="Walnut board"><i style="--a:#efd9b5;--b:#b07c55"></i></button>
         <button data-t="ocean" title="Ocean" aria-label="Ocean board"><i style="--a:#dfe6ee;--b:#6f8aa6"></i></button>

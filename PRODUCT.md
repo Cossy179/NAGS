@@ -33,7 +33,7 @@ The whole package (confirmed): play, game review, daily puzzles and Contracts in
 
 ## Capabilities and Constraints
 
-- Vanilla HTML, CSS and ES-module JavaScript with no framework and no build step. chess.js is loaded from a pinned jsDelivr URL.
+- Vanilla HTML, CSS and ES-module JavaScript with no framework and no build step. chess.js 1.0.0 is served locally from `web/vendor`.
 - The WebAssembly engine (about 1.9 MB) loads only on the play page. The homepage, puzzles and challenges pages must never load the engine or `leaderboard.js`.
 - `play.html` element ids and behaviour are a tested contract (`tests/wasm/*.mjs` slices `app.js`). Game, review, rated play, promotion, keyboard and touch input must keep working.
 - **Bot levels:** Pawnstorm (~200), Rookie Rook (~600), Clubhouse Knight (~1000), Tournament Bishop (~1500) and NAGS Max. The numbers are estimates until they are calibrated. Max claims no Elo.

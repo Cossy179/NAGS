@@ -2,7 +2,7 @@
 // be tested in Node; the bottom half wires it to puzzles.html.
 // Never touches rated state: only localStorage keys under `nags.puzzles.`.
 
-export const CHESS_URL = 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
+export const CHESS_URL = './vendor/chess-1.0.0/chess.js';
 export const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'];
 export const STORAGE_KEY = 'nags.puzzles.progress';
 

@@ -23,44 +23,22 @@ All links and asset URLs are **relative** (`play.html`, `pieces/wK.svg`), never
 Old `index.html?…`/`#…` links: the homepage forwards any query string or hash
 it does not understand to `play.html` with the same query/hash.
 
-Stylesheets. `DESIGN.md` is now the After Hours homepage specification. The
-homepage is its working preview: `index.html` links only `web/hours.css`
-(standalone: tokens, Archivo and Newsreader, masthead, hero, board) and draws the
-puzzle with the ceramic pieces in `pieces/ceramic/`. Its masthead is
-`<nav class="site-nav" aria-label="Main">` holding the serif wordmark link to
-`./` (with `aria-current="page"`) and the Play, Puzzles and Contracts links.
-
-Until the homepage is approved, the other pages keep the earlier shared kit:
-they link `web/kit.css` first (tokens, Archivo, the header, tiles, plates, the
-board and the footer), and their page stylesheets (`style.css`, `puzzles.css`,
-`contracts.css`) only arrange those parts. That kit is the superseded club-board
-look: fix bugs in it, but do not extend it. After approval, After Hours rolls out
-to Play, Puzzles and Contracts. Their header markup today:
-
-```html
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="mast">
-  <a class="mast-brand" href="./" aria-label="NAGS home">
-    <span class="mast-mark"><img src="pieces/wN.svg" alt="" width="36" height="36"></span>
-    <span><span class="mast-name">NAGS</span><span class="mast-sub">Neuro-Adaptive Graph Search</span></span>
-  </a>
-  <nav class="site-nav" aria-label="Main">
-    <a href="./">Home</a><a href="play.html">Play</a><a href="puzzles.html">Puzzles</a><a href="challenges.html">Challenges</a>
-  </nav>
-</header>
-```
-Mark the current page with `aria-current="page"`.
+All four player pages load `web/kit.css` for tokens, Archivo, the masthead,
+controls, board and footer. Page-specific styles live in `home.css`,
+`style.css`, `puzzles.css` and `contracts.css`. The navigation links to Home,
+Play, Puzzles and Contracts with `aria-current="page"` on the active link.
+The homepage reserves `#main` and `#daily` for local navigation.
 
 ## Shared code everyone may import (read only)
 
-- chess.js: `import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js'`
+- chess.js: `import { Chess } from './vendor/chess-1.0.0/chess.js'`
   (same pinned URL as `app.js`). Pure modules that need chess.js take a `Chess`
   class or instance as an argument so Node tests can inject one
   (`npm i chess.js@1.0.0` in a scratch dir for tests; tests load it from
   `tests/wasm/node_modules` if present, otherwise skip with a clear message — see below).
 - Pieces: `pieces/{w,b}{K,Q,R,B,N,P}.svg` (the homepage passes
   `pieceBase: 'pieces/ceramic/'` to `createBoard` for the ceramic glaze of the
-  same drawings). Board CSS classes from `kit.css` (and `hours.css` on the homepage):
+  same drawings). Board CSS classes from `kit.css`:
   `.board`, `.squares`, `.sq`, `.sq.d`, `.pc`, `.sel`, `.tgt`, `.cap`, `.last`, `.check`.
   Wrap a board in `.rail` to print the coordinates on the mat around it; both
   board renderers emit `.coord` spans for all four sides.

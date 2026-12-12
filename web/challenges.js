@@ -9,7 +9,7 @@ const times = (n) => (n === 1 ? 'once' : `${n} times`);
 const rules = (c) => `<ol class="ch-rules">${c.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`;
 
 const dn = count(daily);
-document.getElementById('daily').innerHTML = `<article class="plate ch-daily" aria-labelledby="dailyTitle">
+document.getElementById('daily').innerHTML = `<article class="dark-plate ch-daily" aria-labelledby="dailyTitle">
   <div>
     <h2 class="ch-daily-title print" id="dailyTitle">${esc(daily.title)}</h2>
     <p class="ch-daily-brief">${esc(daily.brief)}</p>

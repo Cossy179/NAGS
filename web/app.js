@@ -1,6 +1,6 @@
 // NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
 // UCI; chess.js keeps the game record and move legality on this side.
-import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
+import { Chess } from './vendor/chess-1.0.0/chess.js';
 import * as lb from './leaderboard.js';
 import * as rv from './review.js';
 import * as bots from './bots.js';

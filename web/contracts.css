@@ -39,28 +39,41 @@
 /* ---------------------------------------------------------------- challenges page */
 .ch-main { display: block; outline: none; padding: 0 var(--page-pad) var(--s8); }
 .ch-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5) var(--s8); align-items: end; padding: clamp(28px, 6vh, 64px) 0 var(--s7); }
-.ch-title { margin: 0; font-size: clamp(3.5rem, 10vw, 8.5rem); font-weight: 900; font-stretch: 62%; line-height: .82; }
-.ch-lead { margin: 0; max-width: 46ch; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); color: var(--print); }
-
-.ch-daily { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); padding: clamp(28px, 4.5vw, 64px); }
-.ch-daily-title { margin: 0 0 var(--s5); font-size: clamp(3rem, 7vw, 5.75rem); font-weight: 900; font-stretch: 62%; line-height: .86; text-wrap: balance; }
+.ch-title, .ch-daily-title, .ch-all-title, .ch-name {
+  text-transform: none; letter-spacing: -.05em; line-height: 1.05;
+  font-stretch: 100%; font-weight: 750; overflow-wrap: anywhere;
+}
+.ch-title { margin: 0; font-size: min(7.2vw, 6.5rem); }
+.ch-lead { margin: 0; max-width: 46ch; font-size: clamp(1rem,1.3vw,1.2rem); color: var(--print-2); }
+.ch-daily {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px); padding: clamp(20px, 4.5vw, 64px);
+  background: radial-gradient(ellipse at top left, #baff3719, transparent 70%), var(--mat-deep);
+}
+.ch-daily-title { margin: 0 0 var(--s5); font-size: clamp(2rem,5vw,4.25rem); text-wrap: balance; }
+.ch-daily-title::before {
+  display: block; content: "Daily contract"; font: 500 .8rem var(--code);
+  letter-spacing: .12em; color: var(--chalk); text-transform: uppercase; margin-bottom: 20px;
+}
+.ch-daily .tile { border-radius: 7px; }
+.ch-daily .ch-rules li { border-color: var(--rule); }
 .ch-daily-brief { margin: 0; max-width: 30ch; font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.4; }
-.ch-daily .ch-rules { margin-bottom: var(--s5); font-size: 1.0625rem; border-top-width: 3px; }
+.ch-daily .ch-rules { margin-bottom: var(--s5); font-size: 1.0625rem; border-top: 1px solid var(--rule); }
 .ch-daily .ch-rules li { padding: 13px 0; grid-template-columns: 2.25rem minmax(0, 1fr); }
-.ch-meta { margin: var(--s4) 0 0; font-size: .875rem; color: var(--ink-2); }
+.ch-meta { margin: var(--s4) 0 0; font-size: .875rem; color: var(--print-2); }
 
 .ch-rules { list-style: none; counter-reset: rule; margin: 0; padding: 0; border-top: 2px solid currentColor; }
 .ch-rules li { counter-increment: rule; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid var(--buff-rule); }
 .ch-rules li::before { content: counter(rule); font-weight: 820; font-stretch: 70%; font-variant-numeric: tabular-nums; opacity: .75; }
 
 .ch-all { padding-top: var(--s9); }
-.ch-all-title { margin: 0 0 var(--s5); font-size: clamp(2.5rem, 5.4vw, 4.75rem); font-weight: 900; font-stretch: 62%; line-height: .88; }
+.ch-all-title { margin: 0 0 var(--s5); font-size: clamp(2.5rem, 5.4vw, 4.75rem); }
 .ch-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--print); }
 .ch-row {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: var(--s4) clamp(24px, 4vw, 64px); align-items: start;
   padding: var(--s6) 0; border-bottom: 1px solid var(--rule);
 }
-.ch-name { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.5rem); font-weight: 880; font-stretch: 64%; line-height: .92; }
+.ch-name { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
 .ch-short { margin: var(--s2) 0 0; color: var(--print-2); font-weight: 600; }
 .ch-today { display: inline-block; margin-top: var(--s3); padding: 4px 8px; background: var(--chalk); color: var(--ink); font-size: .6875rem; font-weight: 800; font-stretch: 75%; letter-spacing: .12em; text-transform: uppercase; }
 .ch-brief { margin: 0 0 var(--s3); font-size: 1.0625rem; }
@@ -71,6 +84,7 @@
 
 @media (max-width: 900px) {
   .ch-head { grid-template-columns: 1fr; }
+  .ch-title { font-size: min(15vw, 5rem); }
   .ch-daily { grid-template-columns: 1fr; }
   .ch-row { grid-template-columns: 1fr; }
   .ch-act { justify-items: start; grid-auto-flow: column; align-items: center; justify-content: start; }

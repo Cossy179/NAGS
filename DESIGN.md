@@ -1,5 +1,16 @@
 # NAGS Design System
-## After Hours · Homepage specification
+## Current browser design
+
+The public site pairs the NAGS knight with the engine's full name, Neuro-Adaptive Graph Search. Keep the primary Play now action and the playable daily puzzle one tap away. The daily contract shows its actual objective and a piece associated with the challenge.
+
+- Use `web/kit.css` for shared colours, Archivo typography, masthead and board. Near-black surfaces (#080a09) and lime actions (#bbff38) surround a quieter grey-green board.
+- On wide screens the headline and knight share a row. Stack the actions above the knight on phones. Keep the daily puzzle and its feedback together.
+- The static knight in `web/knight.webp` is original generated artwork. The optional canvas in `web/projection.js` samples its contours. Motion pauses offscreen and starts disabled for reduced motion. Keep all controls usable independently of the effects.
+- Play, Puzzles and Contracts share the navigation and palette. Keep decorative animation away from board input and use the live game state for status and analysis.
+
+See `PRODUCT.md` for gameplay and accessibility requirements. The earlier concept below is retained for reference only.
+
+## Archived concept · After Hours
 
 **Version:** 1.0  
 **Date:** 12 December 2026  

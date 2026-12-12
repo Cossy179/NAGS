@@ -15,6 +15,8 @@ const later = (fn, ms) => setTimeout(fn, reduceMotion ? 0 : ms);
 
 // ---------------------------------------------------------------- today's contract
 const contract = dailyContract(now);
+const emblems = { promotion: 'P', 'bishop-pair': 'B', 'long-castle': 'R', 'knight-finish': 'N', 'clean-sheet': 'Q', 'under-30': 'K' };
+$('contractPiece').src = 'pieces/w' + (emblems[contract.id] ?? 'N') + '.svg';
 $('contractName').textContent = contract.title;
 $('contractObjective').textContent = contract.objective ?? contract.brief;
 
@@ -134,3 +136,6 @@ startPuzzle().catch((err) => {
   setTurn('');
   say("Today's puzzle is unavailable right now.", 'bad');
 });
+
+// Keep the puzzle independent of optional canvas and image support.
+import('./projection.js').then(({ projectKnight }) => projectKnight()).catch(console.warn);

@@ -3,66 +3,107 @@
 <head>
 <meta charset="utf-8">
 <script>
-// Legacy links: the play page used to live at index.html. Forward any query/hash.
-if (location.search || (location.hash && location.hash !== '#main')) location.replace('play.html' + location.search + location.hash);
+// Legacy links: the play page used to live at index.html. Forward queries and unrecognised fragments.
+if (location.search || (location.hash && !['#main', '#daily'].includes(location.hash))) location.replace('play.html' + location.search + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#160f14">
+<meta name="theme-color" content="#080a09">
 <meta name="color-scheme" content="dark">
 <title>NAGS · Beat the machine</title>
 <meta name="description" content="Play chess against NAGS, an engine built from scratch that runs in your browser. Today's puzzle and today's contract are waiting. Free, no sign-up.">
-<link rel="icon" href="pieces/wN.svg" type="image/svg+xml">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hours.css">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="home.css">
 <script type="module" src="home.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="hd">
+<header class="mast">
+  <a class="mast-brand" href="./" aria-current="page" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
   <nav class="site-nav" aria-label="Main">
-    <a href="./" class="wordmark" aria-current="page">NAGS</a>
-    <div class="modes">
-      <a href="play.html" class="mode lead">Play</a>
-      <a href="puzzles.html" class="mode">Puzzles</a>
-      <a href="challenges.html" class="mode">Contracts</a>
-    </div>
+    <a href="./" aria-current="page">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
   </nav>
+  <a class="source" href="https://github.com/Cossy179/NAGS" rel="noopener">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.3 1.2a11.5 11.5 0 0 1 6 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+    GitHub <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </a>
 </header>
 
+
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+  <symbol id="puzzle" viewBox="0 0 24 24"><path d="M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z"/></symbol>
+</svg>
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="heroTitle">
     <div class="pitch">
-      <h1 id="heroTitle"><span class="hl">Beat the</span> <span class="hl">machine.</span></h1>
-      <p class="lede">A game against NAGS. No sign-up.</p>
-      <a class="play-now" href="play.html">Play now<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5"/></svg></a>
-      <a class="contract-row" href="play.html?contract=daily">
-        <span class="cr-text">
-          <span class="cr-label">Today's Contract<span class="cr-name" id="contractName"></span></span>
-          <span class="cr-objective" id="contractObjective">Win the game with one extra objective.</span>
-        </span>
-        <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5"/></svg>
-      </a>
-    </div>
-
-    <div class="puzzle">
-      <div class="pz-head">
-        <p class="pz-label"><a href="puzzles.html#daily">Daily Puzzle</a><span class="pz-meta" id="puzzleMeta"></span></p>
-        <p class="pz-turn" id="turnLabel" aria-live="polite" aria-atomic="true"></p>
+      <p class="eyebrow">Neuro-Adaptive Graph Search</p>
+      <h1 id="heroTitle">Beat the<br><span>machine.</span></h1>
+      <p class="lede">Take on NAGS, a chess engine built from scratch. Five levels. Free to play. No sign-up.</p>
+      <div class="actions">
+        <a class="action primary" href="play.html">Play now<svg class="line" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="action" href="#daily"><svg class="line" aria-hidden="true"><use href="#puzzle"/></svg>Daily puzzle</a>
       </div>
-      <div class="home-board" id="dailyBoard" aria-label="Today's puzzle"></div>
-      <div class="pz-foot">
-        <p class="pz-status" id="puzzleStatus" role="status" aria-live="polite">Setting up today's puzzle…</p>
-        <a class="pz-next" id="puzzleNext" href="puzzles.html" hidden>More puzzles<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5"/></svg></a>
-        <button type="button" class="hint-btn" id="hintBtn" disabled>Hint</button>
+    </div>
+    <div class="scene">
+      <div class="projection" aria-hidden="true">
+        <img width="1254" height="1254" src="knight.webp" alt="" fetchpriority="high">
+        <canvas id="field"></canvas>
+      </div>
+      <div class="readout" aria-hidden="true">FIG. 01 <span>/</span> KNIGHT</div>
+      <div class="signal">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <button id="motion" type="button" aria-label="Pause animation" hidden></button>
       </div>
     </div>
   </section>
-</main>
 
-<footer class="ft">
-  <span class="wordmark-sm">NAGS</span>
-  <p class="credits">Pieces adapted from Colin M.L. Burnett (CC BY-SA 3.0). Puzzles from the <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess database</a> (CC0). Type: Archivo and Newsreader (SIL OFL).</p>
-  <a class="src" href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+  <section class="daily" id="daily" aria-label="Daily challenges" tabindex="-1">
+    <div class="panel puzzle">
+      <div class="panel-head">
+        <h2><svg class="line" aria-hidden="true"><use href="#puzzle"/></svg><a href="puzzles.html#daily">Daily puzzle</a></h2>
+        <span id="puzzleMeta"></span>
+      </div>
+      <div class="rail"><div id="dailyBoard" aria-label="Today's puzzle"></div></div>
+      <div class="pz-foot">
+        <div>
+          <strong id="turnLabel" aria-live="polite" aria-atomic="true"></strong>
+          <p id="puzzleStatus" role="status">Setting up today's puzzle…</p>
+        </div>
+        <a class="compact" id="puzzleNext" href="puzzles.html" hidden>More puzzles<svg class="line" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <button type="button" class="compact" id="hintBtn" disabled>Hint</button>
+      </div>
+    </div>
+    <div class="panel contract">
+      <div class="panel-head">
+        <h2><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>Daily contract</h2>
+        <a href="challenges.html">All contracts <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <div class="radar" aria-hidden="true">
+        <img id="contractPiece" src="pieces/wN.svg" alt="">
+        <svg viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="113" stroke-dasharray="1 5"/>
+          <circle cx="120" cy="120" r="92"/>
+          <circle cx="120" cy="120" r="69" stroke-dasharray="4 4"/>
+          <path d="M0 120h52m136 0h52M120 0v52m0 136v52"/>
+          <path class="arc" d="M28 120a92 92 0 0 1 92-92m92 92a92 92 0 0 1-92 92"/>
+        </svg>
+      </div>
+      <h3 id="contractName">Today's contract</h3>
+      <p id="contractObjective">Win the game with one extra objective.</p>
+      <a class="action" href="play.html?contract=daily">Play contract<svg class="line" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Pieces adapted from Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <span>Puzzles from <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess</a> (CC0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
 </footer>
 </body>
 </html>
