@@ -23,10 +23,19 @@ All links and asset URLs are **relative** (`play.html`, `pieces/wK.svg`), never
 Old `index.html?…`/`#…` links: the homepage forwards any query string or hash
 it does not understand to `play.html` with the same query/hash.
 
-Shared header markup. Every page links `web/kit.css` first; it holds the design
-tokens, the self-hosted Archivo font, the header, tiles, plates, the board and the
-footer. Page stylesheets (`home.css`, `style.css`, `puzzles.css`, `contracts.css`)
-only arrange those parts. `DESIGN.md` describes the system.
+Stylesheets. `DESIGN.md` is now the After Hours homepage specification. The
+homepage is its working preview: `index.html` links only `web/hours.css`
+(standalone: tokens, Archivo and Newsreader, masthead, hero, board) and draws the
+puzzle with the ceramic pieces in `pieces/ceramic/`. Its masthead is
+`<nav class="site-nav" aria-label="Main">` holding the serif wordmark link to
+`./` (with `aria-current="page"`) and the Play, Puzzles and Contracts links.
+
+Until the homepage is approved, the other pages keep the earlier shared kit:
+they link `web/kit.css` first (tokens, Archivo, the header, tiles, plates, the
+board and the footer), and their page stylesheets (`style.css`, `puzzles.css`,
+`contracts.css`) only arrange those parts. That kit is the superseded club-board
+look: fix bugs in it, but do not extend it. After approval, After Hours rolls out
+to Play, Puzzles and Contracts. Their header markup today:
 
 ```html
 <a class="skip-link" href="#main">Skip to content</a>
@@ -49,7 +58,9 @@ Mark the current page with `aria-current="page"`.
   class or instance as an argument so Node tests can inject one
   (`npm i chess.js@1.0.0` in a scratch dir for tests; tests load it from
   `tests/wasm/node_modules` if present, otherwise skip with a clear message — see below).
-- Pieces: `pieces/{w,b}{K,Q,R,B,N,P}.svg`. Board CSS classes from `kit.css`:
+- Pieces: `pieces/{w,b}{K,Q,R,B,N,P}.svg` (the homepage passes
+  `pieceBase: 'pieces/ceramic/'` to `createBoard` for the ceramic glaze of the
+  same drawings). Board CSS classes from `kit.css` (and `hours.css` on the homepage):
   `.board`, `.squares`, `.sq`, `.sq.d`, `.pc`, `.sel`, `.tgt`, `.cap`, `.last`, `.check`.
   Wrap a board in `.rail` to print the coordinates on the mat around it; both
   board renderers emit `.coord` spans for all four sides.

@@ -1,709 +1,456 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T18:07:00+00:00",
-  "title": "Design System: NAGS",
+  "generatedAt": "2026-12-12T16:45:08+00:00",
+  "title": "Design System: NAGS · After Hours",
   "extensions": {
+    "scope": "DESIGN.md is the After Hours homepage specification (version 1.0, 12 December 2026), stored verbatim. It supersedes the green vinyl (club board) and cobalt Fork directions. Only the homepage (web/index.html + web/hours.css) is built in it; play.html, puzzles.html and challenges.html keep the earlier kit.css styling until the homepage is approved, and must not be extended in the superseded direction.",
     "colorMeta": {
-      "mat": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#160f14",
+        "oklch": "oklch(18.0% 0.015 336.8)",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272226",
+          "#443d42",
+          "#635b60",
+          "#867d83",
+          "#a79fa4",
+          "#cbc5c9",
+          "#f2edf0"
+        ],
+        "purpose": "Near-black plum page background."
+      },
+      "primary-text": {
+        "role": "neutral",
+        "displayName": "Primary Text",
+        "canonical": "#f3e8d7",
+        "oklch": "oklch(93.5% 0.026 78.9)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#28231c",
+          "#453f34",
+          "#655c4f",
+          "#887f71",
+          "#a8a094",
+          "#cdc6bc",
+          "#f3eee6"
+        ],
+        "purpose": "Warm ivory copy and headings."
+      },
+      "secondary-text": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "#c8b8b0",
+        "oklch": "oklch(79.4% 0.021 48.4)",
+        "tonalRamp": [
+          "#0f0a08",
+          "#2a221f",
+          "#473d38",
+          "#675b54",
+          "#8b7d76",
+          "#ab9f99",
+          "#cfc5c0",
+          "#f4ede9"
+        ],
+        "purpose": "Supporting copy, labels and coordinates."
+      },
+      "action": {
         "role": "primary",
-        "displayName": "Tournament Mat",
-        "canonical": "#1c4b32",
-        "oklch": "oklch(37.3% 0.067 157.4)",
+        "displayName": "Action",
+        "canonical": "#ff634a",
+        "oklch": "oklch(69.7% 0.195 31.5)",
         "tonalRamp": [
-          "#001005",
-          "#0e2c1c",
-          "#274b36",
-          "#416c53",
-          "#628e73",
-          "#89b098",
-          "#b1d3bd",
-          "#dbf7e5"
-        ]
-      },
-      "mat-deep": {
-        "role": "primary",
-        "displayName": "Deep Mat",
-        "canonical": "#143927",
-        "oklch": "oklch(31.2% 0.054 159.7)",
-        "tonalRamp": [
-          "#010f07",
-          "#142b1f",
-          "#2d493a",
-          "#486a57",
-          "#688c78",
-          "#8eae9c",
-          "#b5d1c1",
-          "#def5e7"
-        ]
-      },
-      "mat-shade": {
-        "role": "primary",
-        "displayName": "Mat Shade",
-        "canonical": "#0e2b1d",
-        "oklch": "oklch(26.2% 0.044 160.1)",
-        "tonalRamp": [
-          "#030e08",
-          "#172a20",
-          "#31483b",
-          "#4d6959",
-          "#6d8a7a",
-          "#92ac9d",
-          "#b9d0c2",
-          "#e1f4e9"
-        ]
-      },
-      "mat-lift": {
-        "role": "primary",
-        "displayName": "Mat Lift",
-        "canonical": "#23593c",
-        "oklch": "oklch(41.9% 0.076 157.2)",
-        "tonalRamp": [
-          "#001005",
-          "#0a2c1b",
-          "#234c35",
-          "#3c6d51",
-          "#5d8f71",
-          "#85b196",
-          "#aed4bc",
-          "#d8f8e3"
-        ]
-      },
-      "print": {
-        "role": "neutral",
-        "displayName": "Print",
-        "canonical": "#f3efe2",
-        "oklch": "oklch(95.2% 0.018 92.7)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#27251e",
-          "#454239",
-          "#646157",
-          "#868277",
-          "#a8a59b",
-          "#ccc9c0",
-          "#f1eee7"
-        ]
-      },
-      "print-2": {
-        "role": "neutral",
-        "displayName": "Print Two",
-        "canonical": "#c4e0ca",
-        "oklch": "oklch(88.0% 0.042 151.8)",
-        "tonalRamp": [
-          "#040e06",
-          "#1a291e",
-          "#344739",
-          "#516856",
-          "#718977",
-          "#96ac9b",
-          "#bccfc0",
-          "#e3f3e7"
-        ]
-      },
-      "print-3": {
-        "role": "neutral",
-        "displayName": "Print Three",
-        "canonical": "#a4cbb0",
-        "oklch": "oklch(80.6% 0.056 154.8)",
-        "tonalRamp": [
-          "#020f06",
-          "#152b1d",
-          "#2e4937",
-          "#496a54",
-          "#6a8c74",
-          "#8fae99",
-          "#b6d1be",
-          "#dff5e5"
-        ]
-      },
-      "buff": {
-        "role": "secondary",
-        "displayName": "Buff",
-        "canonical": "#f1ead5",
-        "oklch": "oklch(93.7% 0.029 91.6)",
-        "tonalRamp": [
-          "#0e0b04",
-          "#28251a",
-          "#464234",
-          "#676150",
-          "#888270",
-          "#aaa595",
-          "#cec9bb",
-          "#f2eee3"
-        ]
-      },
-      "buff-hi": {
-        "role": "secondary",
-        "displayName": "Buff High",
-        "canonical": "#faf5e6",
-        "oklch": "oklch(97.0% 0.020 91.6)",
-        "tonalRamp": [
-          "#0d0b06",
-          "#27251d",
-          "#454238",
-          "#656155",
-          "#868276",
-          "#a9a59a",
-          "#ccc9bf",
-          "#f1eee6"
-        ]
-      },
-      "buff-2": {
-        "role": "secondary",
-        "displayName": "Buff Two",
-        "canonical": "#e6dcbf",
-        "oklch": "oklch(89.5% 0.040 91.2)",
-        "tonalRamp": [
-          "#0f0b02",
-          "#2a2515",
-          "#48422e",
-          "#696149",
-          "#8b8269",
-          "#aca58e",
-          "#d0c9b5",
-          "#f4eede"
-        ]
-      },
-      "buff-rule": {
-        "role": "secondary",
-        "displayName": "Buff Rule",
-        "canonical": "#d3c6a1",
-        "oklch": "oklch(82.8% 0.052 91.0)",
-        "tonalRamp": [
-          "#100a00",
-          "#2b2410",
-          "#4a4127",
-          "#6b6041",
-          "#8d8261",
-          "#afa588",
-          "#d2c9b0",
-          "#f6eed9"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#11261a",
-        "oklch": "oklch(24.7% 0.036 157.4)",
-        "tonalRamp": [
-          "#050e08",
-          "#1b2920",
-          "#35473c",
-          "#52675a",
-          "#72897a",
-          "#97ab9e",
-          "#bdcec3",
-          "#e4f3e9"
-        ]
-      },
-      "ink-2": {
-        "role": "neutral",
-        "displayName": "Ink Two",
-        "canonical": "#4a5e50",
-        "oklch": "oklch(46.1% 0.033 154.4)",
-        "tonalRamp": [
-          "#050d08",
-          "#1c2820",
-          "#37463c",
-          "#546759",
-          "#74887a",
-          "#99aa9e",
-          "#becec3",
-          "#e5f2e9"
-        ]
-      },
-      "chalk": {
-        "role": "tertiary",
-        "displayName": "Chalk",
-        "canonical": "#e8c547",
-        "oklch": "oklch(83.2% 0.145 93.2)",
-        "tonalRamp": [
-          "#170700",
-          "#362100",
-          "#583e00",
-          "#7c5d00",
-          "#9e7f00",
-          "#bea344",
-          "#dfc87b",
-          "#ffeeb0"
-        ]
-      },
-      "flag": {
-        "role": "tertiary",
-        "displayName": "Flag",
-        "canonical": "#b3321f",
-        "oklch": "oklch(51.2% 0.169 31.4)",
-        "tonalRamp": [
-          "#270000",
+          "#260000",
           "#4f0000",
-          "#7b1607",
-          "#a83120",
-          "#d05642",
-          "#ee826e",
-          "#ffac9a",
-          "#ffd7c7"
-        ]
+          "#7c0500",
+          "#ac1d06",
+          "#d64a34",
+          "#f07a65",
+          "#ffaa97",
+          "#ffd9ca"
+        ],
+        "purpose": "Play now fill; limited selection and navigation accents."
       },
-      "flag-light": {
-        "role": "tertiary",
-        "displayName": "Flag Light",
-        "canonical": "#ffb4a3",
-        "oklch": "oklch(83.6% 0.091 33.2)",
+      "on-action": {
+        "role": "primary",
+        "displayName": "On Action",
+        "canonical": "#160f14",
+        "oklch": "oklch(18.0% 0.015 336.8)",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272226",
+          "#443d42",
+          "#635b60",
+          "#867d83",
+          "#a79fa4",
+          "#cbc5c9",
+          "#f2edf0"
+        ],
+        "purpose": "Button text and arrow."
+      },
+      "light-square": {
+        "role": "board",
+        "displayName": "Light Square",
+        "canonical": "#dbccb4",
+        "oklch": "oklch(85.1% 0.036 79.7)",
+        "tonalRamp": [
+          "#0f0a04",
+          "#2a2318",
+          "#483e2f",
+          "#685c48",
+          "#8b7e6a",
+          "#aba08e",
+          "#cfc6b8",
+          "#f4eee3"
+        ],
+        "purpose": "Matte bone starting colour."
+      },
+      "dark-square": {
+        "role": "board",
+        "displayName": "Dark Square",
+        "canonical": "#503b43",
+        "oklch": "oklch(37.8% 0.032 354.0)",
+        "tonalRamp": [
+          "#10090c",
+          "#2c2025",
+          "#4b3b41",
+          "#6c575f",
+          "#8f7981",
+          "#af9ca2",
+          "#d2c2c8",
+          "#f7ebef"
+        ],
+        "purpose": "Smoked plum starting colour."
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Action Hover",
+        "canonical": "#ff7c66",
+        "oklch": "oklch(73.4% 0.164 31.2)",
+        "tonalRamp": [
+          "#220000",
+          "#490500",
+          "#741a0e",
+          "#a13121",
+          "#ca5744",
+          "#e58270",
+          "#ffafa0",
+          "#ffddd1"
+        ],
+        "purpose": "Play now on hover."
+      },
+      "action-pressed": {
+        "role": "primary",
+        "displayName": "Action Pressed",
+        "canonical": "#f2523a",
+        "oklch": "oklch(65.5% 0.200 31.3)",
+        "tonalRamp": [
+          "#260000",
+          "#500000",
+          "#7d0000",
+          "#ae1801",
+          "#d84832",
+          "#f17964",
+          "#ffa996",
+          "#ffd9ca"
+        ],
+        "purpose": "Play now while pressed."
+      },
+      "last-move-light": {
+        "role": "board",
+        "displayName": "Last Move on Light",
+        "canonical": "#e6c48c",
+        "oklch": "oklch(83.7% 0.082 79.7)",
+        "tonalRamp": [
+          "#130900",
+          "#312103",
+          "#513c14",
+          "#745827",
+          "#987b4a",
+          "#b69e75",
+          "#d9c4a3",
+          "#fcecd3"
+        ],
+        "purpose": "Honey glaze on a light square for the last move."
+      },
+      "last-move-dark": {
+        "role": "board",
+        "displayName": "Last Move on Dark",
+        "canonical": "#8a6a47",
+        "oklch": "oklch(54.8% 0.064 68.3)",
+        "tonalRamp": [
+          "#130901",
+          "#30200e",
+          "#513b22",
+          "#745738",
+          "#987a5a",
+          "#b69c81",
+          "#d9c3ad",
+          "#fcebda"
+        ],
+        "purpose": "Honey glaze on a dark square for the last move."
+      },
+      "check-light": {
+        "role": "board",
+        "displayName": "Check on Light",
+        "canonical": "#f0937d",
+        "oklch": "oklch(75.5% 0.118 34.1)",
         "tonalRamp": [
           "#1c0200",
-          "#3e1810",
-          "#633227",
-          "#8b4e41",
-          "#b06f61",
-          "#cf9487",
-          "#efbbaf",
-          "#ffe3d9"
-        ]
+          "#40140a",
+          "#672b1d",
+          "#904432",
+          "#b76754",
+          "#d38d7c",
+          "#f2b7a9",
+          "#ffe3d7"
+        ],
+        "purpose": "King in check on a light square, always with hatching."
       },
-      "signal-ready": {
-        "role": "tertiary",
-        "displayName": "Ready Light",
-        "canonical": "#7fc48f",
-        "oklch": "oklch(76.0% 0.103 150.7)",
-        "tonalRamp": [
-          "#001101",
-          "#002e11",
-          "#184e29",
-          "#327043",
-          "#549364",
-          "#7eb48a",
-          "#a8d7b2",
-          "#d3fadb"
-        ]
-      },
-      "sq-light": {
+      "check-dark": {
         "role": "board",
-        "displayName": "Club Light Square",
-        "canonical": "#efe7cf",
-        "oklch": "oklch(92.8% 0.033 91.7)",
+        "displayName": "Check on Dark",
+        "canonical": "#a8483d",
+        "oklch": "oklch(52.5% 0.129 28.8)",
         "tonalRamp": [
-          "#0e0b04",
-          "#292518",
-          "#474232",
-          "#67614d",
-          "#89826e",
-          "#aba593",
-          "#cec9b9",
-          "#f3eee1"
-        ]
-      },
-      "sq-dark": {
-        "role": "board",
-        "displayName": "Club Dark Square",
-        "canonical": "#4f8a5e",
-        "oklch": "oklch(58.1% 0.092 150.9)",
-        "tonalRamp": [
-          "#001102",
-          "#072d14",
-          "#1f4d2d",
-          "#396f47",
-          "#5a9168",
-          "#83b38d",
-          "#acd5b4",
-          "#d6f9dd"
-        ]
-      },
-      "grade-best": {
-        "role": "data",
-        "displayName": "Grade Best",
-        "canonical": "#81b64c",
-        "oklch": "oklch(71.6% 0.148 131.5)",
-        "tonalRamp": [
-          "#001100",
-          "#102e00",
-          "#294e00",
-          "#437000",
-          "#639330",
-          "#89b562",
-          "#b1d791",
-          "#dbfbc0"
-        ]
-      },
-      "grade-excellent": {
-        "role": "data",
-        "displayName": "Grade Excellent",
-        "canonical": "#96bc4b",
-        "oklch": "oklch(74.4% 0.147 125.5)",
-        "tonalRamp": [
-          "#040f00",
-          "#192c00",
-          "#334c00",
-          "#4f6e00",
-          "#6f9023",
-          "#93b25b",
-          "#b9d58c",
-          "#e1f9bc"
-        ]
-      },
-      "grade-inaccuracy": {
-        "role": "data",
-        "displayName": "Grade Inaccuracy",
-        "canonical": "#f7c631",
-        "oklch": "oklch(84.7% 0.161 88.9)",
-        "tonalRamp": [
-          "#1a0500",
-          "#3a1e00",
-          "#5e3a00",
-          "#835900",
-          "#a77b00",
-          "#c6a031",
-          "#e6c671",
-          "#ffeca8"
-        ]
-      },
-      "grade-mistake": {
-        "role": "data",
-        "displayName": "Grade Mistake",
-        "canonical": "#ffa459",
-        "oklch": "oklch(79.6% 0.141 58.2)",
-        "tonalRamp": [
-          "#210000",
-          "#451300",
-          "#6c2d00",
-          "#964900",
-          "#bb6b20",
-          "#da9259",
-          "#f9ba8a",
-          "#ffe2ba"
-        ]
-      },
-      "grade-blunder": {
-        "role": "data",
-        "displayName": "Grade Blunder",
-        "canonical": "#fa412d",
-        "oklch": "oklch(65.0% 0.224 30.2)",
-        "tonalRamp": [
-          "#2f0000",
-          "#5b0000",
-          "#8a0000",
-          "#bb0000",
-          "#e53a28",
-          "#ff715c",
-          "#ffa08c",
-          "#ffcebc"
-        ]
+          "#1e0101",
+          "#42100c",
+          "#6a271f",
+          "#953e35",
+          "#bd6256",
+          "#d88a7e",
+          "#f6b5aa",
+          "#ffe1d9"
+        ],
+        "purpose": "King in check on a dark square, always with hatching."
       },
       "rule": {
         "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "rgba(243, 239, 226, .14)",
-        "purpose": "Printed rules on the mat."
+        "displayName": "Hairline",
+        "canonical": "rgba(243, 232, 215, .16)",
+        "purpose": "Masthead and footer dividers."
       },
       "rule-strong": {
         "role": "neutral",
-        "displayName": "Strong Rule",
-        "canonical": "rgba(243, 239, 226, .3)",
-        "purpose": "Outlines of line actions and fields on the mat."
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(243, 232, 215, .36)",
+        "purpose": "The ruled Contract row and line buttons."
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display",
-        "purpose": "Homepage headline across the full mat."
-      },
-      "headline": {
         "displayName": "Headline",
-        "purpose": "Section, leaderboard and contracts heads."
+        "purpose": "Beat the machine. Archivo 730, width 90%, 80-104px on desktop (36-44px on phones), line-height .9, two lines on desktop."
       },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Column titles, contract card title, game-over title."
+      "nav": {
+        "displayName": "Mode Links",
+        "purpose": "Play, Puzzles, Contracts. Archivo 620, width 88%, 28-32px on desktop, 16-18px on phones."
       },
-      "status": {
-        "displayName": "Status",
-        "purpose": "Game and puzzle status line on the mat."
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "NAGS in Newsreader 560, 38px on desktop, 24px on phones."
       },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Record numbers, accuracy, analysis score, leaderboard values (tabular)."
-      },
-      "brand": {
-        "displayName": "Brand",
-        "purpose": "The NAGS masthead name."
+      "turn": {
+        "displayName": "Turn Label",
+        "purpose": "The side to move, and Puzzle solved. Newsreader italic 450, 24px on desktop, 19px on phones."
       },
       "lead": {
-        "displayName": "Lead",
-        "purpose": "Homepage offer and contract briefs."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Reading text at normal width."
+        "displayName": "Supporting Sentence",
+        "purpose": "A game against NAGS. No sign-up. Archivo 400, 22px on desktop, 16px on phones."
       },
       "action": {
-        "displayName": "Action",
-        "purpose": "Tile and button text, condensed caps."
+        "displayName": "Button",
+        "purpose": "Play now. Archivo 650, width 92%, 24px on desktop, 20px on phones."
+      },
+      "body": {
+        "displayName": "Body and Feedback",
+        "purpose": "Puzzle feedback and the Contract objective. Archivo 400, 15-17px."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Names a control group or data column; print-2 on the mat, ink-2 on buff."
+        "purpose": "Daily Puzzle and Today's Contract. Archivo 650, 15-18px, sentence case."
       },
       "coordinate": {
         "displayName": "Coordinate",
-        "purpose": "Board files and ranks printed in the rail."
+        "purpose": "Rank numbers left of the board and file letters below it, on the canvas. Archivo 560, 11-13px, tabular figures, Secondary Text."
       }
     },
-    "boardThemes": [
+    "font": [
       {
-        "name": "club",
-        "default": true,
-        "sqLight": "#efe7cf",
-        "sqDark": "#4f8a5e",
-        "hl": "rgba(232, 197, 71, .5)",
-        "hlDark": "rgba(232, 197, 71, .62)"
+        "family": "Archivo",
+        "role": "compact grotesk: navigation, headline, body, controls",
+        "source": "self-hosted web/fonts/archivo-latin*.woff2",
+        "license": "SIL OFL 1.1",
+        "axes": "wght 100-900, wdth 62-125"
       },
       {
-        "name": "sage",
-        "sqLight": "#e9e6d6",
-        "sqDark": "#7f9672"
-      },
-      {
-        "name": "walnut",
-        "sqLight": "#efd9b5",
-        "sqDark": "#b07c55"
-      },
-      {
-        "name": "ocean",
-        "sqLight": "#dfe6ee",
-        "sqDark": "#6f8aa6",
-        "hl": "rgba(120, 220, 255, .45)",
-        "hlDark": "rgba(110, 210, 255, .5)"
-      },
-      {
-        "name": "slate",
-        "sqLight": "#c9ccd1",
-        "sqDark": "#5d646e"
+        "family": "Newsreader",
+        "role": "restrained serif: wordmark and italic turn label",
+        "source": "self-hosted web/fonts/newsreader-latin-wght-{normal,italic}.woff2",
+        "license": "SIL OFL 1.1 (web/fonts/OFL-Newsreader.txt)",
+        "axes": "wght 200-800, roman and italic"
       }
     ],
+    "pieces": {
+      "set": "web/pieces/ceramic/",
+      "description": "Twelve SVGs: a ceramic rendition of the cburnett set by Colin M.L. Burnett (CC BY-SA 3.0). White glazed like porcelain, black like satin ceramic, plum outlines, one light direction.",
+      "license": "CC BY-SA 3.0, credited in the footer and web/pieces/ceramic/LICENSE.md"
+    },
     "shadows": [
       {
-        "name": "lift-sm",
-        "value": "0 1px 0 rgba(0, 0, 0, .22), 0 6px 14px -8px rgba(0, 0, 0, .6)",
-        "purpose": "Resting tiles, primary buttons, ladder steps, the masthead mark."
-      },
-      {
-        "name": "lift",
-        "value": "0 1px 0 rgba(0, 0, 0, .2), 0 16px 32px -18px rgba(0, 0, 0, .7)",
-        "purpose": "Plates, toasts, hovered tiles and steps."
-      },
-      {
-        "name": "sheet",
-        "value": "0 30px 70px -20px rgba(0, 0, 0, .7)",
-        "purpose": "Modal sheets over a 72 percent mat overlay."
-      },
-      {
-        "name": "board-rule",
-        "value": "0 0 0 1px rgba(243, 239, 226, .35), 0 0 0 5px #143927, 0 0 0 6px rgba(243, 239, 226, .16)",
-        "purpose": "The printed double rule around every board."
-      },
-      {
         "name": "piece",
-        "value": "drop-shadow(0 3px 2px rgba(0, 0, 0, .22))",
-        "purpose": "Pieces on squares (filter)."
+        "value": "drop-shadow(0 2px 1.5px rgba(22, 15, 20, .35))",
+        "purpose": "Seats each piece on the flat board."
       },
       {
-        "name": "roll",
-        "value": "0 18px 22px -16px rgba(0, 0, 0, .75)",
-        "purpose": "Underside of the vinyl roll at the hero edge; eases to 0 6px 8px -6px rgba(0, 0, 0, .4) as it flattens."
+        "name": "piece-lifted",
+        "value": "drop-shadow(0 10px 8px rgba(0, 0, 0, .45))",
+        "purpose": "The piece under the pointer while dragging."
       }
     ],
     "motion": [
       {
         "name": "ease",
-        "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Every transition and entrance."
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Piece moves and arrow nudges."
       },
       {
-        "name": "t-fast",
-        "value": "160ms",
-        "purpose": "Colour, hover and press feedback."
-      },
-      {
-        "name": "t",
+        "name": "move",
         "value": "240ms",
-        "purpose": "Lifts, step hovers, state rings."
+        "purpose": "A piece sliding to its square; input is never held for it."
       },
       {
-        "name": "piece-move",
-        "value": "transform .26s var(--ease)",
-        "purpose": "Pieces sliding between squares."
-      },
-      {
-        "name": "unroll",
-        "value": "view-timeline --roll, range cover 0% to cover 100%, scaleY 1 to .2",
-        "purpose": "The vinyl roll flattens as it scrolls; disabled under reduced motion and where view timelines are unsupported."
+        "name": "feedback",
+        "value": "160ms",
+        "purpose": "Hover and press colour changes."
       },
       {
         "name": "reduced-motion",
-        "value": "animation and transition durations .01ms",
-        "purpose": "Global prefers-reduced-motion override."
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All transitions and animations drop to 0.01ms; the setup move is applied instantly."
       }
     ],
     "breakpoints": [
       {
-        "name": "tablet",
-        "value": "1000px"
+        "name": "one-column",
+        "value": "59.9375em",
+        "purpose": "Below 960px at default text size (and earlier with larger text): wordmark and modes, the pitch, then the puzzle."
       },
       {
-        "name": "puzzles-contracts",
-        "value": "900px"
-      },
-      {
-        "name": "phone",
-        "value": "720px"
+        "name": "narrow",
+        "value": "22.4375em",
+        "purpose": "Below 360px at default text size, or with large text: the puzzle label and turn stack on two fixed lines."
       }
     ],
     "layout": {
-      "maxColumn": "1440px",
-      "pagePad": "max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)))",
-      "rail": "26px (20px under 720px; 16px on play)",
-      "homeSquare": "clamp(52px, ..., 86px)"
-    },
-    "font": {
-      "family": "Archivo",
-      "source": "web/fonts/archivo-latin.woff2, archivo-latin-ext.woff2 (OFL)",
-      "weights": "100 900",
-      "stretch": "62% 125%"
+      "gutter": "clamp(16px, 3.34vw, 48px): 48px at 1440, 16px on phones",
+      "maxContent": "1440px less gutters, centred on wider screens",
+      "mastheadHeight": "5rem (80px)",
+      "columns": "pitch 1fr | board column exactly as wide as the board; gap clamp(48px, 4vw, 64px)",
+      "board": "clamp(360px, min(viewport height less masthead, puzzle header, feedback and padding; 58% of the content), 660px) on desktop; full content width on phones",
+      "spacing": "8px rhythm: 4, 8, 16, 24, 32, 40, 48, 64",
+      "corners": "square"
     }
   },
   "components": [
     {
-      "name": "Primary Tile",
+      "name": "Play Now Button",
       "kind": "button",
-      "refersTo": "tile-primary",
-      "description": "Square-cut buff action on the mat; Quick Play and other primary actions.",
-      "html": "<div class=\"ds-mat\"><a class=\"ds-tile\" href=\"#\">Quick Play <span class=\"ds-arrow\" aria-hidden=\"true\"></span></a></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px} .ds-tile{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:2px;background:var(--buff);color:var(--ink);font:820 .9375rem/1 var(--sans);font-stretch:72%;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;cursor:pointer;box-shadow:var(--lift-sm);transition:transform 160ms var(--ease),box-shadow 160ms var(--ease),background-color 160ms} .ds-tile:hover{background:var(--buff-hi);transform:translateY(-1px);box-shadow:var(--lift)} .ds-tile:active{transform:translateY(1px);box-shadow:none} .ds-tile:focus-visible{outline:3px solid var(--chalk);outline-offset:3px} .ds-arrow::after{content:\"\";display:inline-block;width:.5em;height:.5em;border:solid currentColor;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}"
+      "refersTo": "button-primary",
+      "description": "The one vermilion action: opens the default casual game in one tap. Text left, arrow at the far right.",
+      "html": "<div class=\"ds-room\"><a class=\"ds-play\" href=\"#\">Play now<svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-play{display:flex;align-items:center;justify-content:space-between;gap:16px;width:400px;max-width:100%;min-height:72px;padding:0 26px 0 28px;background:var(--action);color:var(--on-action);font:650 1.5rem/1 var(--grotesk);font-stretch:92%;text-decoration:none;transition:background-color .16s} .ds-play .ds-arr{width:30px;height:30px;stroke-width:2.5;transition:transform .2s cubic-bezier(.2,.8,.2,1)} .ds-play:hover{background:var(--action-hi)} .ds-play:hover .ds-arr{transform:translateX(4px)} .ds-play:active{background:var(--action-lo)} .ds-play:focus-visible{outline:2px solid var(--ink);outline-offset:4px}"
     },
     {
-      "name": "Line Tile",
-      "kind": "button",
-      "refersTo": "tile-line",
-      "description": "Secondary action on the mat: a 2px strong-rule outline in print.",
-      "html": "<div class=\"ds-mat\"><a class=\"ds-tile-line\" href=\"#\">Today's contract</a></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px} .ds-tile-line{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:2px;background:transparent;color:var(--print);box-shadow:inset 0 0 0 2px var(--rule-strong);font:820 .9375rem/1 var(--sans);font-stretch:72%;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;transition:box-shadow 160ms,background-color 160ms} .ds-tile-line:hover{background:rgba(243,239,226,.07);box-shadow:inset 0 0 0 2px var(--print-2)} .ds-tile-line:active{transform:translateY(1px)} .ds-tile-line:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}"
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "nav-masthead",
+      "description": "Serif wordmark at left; Play, Puzzles and Contracts spread across the board column; a fine rule below. On the homepage Play carries a short vermilion mark; aria-current only on the real current page.",
+      "html": "<div class=\"ds-room\"><nav class=\"ds-mast\" aria-label=\"Main\"><a class=\"ds-wordmark\" href=\"#\" aria-current=\"page\">NAGS</a><span class=\"ds-modes\"><a class=\"ds-mode ds-lead\" href=\"#\">Play</a><a class=\"ds-mode\" href=\"#\">Puzzles</a><a class=\"ds-mode\" href=\"#\">Contracts</a></span></nav></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-mast{display:flex;align-items:baseline;justify-content:space-between;gap:48px;min-height:80px;border-bottom:1px solid var(--rule)} .ds-wordmark{font:560 2.375rem/1 var(--serif);letter-spacing:.02em;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center} .ds-modes{flex:1;display:flex;justify-content:space-between;max-width:640px} .ds-mode{position:relative;display:inline-flex;align-items:center;min-height:44px;font:620 2rem/1 var(--grotesk);font-stretch:88%;letter-spacing:-.01em;color:var(--ink);text-decoration:none} .ds-mode:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:var(--rule-strong)} .ds-mode:focus-visible,.ds-wordmark:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-lead::after{content:\"\";position:absolute;left:0;bottom:0;width:1.1em;height:4px;background:var(--action)}"
     },
     {
-      "name": "Mat Tile on Plate",
-      "kind": "button",
-      "refersTo": "tile-mat",
-      "description": "Opposite-colour action on a buff plate, with an ink-line secondary.",
-      "html": "<div class=\"ds-plate\"><a class=\"ds-tile-mat\" href=\"#\">Take today's contract</a> <a class=\"ds-tile-ink\" href=\"#\">All six contracts</a></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-plate{background:var(--buff);color:var(--ink);padding:24px;border-radius:2px;box-shadow:var(--lift);display:flex;gap:12px;flex-wrap:wrap} .ds-tile-mat,.ds-tile-ink{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:2px;font:820 .9375rem/1 var(--sans);font-stretch:72%;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;transition:background-color 160ms,box-shadow 160ms,transform 160ms var(--ease)} .ds-tile-mat{background:var(--mat);color:var(--print);box-shadow:var(--lift-sm)} .ds-tile-mat:hover{background:var(--mat-lift);transform:translateY(-1px);box-shadow:var(--lift)} .ds-tile-ink{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--buff-rule)} .ds-tile-ink:hover{background:var(--buff-2);box-shadow:inset 0 0 0 2px var(--ink-2)} .ds-tile-mat:active,.ds-tile-ink:active{transform:translateY(1px)} .ds-tile-mat:focus-visible,.ds-tile-ink:focus-visible{outline:3px solid var(--ink);outline-offset:3px}"
+      "name": "Contract Row",
+      "kind": "custom",
+      "refersTo": "row-contract",
+      "description": "One ruled row under Play now that links to today's Contract and states its real objective.",
+      "html": "<div class=\"ds-room\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-text\"><span class=\"ds-row-label\">Today's Contract<span class=\"ds-row-name\"> · Promotion Clause</span></span><span class=\"ds-row-obj\">Promote a pawn, then win.</span></span><svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:400px;max-width:100%;min-height:72px;padding:12px 0;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);color:var(--ink);text-decoration:none} .ds-row-text{display:flex;flex-direction:column;gap:4px} .ds-row-label{font-weight:650;line-height:1.25} .ds-row-name{font-weight:400;color:var(--ink-2)} .ds-row-obj{color:var(--ink-2);line-height:1.35} .ds-row .ds-arr{width:22px;height:22px;transition:transform .2s cubic-bezier(.2,.8,.2,1)} .ds-row:hover .ds-row-label{text-decoration:underline;text-underline-offset:.2em} .ds-row:hover .ds-arr{transform:translateX(3px)} .ds-row:focus-visible{outline:2px solid var(--ink);outline-offset:4px}"
     },
     {
       "name": "Line Button",
       "kind": "button",
-      "refersTo": "btn-line",
-      "description": "Play-page control on the mat with a stroke icon; primary variant is buff.",
-      "html": "<div class=\"ds-mat\"><button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4v16M7 4h10l-2 4 2 4H7\"/></svg>Resign</button> <button class=\"ds-btn ds-btn-primary\">New game</button></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px;display:flex;gap:6px} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:2px;background:transparent;color:var(--print);box-shadow:inset 0 0 0 2px var(--rule-strong);font:800 .8125rem/1 var(--sans);font-stretch:75%;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color 160ms,transform 160ms var(--ease)} .ds-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square} .ds-btn:hover{background:rgba(243,239,226,.08)} .ds-btn:active{transform:translateY(1px)} .ds-btn:focus-visible{outline:3px solid var(--chalk);outline-offset:3px} .ds-btn-primary{background:var(--buff);color:var(--ink);box-shadow:var(--lift-sm)} .ds-btn-primary:hover{background:var(--buff-hi)}"
+      "refersTo": "button-line",
+      "description": "Hint, and the next action after a solve. Hairline border, square corners, 44px tall.",
+      "html": "<div class=\"ds-room\"><button type=\"button\" class=\"ds-line\">Hint</button> <a class=\"ds-line\" href=\"#\">More puzzles<svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-line{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:96px;min-height:44px;padding:0 20px;border:1px solid var(--rule-strong);border-radius:0;background:transparent;color:var(--ink);font:620 1rem/1 var(--grotesk);text-decoration:none;cursor:pointer;transition:border-color .16s,background-color .16s} .ds-line:hover{border-color:var(--ink);background:rgba(243,232,215,.06)} .ds-line:active{background:rgba(243,232,215,.1)} .ds-line:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-line:disabled{opacity:.4;cursor:default}"
     },
     {
-      "name": "Masthead and Nav",
-      "kind": "nav",
-      "refersTo": "nav-link",
-      "description": "Knight mark on a buff square, condensed brand, nav in caps with the current page as a buff cell.",
-      "html": "<header class=\"ds-mast\"><a class=\"ds-brand\" href=\"#\"><span class=\"ds-mark\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 20h11v-2c0-4-2-6-2-9 0-2-1-4-4-5l-1 2-2 1-3 5 2 2 3-2c0 3-3 4-4 8z\"/></svg></span><span class=\"ds-name\">NAGS</span></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Play</a><a href=\"#\">Puzzles</a><a href=\"#\">Challenges</a></nav></header>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mast{display:flex;align-items:center;gap:24px;min-height:76px;padding:0 24px;background:var(--mat);border-bottom:1px solid var(--rule)} .ds-brand{display:inline-flex;align-items:center;gap:14px;margin-right:auto;color:var(--print);text-decoration:none} .ds-mark{width:42px;height:42px;display:grid;place-items:center;background:var(--buff);box-shadow:var(--lift-sm)} .ds-mark svg{width:30px;height:30px;fill:var(--ink)} .ds-name{font:900 1.875rem/1 var(--sans);font-stretch:72%;letter-spacing:.01em;text-transform:uppercase} .ds-nav{display:flex;gap:2px} .ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;color:var(--print-2);text-decoration:none;font:760 .8125rem/1 var(--sans);font-stretch:72%;letter-spacing:.14em;text-transform:uppercase;transition:color 160ms,background-color 160ms} .ds-nav a:hover{color:var(--print);background:rgba(243,239,226,.06)} .ds-nav a:focus-visible{outline:3px solid var(--chalk);outline-offset:3px} .ds-nav a:active{background:rgba(243,239,226,.1)} .ds-nav a[aria-current=\"page\"]{background:var(--buff);color:var(--ink)}"
-    },
-    {
-      "name": "Plate",
-      "kind": "card",
-      "refersTo": "plate",
-      "description": "Buff reading surface in ink, ruled like a score card.",
-      "html": "<article class=\"ds-plate\"><span class=\"ds-label\">Scoresheet</span><ol class=\"ds-rules\"><li>Castle queenside before move 15.</li><li>Win the game.</li></ol></article>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-plate{max-width:360px;padding:24px;background:var(--buff);color:var(--ink);border-radius:2px;box-shadow:var(--lift);font:420 1rem/1.55 var(--sans)} .ds-label{display:block;margin:0 0 12px;font:760 .75rem/1.2 var(--sans);font-stretch:72%;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)} .ds-rules{list-style:none;counter-reset:r;margin:0;padding:0;border-top:2px solid var(--ink)} .ds-rules li{counter-increment:r;display:grid;grid-template-columns:1.75rem 1fr;padding:8px 0;border-bottom:1px solid var(--buff-rule)} .ds-rules li::before{content:counter(r);font-weight:820;font-stretch:70%;color:var(--ink-2);font-variant-numeric:tabular-nums}"
-    },
-    {
-      "name": "Segmented Control",
-      "kind": "chip",
-      "refersTo": "seg-option",
-      "description": "Square options on the mat; the chosen one is buff.",
-      "html": "<div class=\"ds-mat\"><div class=\"ds-seg\" role=\"group\"><button>Casual</button><button class=\"on\" aria-pressed=\"true\">Club</button><button>Expert</button><button>Master</button></div></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px} .ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px} .ds-seg button{min-height:48px;padding:6px 4px;border:0;border-radius:0;background:rgba(243,239,226,.06);color:var(--print-2);cursor:pointer;font:780 .875rem/1 var(--sans);font-stretch:75%;letter-spacing:.08em;text-transform:uppercase;transition:background-color 160ms,color 160ms} .ds-seg button:hover{color:var(--print);background:rgba(243,239,226,.11)} .ds-seg button:active{background:rgba(243,239,226,.16)} .ds-seg button:focus-visible{outline:3px solid var(--chalk);outline-offset:3px} .ds-seg button.on{background:var(--buff);color:var(--ink)}"
-    },
-    {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "input-field",
-      "description": "Deep-mat field with a strong-rule inset; chalk on focus.",
-      "html": "<div class=\"ds-mat\"><input class=\"ds-input\" placeholder=\"Pick a name\"></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px} .ds-input{min-height:44px;width:260px;padding:0 12px;border:0;border-radius:2px;background:var(--mat-deep);color:var(--print);font:420 1rem var(--sans);box-shadow:inset 0 0 0 1px var(--rule-strong);outline:none;transition:box-shadow 160ms} .ds-input::placeholder{color:var(--print-3)} .ds-input:hover{box-shadow:inset 0 0 0 1px var(--print-2)} .ds-input:focus-visible,.ds-input:focus{box-shadow:inset 0 0 0 2px var(--chalk)}"
-    },
-    {
-      "name": "Engine Status",
+      "name": "Puzzle Header",
       "kind": "custom",
-      "refersTo": "engine-light",
-      "description": "Printed status with a round light: chalk and blinking while loading, green when ready. Never drawn as an action.",
-      "html": "<div class=\"ds-mat\"><span class=\"ds-pill\"><span class=\"ds-dot\"></span>Loading engine</span> <span class=\"ds-pill ready\"><span class=\"ds-dot\"></span>Engine ready</span></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:24px;display:flex;gap:24px} .ds-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--print-2);font:760 .75rem/1 var(--sans);font-stretch:75%;letter-spacing:.14em;text-transform:uppercase} .ds-dot{width:8px;height:8px;border-radius:50%;background:var(--chalk);animation:ds-blink 1.2s steps(2,jump-none) infinite} .ready .ds-dot{background:#7fc48f;box-shadow:0 0 0 3px rgba(127,196,143,.18);animation:none} @keyframes ds-blink{50%{opacity:.25}} @media (prefers-reduced-motion:reduce){.ds-dot{animation:none}}"
+      "refersTo": "puzzle-header",
+      "description": "Above the board: the Daily Puzzle link with level and rating, and the actual side to move in italic serif (Puzzle solved after a solve).",
+      "html": "<div class=\"ds-room\"><div class=\"ds-pzh\"><p class=\"ds-pzl\"><a href=\"#\">Daily Puzzle</a><span>Hard · 1666</span></p><p class=\"ds-turn\">Black to move</p></div></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-pzh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:560px;max-width:100%;padding-bottom:12px} .ds-pzh p{margin:0} .ds-pzl{display:flex;align-items:baseline;gap:10px;font-size:1.125rem} .ds-pzl a{font-weight:650;color:var(--ink);text-decoration:none} .ds-pzl a:hover{text-decoration:underline;text-underline-offset:.2em} .ds-pzl a:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-pzl span{color:var(--ink-2)} .ds-turn{font:italic 450 1.5rem/1 var(--serif);color:var(--ink)}"
     },
     {
-      "name": "Club Board with Rail",
+      "name": "Board State Cues",
       "kind": "custom",
-      "refersTo": "board",
-      "description": "Signature: club squares in the printed double rule, coordinates on all four sides.",
-      "html": "<div class=\"ds-mat\"><div class=\"ds-rail\"><div class=\"ds-board\"><span class=\"ds-c f t\">a b c d</span><span class=\"ds-c f\">a b c d</span><span class=\"ds-c r\">4 3 2 1</span><span class=\"ds-c r e\">4 3 2 1</span></div></div></div>",
-      "css": ":host{--mat:#1c4b32;--mat-deep:#143927;--mat-lift:#23593c;--rule:rgba(243,239,226,.14);--rule-strong:rgba(243,239,226,.3);--print:#f3efe2;--print-2:#c4e0ca;--print-3:#a4cbb0;--buff:#f1ead5;--buff-hi:#faf5e6;--buff-2:#e6dcbf;--buff-rule:#d3c6a1;--ink:#11261a;--ink-2:#4a5e50;--chalk:#e8c547;--flag:#b3321f;--sq-light:#efe7cf;--sq-dark:#4f8a5e;--sans:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1);--lift-sm:0 1px 0 rgba(0,0,0,.22),0 6px 14px -8px rgba(0,0,0,.6);--lift:0 1px 0 rgba(0,0,0,.2),0 16px 32px -18px rgba(0,0,0,.7)} .ds-mat{background:var(--mat);padding:16px;display:inline-block} .ds-rail{padding:26px} .ds-board{position:relative;width:200px;aspect-ratio:1;background:repeating-conic-gradient(var(--sq-light) 0 25%,var(--sq-dark) 0 50%) 0 0/100px 100px;box-shadow:0 0 0 1px rgba(243,239,226,.35),0 0 0 5px var(--mat-deep),0 0 0 6px rgba(243,239,226,.16)} .ds-c{position:absolute;display:flex;justify-content:space-around;align-items:center;color:var(--print-3);font:700 .75rem/1 var(--sans);font-stretch:80%;word-spacing:0} .ds-c.f{left:0;right:0;height:26px;bottom:-26px} .ds-c.f.t{bottom:auto;top:-26px} .ds-c.r{top:0;bottom:0;width:26px;left:-26px;flex-direction:column} .ds-c.r.e{left:auto;right:-26px}"
+      "refersTo": "board-states",
+      "description": "Each state has its own shape: last move = honey glaze, selection = vermilion corner brackets, legal move = dot, capture = ring, check = hatched square, hint = dashed frame, keyboard focus = ivory and plum double ring.",
+      "html": "<div class=\"ds-room\"><div class=\"ds-board\"><span class=\"ds-sq ds-sel\"></span><span class=\"ds-sq ds-d ds-dot\"></span><span class=\"ds-sq ds-ring\"></span><span class=\"ds-sq ds-d ds-last\"></span><span class=\"ds-sq ds-d ds-check\"></span><span class=\"ds-sq ds-hint\"></span><span class=\"ds-sq ds-d ds-focus\"></span><span class=\"ds-sq ds-last\"></span></div></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-board{display:grid;grid-template-columns:repeat(4,72px);grid-template-rows:repeat(2,72px)} .ds-sq{position:relative;background:var(--sq-light)} .ds-d{background:var(--sq-dark)} .ds-last{background:var(--last-light)} .ds-d.ds-last{background:var(--last-dark)} .ds-check{background-color:var(--check-dark);background-image:repeating-linear-gradient(-45deg,rgba(243,232,215,.2) 0 2px,transparent 2px 7px)} .ds-sel::before{content:\"\";position:absolute;inset:0;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath stroke='%23160f14' stroke-opacity='.55' stroke-width='11' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3Cpath stroke='%23ff634a' stroke-width='6' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3C/g%3E%3C/svg%3E\") center/100% 100% no-repeat} .ds-hint::before{content:\"\";position:absolute;inset:0;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none'%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23160f14' stroke-opacity='.55' stroke-width='9' stroke-dasharray='14 8'/%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23ff634a' stroke-width='5' stroke-dasharray='14 8'/%3E%3C/g%3E%3C/svg%3E\") center/100% 100% no-repeat} .ds-dot::after{content:\"\";position:absolute;left:50%;top:50%;width:30%;height:30%;translate:-50% -50%;border-radius:50%;background:rgba(243,232,215,.5)} .ds-ring::after{content:\"\";position:absolute;inset:0;background:radial-gradient(circle closest-side,transparent 0 79%,rgba(22,15,20,.5) 80% 93%,transparent 94%)} .ds-focus{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--canvas)}"
     }
   ],
   "narrative": {
-    "northStar": "The Club Roll-Up Board",
-    "overview": "Every page is printed on the roll-up vinyl tournament board an improving player carries to club: a deep tournament-green mat with a fine matte grain and a soft overhead light, buff squares, and crisp printed coordinates. The mat is the ground of every page; nothing floats on a dark app shell. Words printed on the mat are condensed, heavy capitals in warm white print, as on the border of a real board. Anything that has to be read at length (the scoresheet, the contract, the game review, toasts and game-over sheets) is set on a buff plate in dark green-black ink, like a score card laid on the board.\n\nThe world refuses the category default of a dark shell with one neon accent above a row of equal cards, and refuses anything gamey, cartoonish, techy or terminal-like. Its one signature is the vinyl itself: coordinates printed on all four sides of every board, the homepage legend whose entries sit in the board's own rank rows, and the rolled end of the vinyl at the hero's edge that flattens as it scrolls up.\n\nActions are cut square in the opposite colour to their ground: buff on the mat, mat or ink on buff. A status never looks like an action: the game status is printed words, the engine's state is a round light beside them, and state chips are small condensed-caps labels with no hover, far below an action's 44px.",
+    "northStar": "After Hours",
+    "overview": "NAGS should feel like opening a beautifully made chess set and being invited to play. The live board is the visual centrepiece. The vermilion Play now button is the strongest action. Play, Puzzles and Contracts are prominent destinations, not small utility links. The dark plum backdrop, warm ceramics and disciplined typography make the experience feel tactile and considered without making it harder to use.",
     "keyCharacteristics": [
-      "One ground: matte tournament-green vinyl (mat) behind every page, with a fixed grain and overhead light.",
-      "Two voices of one family: Archivo condensed, heavy and uppercase on the mat; Archivo at normal width for reading.",
-      "Buff plates in ink for reading surfaces; print on the mat for everything else.",
-      "Square-cut actions in the opposite colour to their ground.",
-      "Four-sided printed coordinates on every board; the club board is the default board."
+      "The live board is the visual centrepiece.",
+      "The vermilion Play now button is the strongest action.",
+      "Play, Puzzles and Contracts are prominent destinations, not small utility links.",
+      "Use an 8px spacing rhythm, hairline dividers and square or nearly square corners.",
+      "Keep the board square, flat and readable."
     ],
     "rules": [
       {
-        "name": "The Two Grounds Rule",
-        "body": "Print goes on the mat and ink goes on buff; there is no third surface colour and no text colour crosses grounds.",
+        "name": "The Clear Text Rule",
+        "body": "No gradient or texture should sit over text.",
         "section": "colors"
       },
       {
-        "name": "The Opposite Colour Rule",
-        "body": "An action takes the colour opposite its ground: buff on the mat, mat or ink on buff. A secondary action is a line in that ground's rule colour.",
+        "name": "The Tested Board Rule",
+        "body": "Treat board colours as starting values; adjust them against the selected piece assets and test rather than blindly sampling the mockup.",
         "section": "colors"
       },
       {
-        "name": "The Club Default Rule",
-        "body": "Boards print in club colours (light #efe7cf, dark #4f8a5e) by default; sage, walnut, ocean and slate override only the square and highlight variables on `html[data-theme]`.",
-        "section": "colors"
-      },
-      {
-        "name": "The Printed Border Rule",
-        "body": "If it is printed on the mat, it is condensed, heavy and uppercase; if it is meant to be read, it is normal width and sentence case.",
+        "name": "The Two Voices Rule",
+        "body": "Use a strong, compact grotesk for navigation and the headline; a restrained serif wordmark and italic turn label can carry the reference’s editorial character.",
         "section": "typography"
       },
       {
-        "name": "The Laid Card Rule",
-        "body": "Only buff objects and pieces cast shadows, and every shadow is soft and falls straight down; line actions and printed text never lift.",
-        "section": "elevation"
+        "name": "The Shapes Not Colours Rule",
+        "body": "Show selection with corner brackets, empty legal destinations with dots, and captures with rings. Distinguish the last move, check and keyboard focus independently. Do not rely on colour alone.",
+        "section": "colors"
       }
     ],
     "dos": [
-      "**Do** put every page on the mat (#1c4b32) with its grain and overhead light.",
-      "**Do** print text on the mat in print (#f3efe2), print-2 (#c4e0ca) or print-3 (#a4cbb0), and text on buff (#f1ead5) in ink (#11261a) or ink-2 (#4a5e50).",
-      "**Do** cut actions square (2px) in the opposite colour to their ground.",
-      "**Do** set printed words in Archivo condensed (62 to 80 percent), heavy and uppercase, and reading text at normal width, with tabular figures where numbers align.",
-      "**Do** print coordinates on all four sides of every board, and default boards to the club theme.",
-      "**Do** keep touch targets at least 44px and respect reduced motion (the roll stays rolled)."
+      "Keep the interface quiet around those elements.",
+      "Keep the text grouped near the board’s vertical centre.",
+      "Use a broad, single vermilion button, approximately 340–440px wide and 64–80px tall.",
+      "Trim spacing and wrap the headline deliberately before making the board smaller.",
+      "Render pieces, coordinates, highlights and targets separately using the existing live board.",
+      "Aim for 44px touch targets on freestanding controls; keep board squares as large as the device allows."
     ],
     "donts": [
-      "**Don't** use a dark app shell with one neon accent above a row of equal cards.",
-      "**Don't** make it gamey or cartoonish, or techy and hacker-like (neon on black, terminal styling).",
-      "**Don't** draw a status as an action: no 44px tiles, hovers or lift for states; print it, chip it small, and give the engine a round light.",
-      "**Don't** round actions into pills or soft cards.",
-      "**Don't** use a second typeface or a system display face; Archivo carries every voice.",
-      "**Don't** add eyebrow labels or kickers above headlines; a label names a control group or a data column."
+      "Do not add a second hero image, repeated mode links in the first viewport, glass effects, neon borders, decorative chess pieces or motion that blocks input.",
+      "Do not ship the mockup as a board background or bake in a position.",
+      "Never present the daily puzzle as Contract progress.",
+      "No gradient or texture should sit over text.",
+      "Do not rely on colour alone.",
+      "Never clip the board or hide controls to satisfy a screenshot."
     ]
   }
 }
