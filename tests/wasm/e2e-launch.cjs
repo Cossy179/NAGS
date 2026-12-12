@@ -22,11 +22,11 @@ const B = 'http://localhost:8765/NAGS/';
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     const tap = async (sel) => (label === 'phone' ? page.tap(sel) : page.click(sel));
-    // Home -> Quick Play -> move -> bot reply -> resign -> review
+    // Home -> Play now -> move -> bot reply -> resign -> review
     await page.goto(B);
     const engineOnHome = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /nags\.(js|wasm)|engine-worker/.test(e.name)));
     ok(!engineOnHome, `${label}: homepage does not load the engine`);
-    await page.getByRole('link', { name: /quick play/i }).first().click();
+    await page.getByRole('link', { name: /play now/i }).first().click();
     await page.waitForURL(/play\.html/);
     await page.waitForSelector('#enginePill.ready', { timeout: 60000 });
     ok(true, `${label}: engine starts on play.html`);

@@ -30,7 +30,7 @@ if (nav) {
 check(/class=["']skip-link["']/.test(html), 'skip link present');
 check(/<h1\b/.test(html), 'has h1');
 check(/location\.replace\(\s*'play\.html'\s*\+\s*location\.search\s*\+\s*location\.hash/.test(html), 'legacy query/hash forwarding');
-check(/Quick Play/.test(html), 'Quick Play button');
+check(/<a\b[^>]*href="play\.html"[^>]*>\s*Play now/.test(html), 'Play now opens the casual game at play.html');
 for (const banned of [/multiplayer/i, /sign ?in|log ?in|account/i, /call your shot/i])
   check(!banned.test(html), `does not advertise ${banned}`);
 

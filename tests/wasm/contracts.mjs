@@ -38,6 +38,8 @@ const cut = (game, n) => { // undo n plies, re-derive from scratch
 assert.equal(CONTRACTS.length, 6);
 assert.equal(new Set(CONTRACTS.map((c) => c.id)).size, 6);
 for (const c of CONTRACTS) { assert.ok(c.title && c.brief && c.rules.length); assert.equal(contractById(c.id), c); }
+// The homepage shows each contract's objective on one line.
+for (const c of CONTRACTS) assert.ok(typeof c.objective === 'string' && c.objective.length <= 45 && c.objective.endsWith('.'), `${c.id}: one-line objective`);
 assert.equal(contractById('nope'), undefined);
 
 // Reference games

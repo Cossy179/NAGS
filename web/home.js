@@ -1,7 +1,7 @@
-// Homepage: today's puzzle, playable on the homepage board; today's contract; the
-// visitor's own record. No engine and no rated code: progress is shared with the
-// puzzle page (nags.puzzles.*) and the contracts page (nags.contracts.*).
-import { dailyContract, loadCompletions } from './contracts.js';
+// Homepage: today's puzzle, playable on the homepage board, and today's contract.
+// No engine and no rated code. Puzzle progress is shared with the puzzle page
+// (nags.puzzles.*); the contract row only links to the casual contract game.
+import { dailyContract } from './contracts.js';
 import { CHESS_URL, createPuzzle, dailyPuzzle, utcDayKey, loadProgress, saveProgress, recordResult, safeStorage } from './puzzles.js';
 import { createBoard } from './board-view.js';
 
@@ -10,39 +10,39 @@ const now = new Date();
 const today = utcDayKey(now);
 const storage = safeStorage();
 let progress = loadProgress(storage);
-
-// ---------------------------------------------------------------- date and record
-$('todayDate').textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(now);
-
-function renderRecord() {
-  const done = loadCompletions();
-  $('recStreak').textContent = progress.streak;
-  $('recSolved').textContent = Object.keys(progress.solved).length;
-  $('recContracts').textContent = Object.values(done.contracts).filter((c) => c.count > 0).length;
-}
-renderRecord();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const later = (fn, ms) => setTimeout(fn, reduceMotion ? 0 : ms);
 
 // ---------------------------------------------------------------- today's contract
 const contract = dailyContract(now);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 $('contractName').textContent = contract.title;
-$('contractLinkName').textContent = `: ${contract.title}`;
-$('contractBrief').textContent = contract.brief;
-$('contractRules').innerHTML = contract.rules.map((r) => `<li>${esc(r)}</li>`).join('');
-function untilMidnight() {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  const mins = Math.max(1, Math.round((next - Date.now()) / 60000));
-  return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
-}
-const times = loadCompletions().contracts[contract.id]?.count ?? 0;
-$('contractMeta').textContent = `Next contract in ${untilMidnight()} · casual, never rated`
-  + (times ? ` · you've completed it ${times === 1 ? 'once' : `${times} times`}` : '');
+$('contractObjective').textContent = contract.objective ?? contract.brief;
 
 // ---------------------------------------------------------------- today's puzzle
 const status = $('puzzleStatus');
+const turn = $('turnLabel');
 const hintBtn = $('hintBtn');
+const nextLink = $('puzzleNext');
 const side = (c) => (c === 'w' ? 'White' : 'Black');
 const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
+const setTurn = (text, state = '') => { turn.textContent = text; turn.dataset.state = state; };
+say("Setting up today's puzzle…", 'wait');
+setTurn('');
+
+// Solved, now or earlier today: "Puzzle solved" takes the turn line above the
+// board and the Hint slot becomes the next action.
+function showSolved(text, reveal = false) {
+  hintBtn.hidden = true;
+  nextLink.hidden = false;
+  setTurn('Puzzle solved', 'solved');
+  say(text, 'solved');
+  // On a short phone the feedback row can sit just below the fold: bring it into
+  // view after the winning move, without moving focus.
+  const foot = nextLink.parentElement;
+  if (reveal && foot.getBoundingClientRect().bottom > innerHeight) {
+    foot.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+}
 
 async function startPuzzle() {
   const [{ Chess }, data] = await Promise.all([
@@ -52,28 +52,30 @@ async function startPuzzle() {
   const p = dailyPuzzle(data.puzzles, now);
   const state = createPuzzle(Chess, p);
   const level = p.difficulty[0].toUpperCase() + p.difficulty.slice(1);
-  $('puzzleMeta').textContent = ` · ${level} · ${p.rating}`;
+  $('puzzleMeta').textContent = `${level} · ${p.rating}`;
 
   let busy = 0;
-  const board = createBoard($('dailyBoard'), { Chess, orientation: state.solver, label: "Today's puzzle board", onMove });
+  const board = createBoard($('dailyBoard'), {
+    Chess, orientation: state.solver, label: "Today's puzzle", pieceBase: 'pieces/ceramic/', onMove,
+  });
   board.setPosition(p.fen);
-  const pieces = $('dailyBoard').querySelector('.pieces');
-  pieces?.classList.add('fadein');
-  setTimeout(() => pieces?.classList.remove('fadein'), 900);
 
   if (progress.daily[today]) {
     const end = state.reveal();
     board.setPosition(state.fen(), end.at(-1));
-    say(`Solved today. A new puzzle arrives at 00:00 UTC.`, 'good');
+    showSolved('Next one at 00:00 UTC.');
     return;
   }
 
-  setTimeout(() => {
+  // The opponent's setup move plays as soon as the pieces are drawn (two frames,
+  // so it can slide), and the board is live at once: no hold for presentation.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
     board.playMove(state.start());
     board.setMovable(state.solver);
     hintBtn.disabled = false;
-    say(`${side(state.solver)} to play. Your move.`);
-  }, 700);
+    setTurn(`${side(state.solver)} to move`);
+    say('Your move. Find the best one.');
+  }));
 
   function onMove(from, to, promotion) {
     if (busy || state.status !== 'solving') return;
@@ -87,7 +89,7 @@ async function startPuzzle() {
       board.playMove(r.move);
       board.flash([r.move.to], 'bad');
       say('Not quite. Try again.', 'bad');
-      if (!progress.failed[p.id]) { progress.failed[p.id] = true; progress.streak = 0; saveProgress(progress, storage); renderRecord(); }
+      if (!progress.failed[p.id]) { progress.failed[p.id] = true; progress.streak = 0; saveProgress(progress, storage); }
       setTimeout(() => {
         busy--;
         board.setPosition(before, state.lastMove());
@@ -99,21 +101,19 @@ async function startPuzzle() {
     board.flash([r.move.to], 'good');
     if (r.result === 'solved') {
       board.setMovable(null);
-      hintBtn.disabled = true;
       progress = recordResult(progress, p.id, { clean: !state.failed, dailyKey: today });
       saveProgress(progress, storage);
-      renderRecord();
-      say(state.failed ? 'Solved, with help. Same time tomorrow?' : 'Solved. Well played.', 'good');
+      showSolved(state.failed ? 'Solved with help. Next one at 00:00 UTC.' : 'Well played. Next one at 00:00 UTC.', true);
       return;
     }
-    say('Correct. Keep going.', 'good');
+    say('Correct. Keep going.');
     board.setMovable(null);
     busy++;
-    setTimeout(() => {
+    later(() => {
       busy--;
       board.playMove(r.reply);
       board.setMovable(state.solver);
-      say(`${side(state.solver)} to play. Your move.`);
+      say('Your move again.');
     }, 450);
   }
 
@@ -127,5 +127,10 @@ async function startPuzzle() {
 
 startPuzzle().catch((err) => {
   console.error(err);
-  say("Today's puzzle didn't load. Open the daily puzzle page instead.", 'bad');
+  hintBtn.hidden = true;
+  nextLink.hidden = false;
+  nextLink.href = 'puzzles.html#daily';
+  nextLink.firstChild.textContent = 'Open puzzles';
+  setTurn('');
+  say("Today's puzzle is unavailable right now.", 'bad');
 });

@@ -1,0 +1,326 @@
+/* NAGS · After Hours. Homepage preview only (DESIGN.md).
+   A dark plum room, warm ceramics on a flat board, one vermilion action.
+   Standalone: the homepage loads this file and nothing from kit.css. */
+
+@font-face {
+  font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url(fonts/archivo-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo'; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url(fonts/archivo-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url(fonts/newsreader-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: swap;
+  src: url(fonts/newsreader-latin-wght-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Room */
+  --canvas: #160f14;
+  --ink: #f3e8d7;
+  --ink-2: #c8b8b0;
+  --rule: rgba(243, 232, 215, .16);
+  --rule-strong: rgba(243, 232, 215, .36);
+  /* The one action colour */
+  --action: #ff634a;
+  --action-hi: #ff7c66;
+  --action-lo: #f2523a;
+  --on-action: #160f14;
+  /* Board */
+  --sq-light: #dbccb4;
+  --sq-dark: #503b43;
+  --last-light: #e6c48c;
+  --last-dark: #8a6a47;
+  --check-light: #f0937d;
+  --check-dark: #a8483d;
+  /* Type */
+  --grotesk: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  /* Space: an 8px rhythm */
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 40px; --s7: 48px; --s8: 64px;
+  --gutter: clamp(16px, 3.34vw, 48px);
+  --page-pad: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- base */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--canvas); -webkit-text-size-adjust: 100%; scrollbar-color: #4a3a42 var(--canvas); }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--canvas); color: var(--ink);
+  font: 400 1rem/1.5 var(--grotesk); font-stretch: 100%;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+::selection { background: var(--action); color: var(--on-action); }
+img, svg { display: block; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+main { display: block; flex: 1 0 auto; outline: none; }
+
+.skip-link {
+  position: absolute; left: var(--page-pad); top: -80px; z-index: 50; padding: 12px 18px;
+  background: var(--ink); color: var(--canvas); font-weight: 650; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.arr { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* ---------------------------------------------------------------- layout
+   Two columns on a wide screen: the pitch, and the board column. The board
+   column is exactly as wide as the board, so the masthead's modes, the puzzle
+   label, the board and its feedback share one left and one right edge. */
+:root {
+  --mast-h: 5rem;
+  --gap: clamp(48px, 4vw, 64px);
+  --rail: 24px;          /* rank numbers to the left, file letters below */
+  --pz-head: 2.75rem;    /* Daily Puzzle and the side to move */
+  --pz-foot: 4rem;       /* feedback and Hint */
+  --hero-pad: clamp(12px, 3.2vh, 40px);
+  --board: clamp(360px,
+    min(100svh - var(--mast-h) - 2 * var(--hero-pad) - var(--pz-head) - var(--rail) - var(--pz-foot),
+        (100vw - 2 * var(--page-pad) - var(--gap)) * .58),
+    660px);
+}
+
+/* ---------------------------------------------------------------- masthead */
+.hd { border-bottom: 1px solid var(--rule); }
+.site-nav {
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--board); column-gap: var(--gap); align-items: baseline; align-content: center;
+  min-height: var(--mast-h); padding: 0 var(--page-pad);
+}
+.wordmark {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
+  font: 560 2.375rem/1 var(--serif); letter-spacing: .02em; color: var(--ink); text-decoration: none;
+}
+.modes { display: flex; justify-content: space-between; align-items: center; }
+.mode {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px;
+  font-size: clamp(1.75rem, 2.2vw, 2rem); font-weight: 620; font-stretch: 88%; line-height: 1; letter-spacing: -.01em;
+  color: var(--ink); text-decoration: none;
+}
+.mode:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; text-decoration-color: var(--rule-strong); }
+/* Play is the destination the homepage leans on: a short vermilion mark beneath it. */
+.mode.lead::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 1.1em; height: 4px; background: var(--action);
+}
+
+/* ---------------------------------------------------------------- hero */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--board); column-gap: var(--gap); align-items: center;
+  padding: var(--hero-pad) var(--page-pad);
+}
+.pitch { min-width: 0; max-width: 36rem; }
+h1 {
+  margin: 0; font-weight: 730; font-stretch: 90%; line-height: .9; letter-spacing: -.025em;
+  font-size: clamp(5rem, 7.2vw, 6.5rem); color: var(--ink);
+}
+.hl { display: block; }
+.lede { margin-top: var(--s4); font-size: 1.375rem; line-height: 1.35; color: var(--ink); }
+
+.play-now {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  width: clamp(340px, 30vw, 440px); max-width: 100%; min-height: 4.5rem; margin-top: var(--s6); padding: 0 26px 0 28px;
+  background: var(--action); color: var(--on-action); text-decoration: none;
+  font-size: 1.5rem; font-weight: 650; font-stretch: 92%; letter-spacing: -.005em;
+  transition: background-color .16s;
+}
+.play-now .arr { width: 30px; height: 30px; stroke-width: 2.5; transition: transform .2s var(--ease); }
+.play-now:hover { background: var(--action-hi); }
+.play-now:hover .arr { transform: translateX(4px); }
+.play-now:active { background: var(--action-lo); }
+
+/* Today's Contract: one ruled row, linked to the real objective. */
+.contract-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  width: clamp(340px, 30vw, 440px); max-width: 100%; min-height: 72px; margin-top: var(--s4); padding: 12px 0;
+  border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong);
+  color: var(--ink); text-decoration: none;
+}
+.cr-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cr-label { font-size: 1rem; font-weight: 650; line-height: 1.25; }
+.cr-name { font-weight: 400; color: var(--ink-2); }
+.cr-name:not(:empty)::before { content: " · "; }
+.cr-objective { font-size: 1rem; line-height: 1.35; color: var(--ink-2); }
+.contract-row .arr { width: 22px; height: 22px; transition: transform .2s var(--ease); }
+.contract-row:hover .cr-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.contract-row:hover .arr { transform: translateX(3px); }
+
+/* ---------------------------------------------------------------- the puzzle */
+.puzzle { min-width: 0; width: var(--board); }
+.pz-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); min-height: var(--pz-head); padding-bottom: 12px; }
+.pz-label { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; font-size: 1.125rem; line-height: 1.2; }
+.pz-label a {
+  display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 650; color: var(--ink); text-decoration: none;
+}
+.pz-label a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.pz-meta { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.pz-turn { flex: none; min-height: 1em; font: italic 450 1.5rem/1 var(--serif); color: var(--ink); white-space: nowrap; }
+.pz-turn[data-state="wait"] { color: var(--ink-2); }
+
+.home-board { position: relative; width: var(--board); aspect-ratio: 1; margin-bottom: var(--rail); }
+/* Before the pieces arrive the squares are already laid. */
+.home-board:empty {
+  background: repeating-conic-gradient(var(--sq-dark) 0 25%, var(--sq-light) 0 50%) 0 0 / 25% 25%;
+}
+
+.pz-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--pz-foot); padding-top: 4px; }
+.pz-status { min-width: 0; font-size: 1.0625rem; line-height: 1.35; color: var(--ink); }
+.pz-status[data-kind="wait"] { color: var(--ink-2); }
+.pz-status[data-kind="bad"] { color: var(--action); }
+.pz-status a { color: var(--ink); text-underline-offset: .2em; }
+
+.hint-btn, .pz-next {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 96px; min-height: 44px; padding: 0 20px;
+  border: 1px solid var(--rule-strong); border-radius: 0; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none;
+  font-size: 1rem; font-weight: 620; line-height: 1;
+  transition: border-color .16s, background-color .16s;
+}
+.hint-btn:hover:not(:disabled), .pz-next:hover { border-color: var(--ink); background: rgba(243, 232, 215, .06); }
+.hint-btn:disabled { opacity: .4; cursor: default; }
+.pz-next .arr { width: 18px; height: 18px; }
+
+/* ---------------------------------------------------------------- the board
+   Flat ceramic squares. Pieces, coordinates, highlights and targets are drawn
+   separately by board-view.js; each state has its own shape, not only a colour:
+   last move = a glaze, selection = corner brackets, legal move = dot,
+   capture = ring, check = hatched, hint = dashed frame, focus = double ring. */
+.board { position: relative; width: 100%; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
+.squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
+.sq { position: relative; border: 0; padding: 0; border-radius: 0; background: var(--sq-light); cursor: pointer; }
+.sq.d { background: var(--sq-dark); }
+.sq.last { background: var(--last-light); }
+.sq.d.last { background: var(--last-dark); }
+.sq.check {
+  background-color: var(--check-light);
+  background-image: repeating-linear-gradient(-45deg, rgba(22, 15, 20, .22) 0 2px, transparent 2px 7px);
+}
+.sq.d.check { background-color: var(--check-dark); background-image: repeating-linear-gradient(-45deg, rgba(243, 232, 215, .2) 0 2px, transparent 2px 7px); }
+/* Selection: four vermilion corner brackets, edged in plum so they read on either square. */
+.sq.sel::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath stroke='%23160f14' stroke-opacity='.55' stroke-width='11' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3Cpath stroke='%23ff634a' stroke-width='6' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* Hint: a dashed vermilion frame. */
+.sq.hint:not(.sel)::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none'%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23160f14' stroke-opacity='.55' stroke-width='9' stroke-dasharray='14 8'/%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23ff634a' stroke-width='5' stroke-dasharray='14 8'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* Legal destinations: dots; captures: rings. Dark on light squares, light on dark. */
+.sq.tgt::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; translate: -50% -50%; border-radius: 50%;
+  background: rgba(22, 15, 20, .46); pointer-events: none;
+}
+.sq.d.tgt::after { background: rgba(243, 232, 215, .5); }
+.sq.tgt.cap::after {
+  width: 100%; height: 100%; border-radius: 0; background: radial-gradient(circle closest-side, transparent 0 79%, rgba(22, 15, 20, .5) 80% 93%, transparent 94%);
+}
+.sq.d.tgt.cap::after { background: radial-gradient(circle closest-side, transparent 0 79%, rgba(243, 232, 215, .55) 80% 93%, transparent 94%); }
+/* Keyboard focus: ivory and plum together, visible on both squares. */
+/* The ring stays under the piece layer, so a focused piece is never covered. */
+.sq:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--canvas); }
+.sq.hover { box-shadow: inset 0 0 0 4px rgba(243, 232, 215, .85); }
+.sq.flash-good::after { content: ""; position: absolute; inset: 0; background: rgba(243, 232, 215, .55); animation: sqflash .7s ease-out forwards; }
+.sq.flash-bad::after { content: ""; position: absolute; inset: 0; background: rgba(255, 99, 74, .7); animation: sqflash .7s ease-out forwards; }
+@keyframes sqflash { to { opacity: 0; } }
+
+/* Coordinates sit on the canvas: ranks to the left, files below. */
+.coord { position: absolute; pointer-events: none; display: grid; place-items: center; color: var(--ink-2); background: var(--canvas);
+         font: 560 .8125rem/1 var(--grotesk); font-variant-numeric: tabular-nums; }
+.coord.f { left: 0; right: 0; top: 100%; height: var(--rail); }
+.coord.r { top: 0; bottom: 0; right: 100%; width: var(--rail); }
+.coord.f.t, .coord.r.e { display: none; }
+
+.pieces { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pc { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; background-size: 100%; background-repeat: no-repeat;
+      will-change: transform; transition: transform .24s var(--ease), opacity .2s; filter: drop-shadow(0 2px 1.5px rgba(22, 15, 20, .35)); }
+.pc.nomove { transition: none; }
+.pc.dragging { opacity: .3; }
+.pc.dying { animation: die .26s var(--ease) forwards; }
+@keyframes die { to { opacity: 0; } }
+.pc.born { animation: born .3s var(--ease); }
+@keyframes born { from { opacity: 0; } }
+.ghost { position: absolute; width: 12.5%; height: 12.5%; background-size: 100%; pointer-events: none; display: none; z-index: 5;
+         translate: -50% -50%; scale: 1.1; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); }
+.bv-promo { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(22, 15, 20, .78); }
+.bv-promo-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+.bv-promo-row button { width: min(18vw, 76px); height: min(18vw, 76px); border: 0; padding: 6px; cursor: pointer; background: var(--sq-light); }
+.bv-promo-row button:nth-child(even) { background: var(--sq-dark); }
+.bv-promo-row button:hover { box-shadow: inset 0 0 0 4px var(--action); }
+.bv-promo-row button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--canvas); }
+.bv-promo-row img { width: 100%; }
+
+/* ---------------------------------------------------------------- footer */
+.ft {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--s2) var(--s5);
+  margin-top: var(--s8); padding: var(--s4) var(--page-pad) var(--s6); border-top: 1px solid var(--rule);
+  font-size: .875rem; line-height: 1.5; color: var(--ink-2);
+}
+.wordmark-sm { font: 560 1.125rem/1 var(--serif); letter-spacing: .02em; color: var(--ink); }
+.credits { max-width: 72ch; }
+.ft .src { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
+.ft a { color: var(--ink-2); text-underline-offset: .2em; }
+.ft a:hover { color: var(--ink); }
+
+/* ---------------------------------------------------------------- one column
+   Phones and narrow tablets: wordmark and modes, the pitch, then the puzzle. */
+@media (max-width: 59.9375em) {
+  :root {
+    --page-pad: max(var(--gutter), calc((100vw - 640px) / 2));
+    --rail: 16px;
+    --board: calc(100vw - 2 * var(--page-pad));
+    --pz-head: 2.25rem;
+    --pz-foot: 3.5rem;
+  }
+  .site-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--s3); min-height: 56px; }
+  .wordmark { font-size: 1.5rem; }
+  .modes { gap: clamp(14px, 4.5vw, 28px); justify-content: flex-end; }
+  .mode { font-size: clamp(1rem, 4.4vw, 1.125rem); letter-spacing: 0; }
+  .mode.lead::after { width: 1.25em; height: 3px; bottom: 6px; }
+
+  .hero { display: block; padding-top: var(--s3); padding-bottom: 0; }
+  .pitch { max-width: none; }
+  h1 { font-size: clamp(2.25rem, 10vw, 2.75rem); line-height: .95; letter-spacing: -.02em; }
+  .hl { display: inline; }
+  .lede { margin-top: 6px; font-size: 1rem; }
+  .play-now { width: 100%; min-height: 3.25rem; margin-top: var(--s3); padding: 0 18px 0 20px; font-size: 1.25rem; }
+  .play-now .arr { width: 24px; height: 24px; }
+  .contract-row { width: 100%; min-height: 56px; margin-top: var(--s2); padding: 8px 0; }
+  .cr-text { gap: 1px; }
+  .cr-label, .cr-objective { font-size: .9375rem; }
+  .contract-row .arr { width: 20px; height: 20px; }
+
+  .puzzle { width: auto; margin-top: var(--s3); }
+  .pz-head { padding-bottom: 8px; }
+  .pz-label { font-size: .9375rem; }
+  .pz-turn { font-size: 1.1875rem; }
+  .pz-status { font-size: 1rem; }
+  .coord { font-size: .6875rem; }
+  .ft { grid-template-columns: minmax(0, 1fr); margin-top: var(--s6); }
+}
+/* Very narrow, zoomed or larger text: the modes may take their own row, and the
+   puzzle label and the turn stack on two fixed lines so nothing is cut off and the
+   board never moves when the turn text changes. */
+@media (max-width: 22.4375em) {
+  .site-nav { row-gap: 0; padding-bottom: 4px; }
+  .pz-head { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 4px; }
+  .pz-label { flex-wrap: wrap; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
