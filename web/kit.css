@@ -158,7 +158,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
 .sq { position: relative; border: 0; padding: 0; border-radius: 0; background: var(--sq-light); transition: background-color .3s; cursor: pointer; }
 .sq.d { background: var(--sq-dark); }
-.sq:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--chalk); z-index: 1; }
+.sq:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--chalk); }
 .sq.last::before, .sq.sel::before { content: ""; position: absolute; inset: 0; background: var(--hl); }
 .sq.d.last::before, .sq.d.sel::before { background: var(--hl-dark); }
 .sq.hover { box-shadow: inset 0 0 0 4px rgba(250, 245, 230, .8); }
