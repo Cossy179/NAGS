@@ -1,10 +1,11 @@
+import { restoreProgress } from './platform.js';
 import { CONTRACTS, dailyContract, dayKey, loadCompletions } from './contracts.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const done = loadCompletions();
+const done = loadCompletions(await restoreProgress());
 const today = dayKey();
 const daily = dailyContract();
-const count = (c) => done.contracts[c.id]?.count || 0;
+const count = (c) => Number(done.contracts[c.id]?.count) || 0;
 const times = (n) => (n === 1 ? 'once' : `${n} times`);
 const rules = (c) => `<ol class="ch-rules">${c.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>`;
 

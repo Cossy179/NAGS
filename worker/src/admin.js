@@ -1,3 +1,4 @@
+import { metrics } from './metrics.js';
 // Admin API, used by web/admin.html and tools/anticheat.py.
 //
 //   GET  /api/admin/session                       -> {ok}              (checks the token)
@@ -72,6 +73,7 @@ export async function adminRoute(req, env, parts) {
   const get = req.method === 'GET', post = req.method === 'POST';
   let res;
   if (get && a === 'session' && !b) res = json({ ok: true, flags: FLAGS, levels: LEVELS });
+  else if (get && a === 'metrics' && !b) res = await metrics(env);
   else if (get && a === 'stats' && !b) res = await stats(env);
   else if (get && a === 'games' && !b) res = await listGames(req, env);
   else if (get && a === 'games' && b && !c) res = await getGame(env, b);

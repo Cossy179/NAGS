@@ -1,3 +1,4 @@
+import { restoreProgress, track } from './platform.js';
 // Homepage: today's puzzle, playable on the homepage board, and today's contract.
 // No engine and no rated code. Puzzle progress is shared with the puzzle page
 // (nags.puzzles.*); the contract row only links to the casual contract game.
@@ -8,7 +9,7 @@ import { createBoard } from './board-view.js';
 const $ = (id) => document.getElementById(id);
 const now = new Date();
 const today = utcDayKey(now);
-const storage = safeStorage();
+const storage = safeStorage(await restoreProgress());
 let progress = loadProgress(storage);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const later = (fn, ms) => setTimeout(fn, reduceMotion ? 0 : ms);
@@ -103,6 +104,7 @@ async function startPuzzle() {
     board.flash([r.move.to], 'good');
     if (r.result === 'solved') {
       board.setMovable(null);
+      track('puzzle');
       progress = recordResult(progress, p.id, { clean: !state.failed, dailyKey: today });
       saveProgress(progress, storage);
       showSolved(state.failed ? 'Solved with help. Next one at 00:00 UTC.' : 'Well played. Next one at 00:00 UTC.', true);

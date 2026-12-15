@@ -6,6 +6,17 @@ on:
   workflow_dispatch:
 
 jobs:
+  player-api:
+    name: Player accounts and leaderboard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: worker
+        run: npm ci && npm run test:local
+
   cpp:
     name: C++ (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

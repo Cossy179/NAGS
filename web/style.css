@@ -398,3 +398,8 @@ i.cls {
   .an-score { font-size: 2rem; min-width: 88px; }
   .lb-head h2 { font-size: 2.5rem; }
 }
+.over-sheet { max-height:calc(100dvh - 32px); overflow:auto; }
+.recap { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.recap a { flex-basis:100%; font-weight:680; margin-bottom:8px; }
+.recap small:not(:empty) { flex-basis:100%; }
+#profile > a { display:block; margin-top:10px; color:var(--chalk); }

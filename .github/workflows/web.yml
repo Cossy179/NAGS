@@ -5,22 +5,31 @@ name: Web (WASM)
 on:
   push:
     branches: [main, master]
-    paths: ['src/**', 'nets/**', 'third_party/**', 'cmake/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', '.github/workflows/web.yml']
+    paths: ['src/**', 'nets/**', 'third_party/**', 'cmake/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', 'worker/**', '.github/workflows/web.yml']
   pull_request:
-    paths: ['src/**', 'nets/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', '.github/workflows/web.yml']
+    paths: ['src/**', 'nets/**', 'CMakeLists.txt', 'web/**', 'tests/wasm/**', 'worker/**', '.github/workflows/web.yml']
   workflow_dispatch:
+    inputs:
+      deploy_worker:
+        description: Apply production D1 migrations and deploy the Worker before Pages
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 4.0.10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Build
         run: |
           emcmake cmake -S . -B build-wasm
@@ -32,7 +41,26 @@ jobs:
       - name: Launch feature tests (home, bots, puzzles, contracts, integration)
         run: |
           (cd tests/wasm && npm i --no-save chess.js@1.0.0)
-          for t in home bots puzzles contracts integration; do node tests/wasm/$t.mjs; done
+          for t in home bots puzzles contracts integration game-ui keyboard-board leaderboard; do node tests/wasm/$t.mjs; done
+      - name: Test Worker and browser account flows against local D1
+        timeout-minutes: 6
+        run: |
+          (cd worker && npm ci && npm run test:local && npx wrangler deploy --dry-run)
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.66.0
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          # Use the hosted runner's Chrome, just as local tests can use CHROMIUM_PATH.
+          CHROMIUM_PATH="$(command -v google-chrome)"
+          export CHROMIUM_PATH
+          "$CHROMIUM_PATH" --version
+          worker/preview.sh > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/api/platform/community > /dev/null || {
+            tail -50 "$RUNNER_TEMP/preview.log"
+            exit 1
+          }
+          node worker/check-release.mjs http://127.0.0.1:3000
+          node tests/wasm/e2e-platform.cjs
       - name: Bot relative strength (fixed suite)
         run: node tests/wasm/bots-strength.mjs build-wasm/nags.js
       - name: Assemble site
@@ -43,9 +71,49 @@ jobs:
         with:
           path: site
 
-  deploy:
-    if: github.event_name != 'pull_request'
+  # Pull requests only run the local tests above. Production credentials
+  # are used exclusively for an explicit manual release on the default branch.
+  release-check:
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.probe.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare Worker
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_worker
+        working-directory: worker
+        run: npm ci
+      - name: Record D1 bookmark, migrate and deploy
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_worker
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN Actions secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID Actions secret}"
+          npx wrangler d1 time-travel info nags-leaderboard
+          npm run db:migrate
+          npm run deploy
+      - name: Check production API before publishing the site
+        id: probe
+        run: |
+          if node worker/check-release.mjs; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::Pages held. The player API is unavailable or incompatible. See docs/player-launch.md.'
+            echo 'The previous Pages site remains live. Deploy the account Worker and rerun Web (WASM) on the default branch.' >> "$GITHUB_STEP_SUMMARY"
+            if [ "${{ github.event_name }}" = workflow_dispatch ]; then exit 1; fi
+          fi
+
+  deploy:
+    if: needs.release-check.outputs.ready == 'true'
+    needs: [build, release-check]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -7,9 +7,13 @@ compatibility_date = "2026-11-01"
 ALLOWED_ORIGINS = "https://cossy179.github.io,http://localhost:8765"
 # New nicknames allowed per network per day (raise it in .dev.vars for local tests).
 SIGNUPS_PER_IP_PER_DAY = "5"
+ACCOUNT_URL = "https://cossy179.github.io/NAGS/account.html"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "nags-leaderboard"
 database_id = "af2b9a35-6d3d-4523-a61d-95a8e0ec4205"
 migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]

@@ -73,6 +73,7 @@ async function start() {
 // -------------------------------------------------------------------- lists
 async function loadStats() {
   const s = await api('GET', '/stats');
+  loadGrowth().catch(()=>{ $('growth').textContent='Growth data unavailable.'; });
   const items = [['Rated games', s.games], ['Player wins', s.wins], ['Draws', s.draws], ['To review', s.to_review],
     ['Ruled cheating', s.cheats], ['Ruled clean', s.cleared], ['Players', s.players], ['Banned', s.banned]];
   $('stats').replaceChildren(...items.map(([k, v]) => el('div', { class: 'stat' }, el('b', {}, v ?? 0), el('span', {}, k))));
@@ -187,3 +188,24 @@ $('logBtn').onclick = async () => {
 };
 
 if (token) start().catch((e) => { if (e.message !== 'signed out') signOut(e.message); });
+
+async function loadGrowth() {
+  const m=await api('GET','/metrics');
+  const totals=Object.fromEntries(m.totals.map(row=>[row.event,row]));
+  const fraction=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
+  const items=[
+    ['Profiles',m.registrations],['Invited',m.referrals],['Browsers',totals.visit?.visitors||0],
+    ['Started',totals.play?.hits||0],['Finished',totals.finish?.hits||0],['Shared',totals.share?.hits||0],
+    ['Puzzles solved',totals.puzzle?.hits||0],
+    ['Registration rate',fraction(totals.signup?.visitors||0,totals.visit?.visitors)],
+    ['Day 7 return',fraction(m.retention.retained,m.retention.eligible)],
+  ];
+  const summary=(label,rows)=>el('p',{},label+' · '+(rows.join(' / ')||'No data yet'));
+  $('growth').replaceChildren(
+    el('div',{class:'stats'},items.map(([k,v])=>el('div',{class:'stat'},el('b',{},v),el('span',{},k)))),
+    summary('Sources',m.sources.map(s=>s.source+' '+s.visitors)),
+    summary('Founder votes',m.votes.map(v=>v.vote+' '+v.votes)),
+    el('table',{},el('thead',{},el('tr',{},['UTC day','Active browsers','Starts','Finishes'].map(k=>el('th',{},k)))),
+      el('tbody',{},m.days.map(d=>el('tr',{},[new Date(d.day*86400000).toISOString().slice(0,10),d.visitors,d.plays,d.finishes].map(v=>el('td',{},v)))))),
+  );
+}

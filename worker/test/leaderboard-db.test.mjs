@@ -1,29 +1,8 @@
 // Local SQLite check of the Worker's real leaderboard queries and migrations.
 // Run with Node 22.13+ after npm ci. No HTTP service or Cloudflare account needed.
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
-import { readFileSync, readdirSync } from 'node:fs';
 import worker from '../src/index.js';
-
-const db = new DatabaseSync(':memory:');
-const migrations = new URL('../migrations/', import.meta.url);
-for (const file of readdirSync(migrations).filter((name) => name.endsWith('.sql')).sort()) {
-  db.exec(readFileSync(new URL(file, migrations), 'utf8'));
-}
-const prepare = (sql, args = []) => {
-  const stmt = db.prepare(sql);
-  const rows = stmt.columns().length > 0;
-  const execute = () => rows ? { results: stmt.all(...args) } : { meta: stmt.run(...args) };
-  return { bind: (...values) => prepare(sql, values), all: execute, run: execute, first: () => stmt.get(...args), execute };
-};
-const DB = { prepare, batch(stmts) {
-  db.exec('BEGIN');
-  try {
-    const out = stmts.map((stmt) => stmt.execute());
-    db.exec('COMMIT');
-    return out;
-  } catch (err) { db.exec('ROLLBACK'); throw err; }
-} };
+import { db, DB } from './fixture.mjs';
 const board = async () => {
   const response = await worker.fetch(new Request('http://localhost/api/leaderboard'), { DB });
   assert.equal(response.status, 200);

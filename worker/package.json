@@ -6,7 +6,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply nags-leaderboard --remote",
-    "test": "node test/api.test.mjs"
+    "test": "node test/api.test.mjs",
+    "test:local": "node test/leaderboard-db.test.mjs && node test/platform.test.mjs"
   },
   "author": "",
   "license": "ISC",

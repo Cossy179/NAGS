@@ -1,6 +1,8 @@
 // NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
 // UCI; chess.js keeps the game record and move legality on this side.
 import { Chess } from './vendor/chess-1.0.0/chess.js';
+import { track, viewer, storageForPlay } from './platform.js';
+import { recap, saveAccuracy } from './recap.js';
 import * as lb from './leaderboard.js';
 import * as rv from './review.js';
 import * as bots from './bots.js';
@@ -33,6 +35,8 @@ let gameBot = null;                   // the preset frozen for the game in progr
 let gameRng = Math.random;            // seeded per game so a preset's choices are reproducible
 // NAGS Contracts: ?contract=<id> or ?contract=daily. Contract games are always casual.
 const contractParam = params.get('contract');
+const challenge = !contractParam && params.get('challenge') === '1';
+let countedStart = false;
 let contractUi = null;                // { update, showResult } from contract-ui.js
 let gameId = 0;                       // invalidates callbacks from a previous board
 let resigned = false;
@@ -53,7 +57,7 @@ const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
 const levelName = (ms) => document.querySelector(`#levels button[data-ms="${ms}"]`)?.dataset.name ?? 'Club';
 const opponentName = () => (gameBot ? `${gameBot.name} · ${gameBot.label}` : levelName(gameMs));
-const ratedAllowed = () => !contractParam && lb.ratedOn();
+const ratedAllowed = () => !contractParam && !challenge && lb.ratedOn();
 const levelKey = (ms) => levelName(ms).toLowerCase();
 const gameOver = () => resigned || game.isGameOver();
 const ratedUnderway = () => gameRated && lb.ratedInProgress();
@@ -550,6 +554,7 @@ function askPromotion() {
 
 function afterMove(move, instant) {
   const t = performance.now();
+  if (!countedStart) { track('play'); countedStart=true; }
   plyTimes.push(Math.round(t - plyStart));
   plyStart = t;
   selected = null;
@@ -560,8 +565,21 @@ function afterMove(move, instant) {
   if (game.isGameOver()) {
     const id = gameId;
     const result = gameRated ? lb.finishRated(uciMoves(), plyTimes.slice(), blurs) : null;
+    recordResult(result);
     setTimeout(() => { if (id === gameId && gameOver()) showGameOver(id, result); }, 450);
   } else maybeEngineMove();
+}
+
+// Persist before the delayed result dialog. An immediate rematch must not lose a finished game.
+function recordResult(ratedResult) {
+  const rated = ratedResult !== null;
+  const won = game.isCheckmate() && game.turn() !== human;
+  const lost = resigned || (game.isCheckmate() && game.turn() === human);
+  recap({
+    color:human, moves:uciMoves(), resigned, opponent:gameBot?.name || levelName(gameMs),
+    bot:gameBot?.id, mode:rated?'rated':challenge?'challenge':contractParam?'contract':'practice',
+    result:won?'win':lost?'loss':'draw',
+  },ratedResult);
 }
 
 function maybeEngineMove() {
@@ -613,11 +631,11 @@ function refresh() {
   if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
   $('substatus').textContent = sub;
 
-  $('undoBtn').disabled = !ready || reviewing || gameRated || resigned || game.history().length === 0;
-  $('hintBtn').disabled = gameRated || !canMove();
+  $('undoBtn').disabled = challenge || !ready || reviewing || gameRated || resigned || game.history().length === 0;
+  $('hintBtn').disabled = challenge || gameRated || !canMove();
   $('resignBtn').disabled = !ready || gameOver() || game.history().length < 1;
-  $('undoBtn').title = gameRated ? 'No take-backs in rated games' : 'Take back';
-  $('hintBtn').title = gameRated ? 'No hints in rated games' : 'Hint';
+  $('undoBtn').title = challenge ? 'No take-backs in the challenge' : gameRated ? 'No take-backs in rated games' : 'Take back';
+  $('hintBtn').title = challenge ? 'No hints in the challenge' : gameRated ? 'No hints in rated games' : 'Hint';
 
   renderMoves();
   renderCaptures(shown(), reviewing && review ? review.moves.slice(0, review.idx) : undefined);
@@ -877,6 +895,7 @@ function renderReview() {
   const name = (c) => (c === human ? 'You' : 'NAGS');
   if (done) {
     const acc = (c) => rv.gameAccuracy(results.filter((r) => r.color === c).map((r) => r.accuracy));
+    saveAccuracy(acc(human)).catch(()=>lb.toast('Could not sync review accuracy.'));
     const tile = (c) => {
       const a = acc(c);
       return `<div class="rv-player${c === human ? ' me' : ''}"><img src="${pieceImg(c, 'k')}" alt=""><div><div class="dim">${name(c)}</div>`
@@ -959,6 +978,7 @@ addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- controls
 function newGame() {
   gameId++;
+  countedStart=false;
   $('over').hidden = true;
   abandonSearches();
   if (ratedUnderway() && !gameOver()) lb.resignRated(uciMoves(), plyTimes.slice(), blurs);
@@ -1010,6 +1030,7 @@ $('resignBtn').onclick = () => {
   resigned = true;
   const resignation = gameRated ? lb.resignRated(uciMoves(), plyTimes.slice(), blurs) : null;
   refresh();
+  recordResult(resignation);
   showGameOver(gameId, resignation);
 };
 addEventListener('beforeunload', (e) => {
@@ -1083,7 +1104,12 @@ for (const b of document.querySelectorAll('#levels button')) {
   const on = +b.dataset.ms === moveMs;
   b.classList.toggle('on', on);
 }
-const theme = store.get('theme', 'club');
+$('challengeNote').hidden=!challenge;
+if (challenge) $('colors').hidden = $('colorLabel').hidden = true;
+const founder = viewer()?.member<=100;
+$('neon').hidden=!founder;
+const preferred=store.get('theme', 'club');
+const theme = preferred==='neon' && !founder ? 'club' : preferred;
 document.documentElement.dataset.theme = theme;
 document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.t === theme));
 $('soundBtn').classList.toggle('muted', !soundOn);
@@ -1091,6 +1117,10 @@ $('soundBtn').classList.toggle('muted', !soundOn);
 $('bots').innerHTML = bots.BOTS.map((b) => `<button data-bot="${b.id}"${b.id === botId ? ' class="on"' : ''}`
   + ` title="${b.name}: ${b.label}${b.elo ? ' — an estimate, not yet measured' : ''}"><span class="bn">${b.name}</span> <small>${b.label}</small></button>`).join('');
 
+if (challenge) {
+  for (const b of $('bots').querySelectorAll('button')) b.disabled=true;
+  $('strengthLabel').textContent='Machine challenge · No hints or take-backs';
+}
 lb.init(() => {
   // Signing up or toggling Rated takes effect at once if no move has been played.
   if (!game.history().length && !activeMoveSearch()) { gameRated = ratedAllowed(); freezeBot(); }
@@ -1105,7 +1135,7 @@ if (contractParam) {
     const contract = contractParam === 'daily' ? dailyContract() : contractById(contractParam);
     if (!contract) { $('contract').textContent = 'Unknown contract. Playing a normal casual game.'; $('contract').hidden = false; return; }
     $('contract').hidden = false;
-    contractUi = ui.mountContract($('contract'), contract, { daily: contractParam === 'daily' });
+    contractUi = ui.mountContract($('contract'), contract, { daily: contractParam === 'daily', storage: storageForPlay() });
     refresh();
   });
 }

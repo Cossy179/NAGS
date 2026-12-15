@@ -65,10 +65,11 @@ assert.equal(h.played.length, 0, 'a stale worker reply after reset must not move
 assert.equal(h.game.history().length, 0);
 
 // ---- contracts force casual; rated level selector only in rated mode
-const ratedAllowed = (contractParam, on) => runInNewContext(
-  part('const ratedAllowed', '\n') + '\nratedAllowed()', { contractParam, lb: { ratedOn: () => on } });
+const ratedAllowed = (contractParam, on, challenge=false) => runInNewContext(
+  part('const ratedAllowed', '\n') + '\nratedAllowed()', { contractParam, challenge, lb: { ratedOn: () => on } });
 assert.equal(ratedAllowed('daily', true), false, 'contract games are never rated');
 assert.equal(ratedAllowed(null, true), true);
+assert.equal(ratedAllowed(null, true, true), false, 'machine challenges are casual');
 assert.match(app, /gameBot = gameRated \? null : bots\.botById\(botId\)/, 'rated games use the fixed rated levels, not bots');
 
 // ---- other pages never load the engine or the rated leaderboard
