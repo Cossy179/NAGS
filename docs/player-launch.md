@@ -27,7 +27,7 @@ The test blocks external requests. It plays a guest challenge, saves the result,
 
 ## Production rollout
 
-The **Web (WASM)** workflow tests the account flows with local D1 and Chromium on pull requests. It checks board colours, square dimensions, control placement at 320, 390 and 1366 pixels, nickname upgrades and retrying after an outage. Pull requests have no deployment step.
+The **Web (WASM)** workflow tests the account flows with local D1 and Chromium on pull requests. It checks board colours, square dimensions, control placement on desktop and phones in portrait and landscape, nickname upgrades and retrying after an outage. Pull requests have no deployment step.
 
 After a merge to the default branch, the workflow checks the public API before publishing Pages. It checks the community response, browser preflight for registration, rejection of unauthenticated profiles and leaderboard compatibility. These checks never register a player or use a founder slot. If they fail, the workflow prints a warning and skips Pages. **The existing website remains live.** This applies to subsequent web releases too.
 

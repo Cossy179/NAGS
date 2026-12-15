@@ -43,7 +43,8 @@ const root = 'http://127.0.0.1:3000/NAGS/';
           );
         }),
         controls:
-          controls.top > board.bottom &&
+          (controls.top > board.bottom || controls.left > board.right) &&
+          board.top >= 0 && board.bottom <= innerHeight &&
           controls.bottom <= innerHeight &&
           controls.left >= 0 &&
           controls.right <= innerWidth,
@@ -108,8 +109,10 @@ const root = 'http://127.0.0.1:3000/NAGS/';
     assert.match(await phone.textContent('#awards'), /Puzzle solver · 1\/100/);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await checkReplay(phone);
-    await phone.setViewportSize({ width: 320, height: 568 });
-    await checkReplay(phone);
+    for (const [width, height] of [[844, 390], [568, 320], [320, 568]]) {
+      await phone.setViewportSize({ width, height });
+      await checkReplay(phone);
+    }
     await phone.click('#logout');
     await phone.waitForSelector('#loginTab');
     assert.ok(!(await phone.evaluate(() => localStorage.getItem('nags.player'))));
