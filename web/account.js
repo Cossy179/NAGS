@@ -180,8 +180,9 @@ async function games() {
     score.append(el('small', 'Accuracy'));
     const result = el('b', pretty(g.result), g.result);
     if (g.delta != null) result.append(el('small', (g.delta > 0 ? '+' : '') + g.delta + ' Elo'));
-    button.append(result, detail, score, el('span', g.moves ? '↗' : ''));
+    button.append(result, detail, score, el('span', g.moves ? '→' : ''));
     button.disabled = !g.moves;
+    if (g.moves) button.title = 'Replay game';
     button.onclick = () => replay(g).catch((e) => error(e.message));
     $('matches').append(button);
   }
