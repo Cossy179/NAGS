@@ -1,7 +1,7 @@
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const apiHits = [];
 http.createServer((q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
@@ -45,14 +45,20 @@ const B = 'http://localhost:8765/NAGS/';
     ok(true, `${label}: game review completes`);
     await page.goBack(); await page.waitForURL(B);
     ok(true, `${label}: back returns to homepage`);
-    // Home -> daily puzzle
-    await page.getByRole('link', { name: /daily puzzle/i }).first().click();
+    // The hero jumps to the live board. Its heading links to the full puzzle page.
+    await page.locator('a[href="#daily"]').click();
+    await page.waitForURL(B + '#daily');
+    await page.waitForSelector('#hintBtn:enabled');
+    ok(await page.locator('#dailyBoard .sq').count() === 64, `${label}: daily board ready on the homepage`);
+    await page.getByRole('button', { name: 'Hint', exact: true }).click();
+    await page.waitForSelector('#dailyBoard .sq.hint');
+    await page.getByRole('heading', { name: /daily puzzle/i }).getByRole('link').click();
     await page.waitForURL(/puzzles\.html#daily/);
     await page.waitForSelector('#puzzleApp .sq', { timeout: 30000 });
     ok(true, `${label}: daily puzzle loads at ${page.url().replace(B, '')}`);
     // Home -> contract
     await page.goto(B);
-    await page.getByRole('link', { name: /today.?s contract/i }).first().click();
+    await page.getByRole('link', { name: /play contract/i }).click();
     await page.waitForURL(/contract=daily/);
     await page.waitForSelector('#contract:not([hidden])', { timeout: 30000 });
     await page.waitForSelector('#enginePill.ready', { timeout: 60000 });
