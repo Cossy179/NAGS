@@ -27,18 +27,32 @@ The test blocks external requests. It plays a guest challenge, saves the result,
 
 ## Production rollout
 
-1. Confirm the D1 binding and save a backup or Time Travel bookmark. Apply migrations in order through 0004. Existing nicknames stay valid until their owner upgrades. No existing player consumes a founder slot automatically.
-2. Deploy the Worker from this branch **before merging the web change**. The old static site can use it. The Pages workflow only publishes static files. The commands below require the Cloudflare account that owns the existing Worker and D1.
-3. Check GET /api/platform/community and GET /api/leaderboard. Confirm the advertised provider flags match the configuration. Verify a non-production upgrade against a copy of test data. Production registrations count towards the first 100.
-4. Merge the Pages update after the API is ready. Check the live profile, one end-to-end sign-in for each enabled provider, and a rated result. Monitor Worker errors, mail usage and D1 writes. To roll back the frontend, keep the session-aware Worker and additive schema available to upgraded players. The old Worker cannot authenticate upgraded credentials.
+The **Web (WASM)** workflow tests the account flows with local D1 and Chromium on pull requests. It checks board colours, square dimensions, control placement at 320, 390 and 1366 pixels, nickname upgrades and retrying after an outage. Pull requests have no deployment step.
+
+After a merge to the default branch, the workflow checks the public API before publishing Pages. It checks the community response, browser preflight for registration, rejection of unauthenticated profiles and leaderboard compatibility. These checks never register a player or use a founder slot. If they fail, the workflow prints a warning and skips Pages. **The existing website remains live.** This applies to subsequent web releases too.
+
+### Release using GitHub Actions
+
+1. Confirm that the D1 binding in worker/wrangler.toml and the Worker URL in web/config.js point to the intended production account. In repository Settings → Secrets and variables → Actions, configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Scope the token to the NAGS account with Workers Scripts Edit and D1 Edit.
+2. After merge, choose Actions → Web (WASM) → Run workflow on `main`. Select **Apply production D1 migrations and deploy the Worker before Pages**. Leave it unchecked for a Pages-only release against an already deployed API.
+3. The manual release records a D1 Time Travel bookmark in the job log, applies pending migrations through 0004 and deploys the Worker. If deployment or verification fails, Pages stays unchanged. Review the job log and retry after correcting the issue. The deployment credentials are scoped to the manual migration and deployment step.
+4. Verify the live account page, sign in with a registered profile on a second device, replay a game and check a rated result. Test each enabled provider separately. Registrations on production count toward the first 100. Existing nicknames retain their identity until upgraded.
+
+### Release using Wrangler
+
+An authenticated operator can also release the backend from the reviewed checkout before merging. The old Pages client is compatible with the new Worker. Run these from the repository root.
 
 ```bash
 cd worker
+npm ci
 npx wrangler whoami
-npx wrangler d1 migrations list nags-leaderboard --remote
-npx wrangler d1 migrations apply nags-leaderboard --remote
-npx wrangler deploy
+npx wrangler d1 time-travel info nags-leaderboard
+npm run db:migrate
+npm run deploy
+node check-release.mjs
 ```
+
+If the web changes have already merged, rerun **Web (WASM)** on `main` with the deployment checkbox off. If a rollback becomes necessary, restore the previous static site first. Keep the session-aware Worker and additive schema available to upgraded players. The old Worker cannot authenticate upgraded credentials.
 
 ## Optional sign-in providers
 

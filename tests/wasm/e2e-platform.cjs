@@ -20,6 +20,49 @@ const root = 'http://127.0.0.1:3000/NAGS/';
     page.on('dialog', (d) => d.accept());
     return page;
   }
+  async function checkReplay(page) {
+    await page.click('#matches button');
+    await page.waitForSelector('#replay[open] .sq');
+    const layout = await page.evaluate(() => {
+      const board = document.querySelector('#replayBoard .board').getBoundingClientRect();
+      const controls = document.querySelector('#replay .transport').getBoundingClientRect();
+      const squares = [...document.querySelectorAll('#replayBoard .sq')];
+      const colours = squares.map((el) => getComputedStyle(el).backgroundColor);
+      return {
+        count: squares.length,
+        colours: new Set(colours).size,
+        light: colours.filter((colour) => colour === colours[0]).length,
+        fits: squares.every((el) => {
+          const box = el.getBoundingClientRect();
+          return (
+            box.top >= board.top - 1 &&
+            box.left >= board.left - 1 &&
+            box.right <= board.right + 1 &&
+            box.bottom <= board.bottom + 1 &&
+            Math.abs(box.width - box.height) < 1
+          );
+        }),
+        controls:
+          controls.top > board.bottom &&
+          controls.bottom <= innerHeight &&
+          controls.left >= 0 &&
+          controls.right <= innerWidth,
+      };
+    });
+    assert.deepEqual(
+      layout,
+      { count: 64, colours: 2, light: 32, fits: true, controls: true },
+      'Replay layout at ' + page.viewportSize().width
+    );
+    await page.click('#back');
+    assert.match(await page.textContent('#ply'), /e4/);
+    await page.keyboard.press('ArrowLeft');
+    assert.ok(await page.isDisabled('#back'));
+    await page.click('#forward');
+    assert.match(await page.textContent('#ply'), /e4/);
+    await page.click('#closeReplay');
+    await page.waitForSelector('#replayBoard .sq', { state: 'detached' });
+  }
   try {
     const p = await create(1366);
     await p.goto(root + 'challenge.html');
@@ -43,10 +86,7 @@ const root = 'http://127.0.0.1:3000/NAGS/';
     const key = await p.textContent('#newKey');
     assert.equal(key.length, 48);
     await p.click('#saved');
-    await p.click('#matches button');
-    await p.click('#back');
-    assert.match(await p.textContent('#ply'), /e4/);
-    await p.click('#closeReplay');
+    await checkReplay(p);
     assert.ok(!(await p.evaluate(() => localStorage.getItem('nags.visitor'))));
     await p.goto(root + 'puzzles.html#00Hut');
     await p.waitForFunction(() => document.querySelector('#status').textContent.includes('Your move'));
@@ -67,11 +107,49 @@ const root = 'http://127.0.0.1:3000/NAGS/';
     assert.match(await phone.textContent('#matches'), /Pawnstorm/);
     assert.match(await phone.textContent('#awards'), /Puzzle solver · 1\/100/);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await checkReplay(phone);
+    await phone.setViewportSize({ width: 320, height: 568 });
+    await checkReplay(phone);
     await phone.click('#logout');
     await phone.waitForSelector('#loginTab');
     assert.ok(!(await phone.evaluate(() => localStorage.getItem('nags.player'))));
+    // No signup POST should be possible while the Worker is unavailable.
+    await phone.route(
+      '**/api/platform/community',
+      (route) =>
+        route.fulfill({
+          status: 404,
+          json: { error: 'not found' },
+        }),
+      { times: 1 }
+    );
+    await phone.goto(root + 'account.html');
+    await phone.waitForSelector('#unavailable');
+    assert.ok(await phone.isHidden('#register'));
+    assert.ok(await phone.isHidden('#login'));
+    assert.ok(await phone.isHidden('#founders'));
+    assert.deepEqual(errors.splice(0), ['404 /api/platform/community']);
+    await phone.click('#retry');
+    await phone.waitForSelector('#register');
+    assert.ok(await phone.isHidden('#providers'));
+    await phone.goto(root + 'play.html');
+    const nickname = 'Legacy' + randomBytes(4).toString('hex');
+    await phone.fill('#joinName', nickname);
+    await phone.click('#joinForm button');
+    await phone.waitForSelector('#ratedToggle');
+    const legacyId = await phone.evaluate(() => JSON.parse(localStorage.getItem('nags.player')).id);
+    await phone.click('#profile a');
+    await phone.waitForSelector('#register');
+    assert.equal(await phone.inputValue('#nickname'), nickname);
+    assert.ok(!(await phone.isEditable('#nickname')));
+    await phone.click('#register button');
+    await phone.click('#saved');
+    await phone.waitForSelector('#stats strong');
+    assert.equal(await phone.evaluate(() => JSON.parse(localStorage.getItem('nags.player')).id), legacyId);
     assert.deepEqual(errors, []);
-    console.log('Guest save, PNG, replay, puzzle sync, mobile sign-in and logout passed.');
+    console.log(
+      'Guest save, PNG, replay, puzzle sync, mobile sign-in, logout, Worker outage and nickname upgrade passed.'
+    );
   } finally {
     await browser.close();
   }

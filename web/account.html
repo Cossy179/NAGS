@@ -29,6 +29,17 @@
 </header>
 <main id="main" class="hub">
   <p id="feedback" role="status" hidden></p>
+  <p id="loading" role="status">Checking profile availability…</p>
+  <section id="unavailable" class="box" hidden>
+    <h1>Profiles are temporarily unavailable</h1>
+    <p>You can still play and solve puzzles. Keep this browser’s data to save your guest progress later.</p>
+    <div class="row">
+      <a class="cta" href="play.html">Play chess →</a>
+      <a href="puzzles.html">Solve puzzles</a>
+      <button type="button" id="retry">Try again</button>
+      <button type="button" id="forget" hidden>Sign out on this device</button>
+    </div>
+  </section>
   <section id="welcome" class="welcome" hidden>
     <div class="intro">
       <div class="kicker">NAGS / Player profile</div>
@@ -113,7 +124,7 @@
       </aside>
     </div>
   </section>
-  <section id="founders" class="box">
+  <section id="founders" class="box" hidden>
     <div class="kicker">First 100 registrations</div><h2>Founders leaderboard</h2>
     <p id="cohortInfo">Founders unlock a permanent badge, a Neon board and a vote on upcoming features. Play a rated game to appear here.</p>
     <ol id="standings"></ol>
@@ -126,8 +137,14 @@
     <p>Optional analytics use a random browser ID, a general traffic source and counts of visits, plays, finishes, puzzle solves, registrations and shares. No move lists, account identifiers or precise URLs. Events expire after 30 days. Uncheck to stop and clear your browser ID.</p>
   </details>
 </main>
-<dialog id="replay"><div class="row"><h2>Replay</h2><button id="closeReplay">Close</button></div>
-  <div class="rail"><div id="replayBoard"></div></div><div class="row"><button id="back">← Back</button><span id="ply"></span><button id="forward">Next →</button></div>
+<dialog id="replay" aria-labelledby="replayTitle">
+  <div class="row"><h2 id="replayTitle">Replay</h2><button id="closeReplay" autofocus>Close</button></div>
+  <div class="rail"><div id="replayBoard"></div></div>
+  <div class="row transport">
+    <button id="back">← Back</button>
+    <span id="ply" aria-live="polite"></span>
+    <button id="forward">Next →</button>
+  </div>
 </dialog>
 <footer class="foot">
   <a href="./">NAGS</a>

@@ -20,7 +20,8 @@ const error = (message) => {
   $('feedback').scrollIntoView({ block: 'nearest' });
 };
 const show = (id) => {
-  for (const section of ['welcome', 'dashboard', 'recovery']) $(section).hidden = section !== id;
+  for (const section of ['loading', 'unavailable', 'welcome', 'dashboard', 'recovery'])
+    $(section).hidden = section !== id;
 };
 const player = viewer();
 const legacy = player && !player.member;
@@ -100,14 +101,19 @@ action('register', async () => {
 action('login', async () =>
   entered(await request('login', { key: $('loginKey').value.trim().toLowerCase() }, null))
 );
+function signOutHere() {
+  save('player', null);
+  save('rated', false);
+  save('theme', null);
+  location.replace('account.html');
+}
+$('retry').onclick = () => location.reload();
+$('forget').onclick = signOutHere;
 action('logout', async () => {
   try {
     await request('logout', {});
   } finally {
-    save('player', null);
-    save('rated', false);
-    localStorage.removeItem('nags.theme');
-    location.replace('account.html');
+    signOutHere();
   }
 });
 action('rotate', async () => {
@@ -155,6 +161,8 @@ async function callback() {
 }
 async function community() {
   const data = await request('community', null, null);
+  if (!Array.isArray(data.leaders) || !Number.isInteger(data.total))
+    throw new Error('Invalid community data');
   $('slots').textContent = Math.min(data.total, 100) + ' / 100 founders';
   $('google').hidden = !data.google;
   $('emailForm').hidden = !data.email;
@@ -232,7 +240,15 @@ async function replay(g) {
     render();
   };
   $('closeReplay').onclick = () => $('replay').close();
-  $('replay').onclose = () => board.destroy();
+  $('replay').onkeydown = (event) => {
+    if (event.target.closest('#replayBoard')) return;
+    if (event.key === 'ArrowLeft') $('back').click();
+    if (event.key === 'ArrowRight') $('forward').click();
+  };
+  $('replay').onclose = () => {
+    board.destroy();
+    $('replay').onkeydown = $('back').onclick = $('forward').onclick = null;
+  };
   $('replay').showModal();
   render();
 }
@@ -345,7 +361,10 @@ async function dashboard() {
   ]) {
     $('awards').append(el('p', (done ? '✓  ' : '○  ') + name, done ? 'earned' : ''));
   }
-  $('referrals').textContent = p.referrals === 1 ? '1 player joined from your invite' : p.referrals + ' players joined from your invites';
+  $('referrals').textContent =
+    p.referrals === 1
+      ? '1 player joined from your invite'
+      : p.referrals + ' players joined from your invites';
   action('invite', async () => {
     await navigator.clipboard.writeText(new URL('challenge.html?ref=' + p.invite, location.href).href);
     track('share');
@@ -374,17 +393,29 @@ async function dashboard() {
 }
 
 async function init() {
-  show(player?.member ? 'dashboard' : 'welcome');
+  try {
+    await community();
+  } catch {
+    // Do not offer a broken registration form against an old or offline Worker.
+    $('forget').hidden = !player?.member;
+    show('unavailable');
+    return;
+  }
+  $('founders').hidden = false;
+  if (location.hash === '#founders') requestAnimationFrame(() => $('founders').scrollIntoView());
   if (params.get('session') === 'expired') {
     tab(true);
     error('Session expired. Sign in again to continue.');
   }
-  await callback();
+  // Do not allow a key-only registration while a provider is being verified.
+  try {
+    await callback();
+  } catch (e) {
+    error(e.message);
+  }
   if (player?.member) await dashboard();
+  else show('welcome');
 }
-community().catch(() => {
-  $('slots').textContent = 'Community unavailable';
-});
 init().catch((e) => {
   if (e.status === 401 && player?.member) {
     save('player', null);

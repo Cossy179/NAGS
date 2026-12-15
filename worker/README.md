@@ -12,13 +12,15 @@ For account setup, private keys, optional Google and email sign-in, local previe
 Needs a Cloudflare API token with Workers Scripts: Edit and D1: Edit.
 Apply the admin/anti-cheat migration (0002) before the Elo migration (0003), followed by player accounts (0004).
 Deploy the updated Worker before publishing the matching Pages frontend.
-Until then the Elo frontend can still show the existing points rankings.
+Pages waits for the public API checks to pass. The manual Web (WASM) workflow can migrate D1 and deploy the Worker from the default branch using the Actions secrets described in the launch guide.
 
 ```bash
 cd worker && npm ci
 export CLOUDFLARE_API_TOKEN=...
-npx wrangler d1 migrations apply nags-leaderboard --remote
-npx wrangler deploy
+npx wrangler d1 time-travel info nags-leaderboard
+npm run db:migrate
+npm run deploy
+node check-release.mjs
 ```
 
 ## Test locally
@@ -47,8 +49,10 @@ them and stops them starting rated games.
 ```bash
 openssl rand -hex 32                      # copy the output; this is your admin password
 npx wrangler secret put ADMIN_TOKEN       # paste it when asked
-npx wrangler d1 migrations apply nags-leaderboard --remote
-npx wrangler deploy
+npx wrangler d1 time-travel info nags-leaderboard
+npm run db:migrate
+npm run deploy
+node check-release.mjs
 ```
 
 With no `ADMIN_TOKEN` (or one shorter than 32 characters), every admin route returns 404.
