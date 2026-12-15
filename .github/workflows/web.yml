@@ -29,6 +29,12 @@ jobs:
         run: node tests/wasm/smoke.mjs build-wasm/nags.js
       - name: Game review tests
         run: node tests/wasm/review.mjs
+      - name: Launch feature tests (home, bots, puzzles, contracts, integration)
+        run: |
+          (cd tests/wasm && npm i --no-save chess.js@1.0.0)
+          for t in home bots puzzles contracts integration; do node tests/wasm/$t.mjs; done
+      - name: Bot relative strength (fixed suite)
+        run: node tests/wasm/bots-strength.mjs build-wasm/nags.js
       - name: Assemble site
         run: |
           mkdir -p site

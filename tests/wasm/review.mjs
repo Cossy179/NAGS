@@ -31,7 +31,8 @@ assert.equal(rv.fmtEval({ mate: 1, over: true }), '1-0');
 const app = readFileSync(new URL('../../web/app.js', import.meta.url), 'utf8');
 const part = (first, next) => app.slice(app.indexOf(first), app.indexOf(next, app.indexOf(first) + first.length));
 let keydown, ply = 0;
-runInNewContext(part("addEventListener('keydown'", '// ---------------------------------------------------------------- controls'), {
+// Match the global replay listener at line start, not squaresEl.addEventListener('keydown'.
+runInNewContext(part("\naddEventListener('keydown'", '// ---------------------------------------------------------------- controls'), {
   addEventListener: (_, handler) => { keydown = handler; },
   reviewing: true, review: { idx: 0, moves: ['e4', 'e5'] }, setReviewPly: (n) => { ply = n; },
 });

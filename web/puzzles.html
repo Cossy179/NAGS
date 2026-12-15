@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<title>Puzzles · NAGS</title>
+<meta name="description" content="100 chess puzzles and a daily puzzle from the Lichess puzzle database, on the NAGS club board. Free, no sign-up.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="puzzles.css">
+<script type="module" src="puzzles.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#puzzleApp">Skip to the puzzle</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html" aria-current="page">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
+  </nav>
+  <a class="source" href="https://github.com/Cossy179/NAGS" rel="noopener">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.3 1.2a11.5 11.5 0 0 1 6 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+    GitHub <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </a>
+</header>
+
+<main id="puzzleApp" class="pz" tabindex="-1">
+  <section class="pz-board-col rail" aria-label="Board">
+    <div id="board" class="pz-board"></div>
+  </section>
+  <section class="pz-side" aria-label="Puzzle">
+    <div class="pz-head">
+      <h1 id="title" class="pz-title print">Puzzle</h1>
+      <a id="dailyLink" href="#daily" class="pz-daily">Daily puzzle</a>
+    </div>
+    <p id="meta" class="pz-meta"></p>
+    <p class="pz-status"><span id="turn" class="pz-turn" aria-hidden="true"></span><span id="status" class="print" role="status" aria-live="polite">Loading puzzles…</span></p>
+    <div class="pz-actions">
+      <button type="button" class="pz-btn" id="hintBtn" disabled>Hint</button>
+      <button type="button" class="pz-btn" id="retryBtn" disabled>Retry</button>
+      <button type="button" class="pz-btn" id="solutionBtn" disabled>Show solution</button>
+      <button type="button" class="pz-btn primary" id="nextBtn">Next puzzle <span class="arrow" aria-hidden="true"></span></button>
+    </div>
+    <fieldset class="pz-filters">
+      <legend class="label">Filter</legend>
+      <label>Difficulty
+        <select id="difficulty">
+          <option value="">Any</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+          <option value="expert">Expert</option>
+        </select>
+      </label>
+      <label>Theme
+        <select id="theme"><option value="">Any</option></select>
+      </label>
+      <span id="filterCount" class="pz-muted"></span>
+    </fieldset>
+    <p id="stats" class="pz-stats num"></p>
+    <p id="storageNote" class="pz-muted" hidden>Progress can't be saved in this browser (storage is unavailable).</p>
+    <p class="pz-credit">Puzzles from the <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess puzzle database</a> (CC0). <a id="source" href="#" rel="noopener" hidden>View this puzzle on Lichess</a></p>
+  </section>
+</main>
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Puzzle progress stays in this browser. Puzzles never affect your rating.</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T16:45:08+00:00",
+  "title": "Design System: NAGS · After Hours",
+  "extensions": {
+    "scope": "DESIGN.md is the After Hours homepage specification (version 1.0, 12 December 2026), stored verbatim. It supersedes the green vinyl (club board) and cobalt Fork directions. Only the homepage (web/index.html + web/hours.css) is built in it; play.html, puzzles.html and challenges.html keep the earlier kit.css styling until the homepage is approved, and must not be extended in the superseded direction.",
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#160f14",
+        "oklch": "oklch(18.0% 0.015 336.8)",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272226",
+          "#443d42",
+          "#635b60",
+          "#867d83",
+          "#a79fa4",
+          "#cbc5c9",
+          "#f2edf0"
+        ],
+        "purpose": "Near-black plum page background."
+      },
+      "primary-text": {
+        "role": "neutral",
+        "displayName": "Primary Text",
+        "canonical": "#f3e8d7",
+        "oklch": "oklch(93.5% 0.026 78.9)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#28231c",
+          "#453f34",
+          "#655c4f",
+          "#887f71",
+          "#a8a094",
+          "#cdc6bc",
+          "#f3eee6"
+        ],
+        "purpose": "Warm ivory copy and headings."
+      },
+      "secondary-text": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "#c8b8b0",
+        "oklch": "oklch(79.4% 0.021 48.4)",
+        "tonalRamp": [
+          "#0f0a08",
+          "#2a221f",
+          "#473d38",
+          "#675b54",
+          "#8b7d76",
+          "#ab9f99",
+          "#cfc5c0",
+          "#f4ede9"
+        ],
+        "purpose": "Supporting copy, labels and coordinates."
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Action",
+        "canonical": "#ff634a",
+        "oklch": "oklch(69.7% 0.195 31.5)",
+        "tonalRamp": [
+          "#260000",
+          "#4f0000",
+          "#7c0500",
+          "#ac1d06",
+          "#d64a34",
+          "#f07a65",
+          "#ffaa97",
+          "#ffd9ca"
+        ],
+        "purpose": "Play now fill; limited selection and navigation accents."
+      },
+      "on-action": {
+        "role": "primary",
+        "displayName": "On Action",
+        "canonical": "#160f14",
+        "oklch": "oklch(18.0% 0.015 336.8)",
+        "tonalRamp": [
+          "#0d0a0c",
+          "#272226",
+          "#443d42",
+          "#635b60",
+          "#867d83",
+          "#a79fa4",
+          "#cbc5c9",
+          "#f2edf0"
+        ],
+        "purpose": "Button text and arrow."
+      },
+      "light-square": {
+        "role": "board",
+        "displayName": "Light Square",
+        "canonical": "#dbccb4",
+        "oklch": "oklch(85.1% 0.036 79.7)",
+        "tonalRamp": [
+          "#0f0a04",
+          "#2a2318",
+          "#483e2f",
+          "#685c48",
+          "#8b7e6a",
+          "#aba08e",
+          "#cfc6b8",
+          "#f4eee3"
+        ],
+        "purpose": "Matte bone starting colour."
+      },
+      "dark-square": {
+        "role": "board",
+        "displayName": "Dark Square",
+        "canonical": "#503b43",
+        "oklch": "oklch(37.8% 0.032 354.0)",
+        "tonalRamp": [
+          "#10090c",
+          "#2c2025",
+          "#4b3b41",
+          "#6c575f",
+          "#8f7981",
+          "#af9ca2",
+          "#d2c2c8",
+          "#f7ebef"
+        ],
+        "purpose": "Smoked plum starting colour."
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Action Hover",
+        "canonical": "#ff7c66",
+        "oklch": "oklch(73.4% 0.164 31.2)",
+        "tonalRamp": [
+          "#220000",
+          "#490500",
+          "#741a0e",
+          "#a13121",
+          "#ca5744",
+          "#e58270",
+          "#ffafa0",
+          "#ffddd1"
+        ],
+        "purpose": "Play now on hover."
+      },
+      "action-pressed": {
+        "role": "primary",
+        "displayName": "Action Pressed",
+        "canonical": "#f2523a",
+        "oklch": "oklch(65.5% 0.200 31.3)",
+        "tonalRamp": [
+          "#260000",
+          "#500000",
+          "#7d0000",
+          "#ae1801",
+          "#d84832",
+          "#f17964",
+          "#ffa996",
+          "#ffd9ca"
+        ],
+        "purpose": "Play now while pressed."
+      },
+      "last-move-light": {
+        "role": "board",
+        "displayName": "Last Move on Light",
+        "canonical": "#e6c48c",
+        "oklch": "oklch(83.7% 0.082 79.7)",
+        "tonalRamp": [
+          "#130900",
+          "#312103",
+          "#513c14",
+          "#745827",
+          "#987b4a",
+          "#b69e75",
+          "#d9c4a3",
+          "#fcecd3"
+        ],
+        "purpose": "Honey glaze on a light square for the last move."
+      },
+      "last-move-dark": {
+        "role": "board",
+        "displayName": "Last Move on Dark",
+        "canonical": "#8a6a47",
+        "oklch": "oklch(54.8% 0.064 68.3)",
+        "tonalRamp": [
+          "#130901",
+          "#30200e",
+          "#513b22",
+          "#745738",
+          "#987a5a",
+          "#b69c81",
+          "#d9c3ad",
+          "#fcebda"
+        ],
+        "purpose": "Honey glaze on a dark square for the last move."
+      },
+      "check-light": {
+        "role": "board",
+        "displayName": "Check on Light",
+        "canonical": "#f0937d",
+        "oklch": "oklch(75.5% 0.118 34.1)",
+        "tonalRamp": [
+          "#1c0200",
+          "#40140a",
+          "#672b1d",
+          "#904432",
+          "#b76754",
+          "#d38d7c",
+          "#f2b7a9",
+          "#ffe3d7"
+        ],
+        "purpose": "King in check on a light square, always with hatching."
+      },
+      "check-dark": {
+        "role": "board",
+        "displayName": "Check on Dark",
+        "canonical": "#a8483d",
+        "oklch": "oklch(52.5% 0.129 28.8)",
+        "tonalRamp": [
+          "#1e0101",
+          "#42100c",
+          "#6a271f",
+          "#953e35",
+          "#bd6256",
+          "#d88a7e",
+          "#f6b5aa",
+          "#ffe1d9"
+        ],
+        "purpose": "King in check on a dark square, always with hatching."
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(243, 232, 215, .16)",
+        "purpose": "Masthead and footer dividers."
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(243, 232, 215, .36)",
+        "purpose": "The ruled Contract row and line buttons."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Headline",
+        "purpose": "Beat the machine. Archivo 730, width 90%, 80-104px on desktop (36-44px on phones), line-height .9, two lines on desktop."
+      },
+      "nav": {
+        "displayName": "Mode Links",
+        "purpose": "Play, Puzzles, Contracts. Archivo 620, width 88%, 28-32px on desktop, 16-18px on phones."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "NAGS in Newsreader 560, 38px on desktop, 24px on phones."
+      },
+      "turn": {
+        "displayName": "Turn Label",
+        "purpose": "The side to move, and Puzzle solved. Newsreader italic 450, 24px on desktop, 19px on phones."
+      },
+      "lead": {
+        "displayName": "Supporting Sentence",
+        "purpose": "A game against NAGS. No sign-up. Archivo 400, 22px on desktop, 16px on phones."
+      },
+      "action": {
+        "displayName": "Button",
+        "purpose": "Play now. Archivo 650, width 92%, 24px on desktop, 20px on phones."
+      },
+      "body": {
+        "displayName": "Body and Feedback",
+        "purpose": "Puzzle feedback and the Contract objective. Archivo 400, 15-17px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Daily Puzzle and Today's Contract. Archivo 650, 15-18px, sentence case."
+      },
+      "coordinate": {
+        "displayName": "Coordinate",
+        "purpose": "Rank numbers left of the board and file letters below it, on the canvas. Archivo 560, 11-13px, tabular figures, Secondary Text."
+      }
+    },
+    "font": [
+      {
+        "family": "Archivo",
+        "role": "compact grotesk: navigation, headline, body, controls",
+        "source": "self-hosted web/fonts/archivo-latin*.woff2",
+        "license": "SIL OFL 1.1",
+        "axes": "wght 100-900, wdth 62-125"
+      },
+      {
+        "family": "Newsreader",
+        "role": "restrained serif: wordmark and italic turn label",
+        "source": "self-hosted web/fonts/newsreader-latin-wght-{normal,italic}.woff2",
+        "license": "SIL OFL 1.1 (web/fonts/OFL-Newsreader.txt)",
+        "axes": "wght 200-800, roman and italic"
+      }
+    ],
+    "pieces": {
+      "set": "web/pieces/ceramic/",
+      "description": "Twelve SVGs: a ceramic rendition of the cburnett set by Colin M.L. Burnett (CC BY-SA 3.0). White glazed like porcelain, black like satin ceramic, plum outlines, one light direction.",
+      "license": "CC BY-SA 3.0, credited in the footer and web/pieces/ceramic/LICENSE.md"
+    },
+    "shadows": [
+      {
+        "name": "piece",
+        "value": "drop-shadow(0 2px 1.5px rgba(22, 15, 20, .35))",
+        "purpose": "Seats each piece on the flat board."
+      },
+      {
+        "name": "piece-lifted",
+        "value": "drop-shadow(0 10px 8px rgba(0, 0, 0, .45))",
+        "purpose": "The piece under the pointer while dragging."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Piece moves and arrow nudges."
+      },
+      {
+        "name": "move",
+        "value": "240ms",
+        "purpose": "A piece sliding to its square; input is never held for it."
+      },
+      {
+        "name": "feedback",
+        "value": "160ms",
+        "purpose": "Hover and press colour changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All transitions and animations drop to 0.01ms; the setup move is applied instantly."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "one-column",
+        "value": "59.9375em",
+        "purpose": "Below 960px at default text size (and earlier with larger text): wordmark and modes, the pitch, then the puzzle."
+      },
+      {
+        "name": "narrow",
+        "value": "22.4375em",
+        "purpose": "Below 360px at default text size, or with large text: the puzzle label and turn stack on two fixed lines."
+      }
+    ],
+    "layout": {
+      "gutter": "clamp(16px, 3.34vw, 48px): 48px at 1440, 16px on phones",
+      "maxContent": "1440px less gutters, centred on wider screens",
+      "mastheadHeight": "5rem (80px)",
+      "columns": "pitch 1fr | board column exactly as wide as the board; gap clamp(48px, 4vw, 64px)",
+      "board": "clamp(360px, min(viewport height less masthead, puzzle header, feedback and padding; 58% of the content), 660px) on desktop; full content width on phones",
+      "spacing": "8px rhythm: 4, 8, 16, 24, 32, 40, 48, 64",
+      "corners": "square"
+    }
+  },
+  "components": [
+    {
+      "name": "Play Now Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one vermilion action: opens the default casual game in one tap. Text left, arrow at the far right.",
+      "html": "<div class=\"ds-room\"><a class=\"ds-play\" href=\"#\">Play now<svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-play{display:flex;align-items:center;justify-content:space-between;gap:16px;width:400px;max-width:100%;min-height:72px;padding:0 26px 0 28px;background:var(--action);color:var(--on-action);font:650 1.5rem/1 var(--grotesk);font-stretch:92%;text-decoration:none;transition:background-color .16s} .ds-play .ds-arr{width:30px;height:30px;stroke-width:2.5;transition:transform .2s cubic-bezier(.2,.8,.2,1)} .ds-play:hover{background:var(--action-hi)} .ds-play:hover .ds-arr{transform:translateX(4px)} .ds-play:active{background:var(--action-lo)} .ds-play:focus-visible{outline:2px solid var(--ink);outline-offset:4px}"
+    },
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "nav-masthead",
+      "description": "Serif wordmark at left; Play, Puzzles and Contracts spread across the board column; a fine rule below. On the homepage Play carries a short vermilion mark; aria-current only on the real current page.",
+      "html": "<div class=\"ds-room\"><nav class=\"ds-mast\" aria-label=\"Main\"><a class=\"ds-wordmark\" href=\"#\" aria-current=\"page\">NAGS</a><span class=\"ds-modes\"><a class=\"ds-mode ds-lead\" href=\"#\">Play</a><a class=\"ds-mode\" href=\"#\">Puzzles</a><a class=\"ds-mode\" href=\"#\">Contracts</a></span></nav></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-mast{display:flex;align-items:baseline;justify-content:space-between;gap:48px;min-height:80px;border-bottom:1px solid var(--rule)} .ds-wordmark{font:560 2.375rem/1 var(--serif);letter-spacing:.02em;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center} .ds-modes{flex:1;display:flex;justify-content:space-between;max-width:640px} .ds-mode{position:relative;display:inline-flex;align-items:center;min-height:44px;font:620 2rem/1 var(--grotesk);font-stretch:88%;letter-spacing:-.01em;color:var(--ink);text-decoration:none} .ds-mode:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:var(--rule-strong)} .ds-mode:focus-visible,.ds-wordmark:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-lead::after{content:\"\";position:absolute;left:0;bottom:0;width:1.1em;height:4px;background:var(--action)}"
+    },
+    {
+      "name": "Contract Row",
+      "kind": "custom",
+      "refersTo": "row-contract",
+      "description": "One ruled row under Play now that links to today's Contract and states its real objective.",
+      "html": "<div class=\"ds-room\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-text\"><span class=\"ds-row-label\">Today's Contract<span class=\"ds-row-name\"> · Promotion Clause</span></span><span class=\"ds-row-obj\">Promote a pawn, then win.</span></span><svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-row{display:flex;align-items:center;justify-content:space-between;gap:16px;width:400px;max-width:100%;min-height:72px;padding:12px 0;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);color:var(--ink);text-decoration:none} .ds-row-text{display:flex;flex-direction:column;gap:4px} .ds-row-label{font-weight:650;line-height:1.25} .ds-row-name{font-weight:400;color:var(--ink-2)} .ds-row-obj{color:var(--ink-2);line-height:1.35} .ds-row .ds-arr{width:22px;height:22px;transition:transform .2s cubic-bezier(.2,.8,.2,1)} .ds-row:hover .ds-row-label{text-decoration:underline;text-underline-offset:.2em} .ds-row:hover .ds-arr{transform:translateX(3px)} .ds-row:focus-visible{outline:2px solid var(--ink);outline-offset:4px}"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Hint, and the next action after a solve. Hairline border, square corners, 44px tall.",
+      "html": "<div class=\"ds-room\"><button type=\"button\" class=\"ds-line\">Hint</button> <a class=\"ds-line\" href=\"#\">More puzzles<svg class=\"ds-arr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12h16.5M13 5.5l6.5 6.5-6.5 6.5\"/></svg></a></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-arr{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:square} .ds-line{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:96px;min-height:44px;padding:0 20px;border:1px solid var(--rule-strong);border-radius:0;background:transparent;color:var(--ink);font:620 1rem/1 var(--grotesk);text-decoration:none;cursor:pointer;transition:border-color .16s,background-color .16s} .ds-line:hover{border-color:var(--ink);background:rgba(243,232,215,.06)} .ds-line:active{background:rgba(243,232,215,.1)} .ds-line:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-line:disabled{opacity:.4;cursor:default}"
+    },
+    {
+      "name": "Puzzle Header",
+      "kind": "custom",
+      "refersTo": "puzzle-header",
+      "description": "Above the board: the Daily Puzzle link with level and rating, and the actual side to move in italic serif (Puzzle solved after a solve).",
+      "html": "<div class=\"ds-room\"><div class=\"ds-pzh\"><p class=\"ds-pzl\"><a href=\"#\">Daily Puzzle</a><span>Hard · 1666</span></p><p class=\"ds-turn\">Black to move</p></div></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-pzh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:560px;max-width:100%;padding-bottom:12px} .ds-pzh p{margin:0} .ds-pzl{display:flex;align-items:baseline;gap:10px;font-size:1.125rem} .ds-pzl a{font-weight:650;color:var(--ink);text-decoration:none} .ds-pzl a:hover{text-decoration:underline;text-underline-offset:.2em} .ds-pzl a:focus-visible{outline:2px solid var(--ink);outline-offset:4px} .ds-pzl span{color:var(--ink-2)} .ds-turn{font:italic 450 1.5rem/1 var(--serif);color:var(--ink)}"
+    },
+    {
+      "name": "Board State Cues",
+      "kind": "custom",
+      "refersTo": "board-states",
+      "description": "Each state has its own shape: last move = honey glaze, selection = vermilion corner brackets, legal move = dot, capture = ring, check = hatched square, hint = dashed frame, keyboard focus = ivory and plum double ring.",
+      "html": "<div class=\"ds-room\"><div class=\"ds-board\"><span class=\"ds-sq ds-sel\"></span><span class=\"ds-sq ds-d ds-dot\"></span><span class=\"ds-sq ds-ring\"></span><span class=\"ds-sq ds-d ds-last\"></span><span class=\"ds-sq ds-d ds-check\"></span><span class=\"ds-sq ds-hint\"></span><span class=\"ds-sq ds-d ds-focus\"></span><span class=\"ds-sq ds-last\"></span></div></div>",
+      "css": ":host{--canvas:#160f14;--ink:#f3e8d7;--ink-2:#c8b8b0;--rule:rgba(243,232,215,.16);--rule-strong:rgba(243,232,215,.36);--action:#ff634a;--action-hi:#ff7c66;--action-lo:#f2523a;--on-action:#160f14;--sq-light:#dbccb4;--sq-dark:#503b43;--last-light:#e6c48c;--last-dark:#8a6a47;--check-light:#f0937d;--check-dark:#a8483d;--grotesk:\"Archivo\",\"Helvetica Neue\",Arial,sans-serif;--serif:\"Newsreader\",Georgia,\"Times New Roman\",serif} .ds-room{background:var(--canvas);color:var(--ink);padding:24px;font:400 1rem/1.5 var(--grotesk)} .ds-board{display:grid;grid-template-columns:repeat(4,72px);grid-template-rows:repeat(2,72px)} .ds-sq{position:relative;background:var(--sq-light)} .ds-d{background:var(--sq-dark)} .ds-last{background:var(--last-light)} .ds-d.ds-last{background:var(--last-dark)} .ds-check{background-color:var(--check-dark);background-image:repeating-linear-gradient(-45deg,rgba(243,232,215,.2) 0 2px,transparent 2px 7px)} .ds-sel::before{content:\"\";position:absolute;inset:0;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath stroke='%23160f14' stroke-opacity='.55' stroke-width='11' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3Cpath stroke='%23ff634a' stroke-width='6' d='M6 30V6h24M70 6h24v24M94 70v24H70M30 94H6V70'/%3E%3C/g%3E%3C/svg%3E\") center/100% 100% no-repeat} .ds-hint::before{content:\"\";position:absolute;inset:0;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none'%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23160f14' stroke-opacity='.55' stroke-width='9' stroke-dasharray='14 8'/%3E%3Crect x='6' y='6' width='88' height='88' stroke='%23ff634a' stroke-width='5' stroke-dasharray='14 8'/%3E%3C/g%3E%3C/svg%3E\") center/100% 100% no-repeat} .ds-dot::after{content:\"\";position:absolute;left:50%;top:50%;width:30%;height:30%;translate:-50% -50%;border-radius:50%;background:rgba(243,232,215,.5)} .ds-ring::after{content:\"\";position:absolute;inset:0;background:radial-gradient(circle closest-side,transparent 0 79%,rgba(22,15,20,.5) 80% 93%,transparent 94%)} .ds-focus{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--canvas)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "After Hours",
+    "overview": "NAGS should feel like opening a beautifully made chess set and being invited to play. The live board is the visual centrepiece. The vermilion Play now button is the strongest action. Play, Puzzles and Contracts are prominent destinations, not small utility links. The dark plum backdrop, warm ceramics and disciplined typography make the experience feel tactile and considered without making it harder to use.",
+    "keyCharacteristics": [
+      "The live board is the visual centrepiece.",
+      "The vermilion Play now button is the strongest action.",
+      "Play, Puzzles and Contracts are prominent destinations, not small utility links.",
+      "Use an 8px spacing rhythm, hairline dividers and square or nearly square corners.",
+      "Keep the board square, flat and readable."
+    ],
+    "rules": [
+      {
+        "name": "The Clear Text Rule",
+        "body": "No gradient or texture should sit over text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tested Board Rule",
+        "body": "Treat board colours as starting values; adjust them against the selected piece assets and test rather than blindly sampling the mockup.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Use a strong, compact grotesk for navigation and the headline; a restrained serif wordmark and italic turn label can carry the reference’s editorial character.",
+        "section": "typography"
+      },
+      {
+        "name": "The Shapes Not Colours Rule",
+        "body": "Show selection with corner brackets, empty legal destinations with dots, and captures with rings. Distinguish the last move, check and keyboard focus independently. Do not rely on colour alone.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Keep the interface quiet around those elements.",
+      "Keep the text grouped near the board’s vertical centre.",
+      "Use a broad, single vermilion button, approximately 340–440px wide and 64–80px tall.",
+      "Trim spacing and wrap the headline deliberately before making the board smaller.",
+      "Render pieces, coordinates, highlights and targets separately using the existing live board.",
+      "Aim for 44px touch targets on freestanding controls; keep board squares as large as the device allows."
+    ],
+    "donts": [
+      "Do not add a second hero image, repeated mode links in the first viewport, glass effects, neon borders, decorative chess pieces or motion that blocks input.",
+      "Do not ship the mockup as a board background or bake in a position.",
+      "Never present the daily puzzle as Contract progress.",
+      "No gradient or texture should sit over text.",
+      "Do not rely on colour alone.",
+      "Never clip the board or hide controls to satisfy a screenshot."
+    ]
+  }
+}

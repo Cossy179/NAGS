@@ -38,3 +38,5 @@ training.log
 # Browser build output copied into web/ for local testing
 /web/nags.js
 /web/nags.wasm
+node_modules/
+.claude/worktrees/

@@ -75,7 +75,7 @@ const gameCtx = runInNewContext('let gameId=0, gameRated=true, human="w", select
   + part('async function showGameOver', "$('againBtn')")
   + '\n({ afterMove, showGameOver, reset: () => { gameId++; }, resign: () => { resigned=true; } })', {
   $, game, performance: { now: () => 100 }, beginRated(){}, animateMove(){}, playSound(){}, refresh(){}, gameOver: () => true,
-  pieceImg(){}, engineColor(){}, confetti(){}, uciMoves: () => ['mate'],
+  pieceImg(){}, engineColor(){}, confetti(){}, uciMoves: () => ['mate'], contractUi: null, contractState(){},
   setTimeout: (fn) => { timer = fn; },
   lb: { finishRated: (moves, times, blurs) => { assert.equal(times[0], 100); assert.equal(blurs, 0); events.push(moves[0]); return Promise.resolve({ points: 2 }); } },
 });

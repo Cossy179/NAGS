@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<title>Contracts · NAGS</title>
+<meta name="description" content="NAGS Contracts: win a casual game against NAGS while meeting one extra objective. A new contract every day at 00:00 UTC.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="contracts.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html" aria-current="page">Contracts</a>
+  </nav>
+  <a class="source" href="https://github.com/Cossy179/NAGS" rel="noopener">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.8-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.3 1.2a11.5 11.5 0 0 1 6 0c2.2-1.6 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+    GitHub <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </a>
+</header>
+
+<main class="ch-main" id="main" tabindex="-1">
+  <header class="ch-head">
+    <h1 class="ch-title print">Contracts</h1>
+    <p class="ch-lead">Play a casual game against NAGS with one extra objective. Your game result and your contract result are separate: you can win the game and still fail the contract.</p>
+  </header>
+  <section aria-label="Today's contract" id="daily"></section>
+  <section class="ch-all" aria-labelledby="allHead">
+    <h2 class="ch-all-title print" id="allHead">All six contracts</h2>
+    <ol class="ch-list" id="list"></ol>
+  </section>
+</main>
+<footer class="foot">
+  <span class="print">NAGS</span>
+  <span>Contracts are casual: they never change your rating.</span>
+  <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
+<script type="module" src="challenges.js"></script>
+</body>
+</html>

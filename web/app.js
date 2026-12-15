@@ -1,8 +1,9 @@
 // NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
 // UCI; chess.js keeps the game record and move legality on this side.
-import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/dist/esm/chess.js';
+import { Chess } from './vendor/chess-1.0.0/chess.js';
 import * as lb from './leaderboard.js';
 import * as rv from './review.js';
+import * as bots from './bots.js';
 
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
@@ -25,6 +26,14 @@ let engineFailed = false;
 let moveMs = +store.get('ms', 500);   // the chosen strength (applies from the next game)
 let gameMs = moveMs;                  // the strength of the game in progress
 let gameRated = false;                // this game counts on the leaderboard
+const params = new URLSearchParams(location.search);
+// Casual bot presets (bots.js). Rated games keep the fixed-time levels above.
+let botId = bots.botById(params.get('bot'))?.id ?? bots.botById(store.get('bot', ''))?.id ?? bots.DEFAULT_BOT;
+let gameBot = null;                   // the preset frozen for the game in progress (null: rated level)
+let gameRng = Math.random;            // seeded per game so a preset's choices are reproducible
+// NAGS Contracts: ?contract=<id> or ?contract=daily. Contract games are always casual.
+const contractParam = params.get('contract');
+let contractUi = null;                // { update, showResult } from contract-ui.js
 let gameId = 0;                       // invalidates callbacks from a previous board
 let resigned = false;
 let soundOn = store.get('sound', '1') === '1';
@@ -43,6 +52,8 @@ const shown = () => (reviewing && view ? view : game);
 const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
 const levelName = (ms) => document.querySelector(`#levels button[data-ms="${ms}"]`)?.dataset.name ?? 'Club';
+const opponentName = () => (gameBot ? `${gameBot.name} · ${gameBot.label}` : levelName(gameMs));
+const ratedAllowed = () => !contractParam && lb.ratedOn();
 const levelKey = (ms) => levelName(ms).toLowerCase();
 const gameOver = () => resigned || game.isGameOver();
 const ratedUnderway = () => gameRated && lb.ratedInProgress();
@@ -98,10 +109,15 @@ function bootEngine() {
 }
 
 function startSearch(kind, ms) {
-  pending.push({ kind, fen: game.fen(), stale: false });
+  // Only casual engine moves are weakened; hints and rated moves always search at full strength.
+  const bot = kind === 'move' && !gameRated ? gameBot : null;
+  const plan = bot ? bots.searchPlan(bot) : null;
+  pending.push({ kind, fen: game.fen(), stale: false, bot, lines: [] });
   const moves = uciMoves().join(' ');
+  if (plan) plan.setoptions.forEach(send);
+  else send('setoption name MultiPV value 1');
   send(`position startpos${moves ? ' moves ' + moves : ''}`);
-  send(`go movetime ${ms}`);
+  send(plan ? plan.go : `go movetime ${ms}`);
 }
 
 function abandonSearches() {
@@ -127,16 +143,29 @@ function onEngineLine(line) {
       if (r) head.info = { kind: r[1], score: +r[2], pv: r[3].split(' ') };
       return;
     }
+    const rank = +(line.match(/ multipv (\d+)/)?.[1] ?? 1);
+    if (head.bot) {
+      const l = line.match(/score (cp|mate) (-?\d+).*? pv (\S+)/);
+      if (l) head.lines[rank - 1] = { rank, move: l[3], [l[1]]: +l[2] };
+    }
+    if (rank !== 1) return;
     const m = line.match(/depth (\d+).*?score (cp|mate) (-?\d+).*?nodes (\d+).*?nps (\d+).*? pv (.*)$/);
     if (m) onInfo(head, +m[1], m[2], +m[3], +m[4], +m[5], m[6].split(' '));
   } else if (line.startsWith('bestmove')) {
     const search = pending.shift();
-    const uci = line.split(' ')[1];
+    let uci = line.split(' ')[1];
     if (search?.kind === 'review' && !search.stale) return onReviewResult(search, uci && uci !== '(none)' ? uci : null);
     if (!search || search.stale || !uci || uci === '(none)') {
       refresh();
       maybeEngineMove();
       return;
+    }
+    if (search.bot && search.fen === game.fen()) {
+      const verbose = game.moves({ verbose: true });
+      const legal = verbose.map((m) => m.from + m.to + (m.promotion ?? ''));
+      const captures = new Set(verbose.filter((m) => m.captured).map((m) => m.from + m.to));
+      const lines = search.lines.filter(Boolean).map((l) => ({ ...l, capture: captures.has(l.move.slice(0, 4)) }));
+      uci = bots.pickMove(search.bot, lines, legal, gameRng) ?? uci;
     }
     if (search.kind === 'hint') {
       drawArrow(uci.slice(0, 2), uci.slice(2, 4), 'hint');
@@ -196,11 +225,15 @@ function showEval(e) {
   sc.className = 'an-score ' + (evalToCp(e) >= 0 ? 'pos' : 'neg');
   const frac = evalFrac(e);
   $('evalfill').style.height = `${frac * 100}%`;
+  $('evaltxt').textContent = txt;
+  setEvalSide(frac >= 0.5);
+}
+
+// The number sits on the side that is ahead, and takes that side's colour.
+function setEvalSide(whiteAhead) {
   const et = $('evaltxt');
-  et.textContent = txt;
-  // The number sits on the side that is ahead.
-  const whiteAhead = frac >= 0.5;
   et.classList.toggle('top', whiteAhead === flipped);
+  et.classList.toggle('on-dark', !whiteAhead);
 }
 
 // ---------------------------------------------------------------- board
@@ -238,8 +271,11 @@ function buildSquares() {
       const f = FILES.indexOf(sq[0]), r = +sq[1] - 1;
       el.className = 'sq' + ((f + r) % 2 === 0 ? ' d' : '');
       el.dataset.sq = sq;
-      if (y === 7) el.insertAdjacentHTML('beforeend', `<span class="coord f">${sq[0]}</span>`);
-      if (x === 0) el.insertAdjacentHTML('beforeend', `<span class="coord r">${sq[1]}</span>`);
+      // Coordinates are printed on the mat around the board, on all four sides.
+      if (y === 7) el.insertAdjacentHTML('beforeend', `<span class="coord f" aria-hidden="true">${sq[0]}</span>`);
+      if (y === 0) el.insertAdjacentHTML('beforeend', `<span class="coord f t" aria-hidden="true">${sq[0]}</span>`);
+      if (x === 0) el.insertAdjacentHTML('beforeend', `<span class="coord r" aria-hidden="true">${sq[1]}</span>`);
+      if (x === 7) el.insertAdjacentHTML('beforeend', `<span class="coord r e" aria-hidden="true">${sq[1]}</span>`);
       squaresEl.append(el);
     }
   }
@@ -542,11 +578,12 @@ function refresh() {
   $('thinking').classList.toggle('on', thinking);
   $('topPlayer').classList.toggle('turn', ready && !gameOver() && game.turn() === engineColor());
   $('bottomPlayer').classList.toggle('turn', ready && !gameOver() && game.turn() === human);
-  $('levelBadge').textContent = levelName(gameMs) + (gameRated ? ' · Rated' : '');
+  $('levelBadge').textContent = opponentName() + (gameRated ? ' · Rated' : '');
   document.querySelector('.play').classList.toggle('swapped', flipped !== (human === 'b'));
   $('evalbar').classList.toggle('flipped', flipped);
   if (reviewing && review) showEval(review.evals[review.idx] ?? { cp: 0 });
   else if (lastEval) showEval(lastEval);
+  else setEvalSide(true);
   document.body.classList.toggle('reviewing', reviewing);
   $('reviewGameBtn').hidden = !gameOver() || !game.history().length;
   $('reviewGameBtn').disabled = !ready || reviewing;
@@ -562,12 +599,16 @@ function refresh() {
   else if (resigned) { s = 'You resigned'; sub = 'Start a new game to play again'; }
   else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
   else if (game.isGameOver()) { s = 'Draw'; sub = drawReason(); }
-  else if (thinking) { s = 'NAGS is thinking'; sub = `Searching for ${(gameMs / 1000).toFixed(1)} s`; }
+  else if (thinking) { s = 'NAGS is thinking'; sub = gameBot ? `Playing as ${gameBot.name}` : `Searching for ${(gameMs / 1000).toFixed(1)} s`; }
   else {
     s = game.inCheck() ? 'Check! Your move' : 'Your move';
     sub = `You play ${human === 'w' ? 'White' : 'Black'}` + (gameRated ? ` · rated ${levelName(gameMs)} game` : ' · drag, tap or use the keyboard');
   }
-  if (moveMs !== gameMs && game.history().length) sub += ` · ${levelName(moveMs)} from next game`;
+  if (game.history().length && (gameBot ? !ratedAllowed() && botId !== gameBot.id : moveMs !== gameMs))
+    sub += ` · ${ratedAllowed() ? levelName(moveMs) : bots.botById(botId).name} from next game`;
+  $('levels').hidden = !ratedAllowed();
+  $('bots').hidden = ratedAllowed();
+  contractUi?.update(contractState());
   const st = $('status');
   if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
   $('substatus').textContent = sub;
@@ -649,6 +690,8 @@ function renderGraph() {
   for (const p of pts) d += ` L${x(p.ply).toFixed(1)} ${y(p.cp).toFixed(1)}`;
   d += ` L${x(pts.at(-1).ply).toFixed(1)} ${H} Z`;
   const last = pts.at(-1);
+  // Nothing to chart until the engine has scored at least one move.
+  g.toggleAttribute('hidden', pts.length < 2);
   g.innerHTML = `<line class="zero" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="area" d="${d}"/>` +
     (pts.length > 1 ? `<circle class="dot" cx="${x(last.ply)}" cy="${y(last.cp)}" r="3"/>` : '');
 }
@@ -679,6 +722,14 @@ function playSound(move, pos = game) {
 }
 
 // ---------------------------------------------------------------- game over
+// The contract sees only the real move record and position, never the UI.
+function contractState() {
+  const over = gameOver();
+  const won = game.isCheckmate() && game.turn() !== human;
+  const lost = resigned || (game.isCheckmate() && game.turn() === human);
+  return { moves: game.history({ verbose: true }), human, fen: game.fen(), result: !over ? null : won ? 'win' : lost ? 'loss' : 'draw' };
+}
+
 async function showGameOver(id, ratedResult = null) {
   if (id !== gameId) return;
   const won = game.isCheckmate() && game.turn() !== human;
@@ -692,8 +743,9 @@ async function showGameOver(id, ratedResult = null) {
     : lost ? 'Checkmate. Take another shot, or drop the strength a level.' : drawReason();
   const rated = ratedResult !== null;
   $('overRated').textContent = rated ? 'Saving result…' : '';
+  $('overContract').innerHTML = contractUi ? contractUi.showResult(contractState()).html : '';
+  $('overContract').hidden = !contractUi;
   $('over').hidden = false;
-  if (won) confetti();
   if (!rated) return;
   if (resigned) {
     const r = await ratedResult;
@@ -711,29 +763,6 @@ async function showGameOver(id, ratedResult = null) {
 }
 $('againBtn').onclick = () => { $('over').hidden = true; newGame(); };
 $('reviewBtn').onclick = () => { $('over').hidden = true; };
-
-function confetti() {
-  const cv = $('confetti'), ctx = cv.getContext('2d');
-  const dpr = devicePixelRatio || 1;
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-  ctx.scale(dpr, dpr);
-  const colors = ['#d5fa80', '#ffffff', '#8fc24a', '#ffb347', '#6fd3ff'];
-  const parts = Array.from({ length: 160 }, () => ({
-    x: innerWidth / 2, y: innerHeight / 2 - 60, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
-    w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
-    c: colors[(Math.random() * colors.length) | 0],
-  }));
-  const t0 = performance.now();
-  (function frame(t) {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of parts) {
-      p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
-    }
-    if (t - t0 < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, innerWidth, innerHeight);
-  })(t0);
-}
 
 // ---------------------------------------------------------------- review
 // Chess.com-style game review: every position is searched once, then each
@@ -765,6 +794,7 @@ function analyseNext() {
   if (review.next >= review.fens.length) return finishReview();
   const fen = review.fens[review.next];
   pending.push({ kind: 'review', fen, ply: review.next, stale: false, info: null });
+  send('setoption name MultiPV value 1');
   send(`position fen ${fen}`);
   send(`go movetime ${REVIEW_MS}`);
   refresh();
@@ -873,7 +903,7 @@ function renderReview() {
     const c = rv.CLASS[r.key];
     const line = review.lines[idx - 1]?.length && !['best', 'forced'].includes(r.key)
       ? `<div class="rv-line mono">${pvToSan(fens[idx - 1], review.lines[idx - 1].slice(0, 6)).join(' ')}</div>` : '';
-    coach.innerHTML = `<div class="rv-head"><i class="cls" style="--c:${c.color}">${c.sym}</i><b style="color:${c.color}">${c.label}</b>`
+    coach.innerHTML = `<div class="rv-head"><i class="cls" style="--c:${c.color}">${c.sym}</i><b>${c.label}</b>`
       + `<span class="mono dim">${rv.fmtEval(evals[idx])}</span></div><p>${r.comment}</p>${line}`;
   }
   renderReviewGraph();
@@ -933,7 +963,8 @@ function newGame() {
   abandonSearches();
   if (ratedUnderway() && !gameOver()) lb.resignRated(uciMoves(), plyTimes.slice(), blurs);
   gameMs = moveMs;
-  gameRated = lb.ratedOn();
+  gameRated = ratedAllowed();
+  freezeBot();
   resigned = false;
   const choice = document.querySelector('#colors .on').dataset.c;
   human = choice === 'r' ? (Math.random() < .5 ? 'w' : 'b') : choice;
@@ -944,13 +975,18 @@ function newGame() {
   selected = null; lastEval = null; evalHistory = []; reviewing = false; review = null; view = null;
   $('review').hidden = true; $('marker').hidden = true;
   send('ucinewgame');
-  $('anScore').textContent = '—'; $('anScore').className = 'an-score';
+  $('anScore').textContent = 'No evaluation yet'; $('anScore').className = 'an-score idle';
   $('anDepth').textContent = '–'; $('anNodes').textContent = '–'; $('nps').textContent = ''; $('pv').innerHTML = '';
   $('evalfill').style.height = '50%'; $('evaltxt').textContent = '0.0';
   buildSquares();
   rebuildPieces(true);
   refresh();
   maybeEngineMove();
+}
+
+function freezeBot() {
+  gameBot = gameRated ? null : bots.botById(botId);
+  gameRng = bots.makeRng((Date.now() ^ (gameId * 0x9e3779b1)) >>> 0);
 }
 
 // Leaving the tab on your own turn in a rated game is noted (anti-cheat signal).
@@ -1033,6 +1069,12 @@ segment('levels', (b) => {
   if (!game.history().length && !activeMoveSearch()) gameMs = moveMs;
   refresh();
 });
+segment('bots', (b) => {
+  botId = b.dataset.bot;
+  store.set('bot', botId);
+  if (!game.history().length && !activeMoveSearch()) freezeBot();
+  refresh();
+});
 segment('colors', () => {});
 segment('themes', (b) => { document.documentElement.dataset.theme = b.dataset.t; store.set('theme', b.dataset.t); });
 
@@ -1041,17 +1083,32 @@ for (const b of document.querySelectorAll('#levels button')) {
   const on = +b.dataset.ms === moveMs;
   b.classList.toggle('on', on);
 }
-const theme = store.get('theme', 'sage');
+const theme = store.get('theme', 'club');
 document.documentElement.dataset.theme = theme;
 document.querySelectorAll('#themes button').forEach((b) => b.classList.toggle('on', b.dataset.t === theme));
 $('soundBtn').classList.toggle('muted', !soundOn);
 
+$('bots').innerHTML = bots.BOTS.map((b) => `<button data-bot="${b.id}"${b.id === botId ? ' class="on"' : ''}`
+  + ` title="${b.name}: ${b.label}${b.elo ? ' — an estimate, not yet measured' : ''}"><span class="bn">${b.name}</span> <small>${b.label}</small></button>`).join('');
+
 lb.init(() => {
   // Signing up or toggling Rated takes effect at once if no move has been played.
-  if (!game.history().length && !activeMoveSearch()) gameRated = lb.ratedOn();
+  if (!game.history().length && !activeMoveSearch()) { gameRated = ratedAllowed(); freezeBot(); }
   refresh();
 });
-gameRated = lb.ratedOn();
+gameRated = ratedAllowed();
+freezeBot();
+if (contractParam) {
+  // Loaded only for contract games, so normal play never pays for it.
+  import('./contract-ui.js').then(async (ui) => {
+    const { contractById, dailyContract } = await import('./contracts.js');
+    const contract = contractParam === 'daily' ? dailyContract() : contractById(contractParam);
+    if (!contract) { $('contract').textContent = 'Unknown contract. Playing a normal casual game.'; $('contract').hidden = false; return; }
+    $('contract').hidden = false;
+    contractUi = ui.mountContract($('contract'), contract, { daily: contractParam === 'daily' });
+    refresh();
+  });
+}
 buildSquares();
 rebuildPieces(true);
 refresh();
