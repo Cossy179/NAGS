@@ -17,7 +17,7 @@ for (const bad of ['nags.js', 'engine-worker', 'app.js', 'leaderboard.js', 'ches
 check(scripts.length === 0 || scripts.every(s => /^home\.js$/.test(s)), `only home.js may be an external script (${scripts.join(', ') || 'none'})`);
 const absolute = attrs.filter(u => u.startsWith('/'));
 check(absolute.length === 0, `all href/src relative${absolute.length ? ': ' + absolute.join(', ') : ''}`);
-for (const need of ['./', 'play.html', 'puzzles.html', 'puzzles.html#daily', 'challenges.html', 'play.html?contract=daily'])
+for (const need of ['./', 'play.html', 'puzzles.html', 'puzzles.html#daily', 'challenges.html', 'play.html?contract=daily', 'account.html', 'challenge.html'])
   check(hrefs.includes(need), `link to ${need}`);
 check(hrefs.some(h => h.startsWith('https://github.com/')), 'GitHub link');
 
@@ -31,7 +31,7 @@ check(/class=["']skip-link["']/.test(html), 'skip link present');
 check(/<h1\b/.test(html), 'has h1');
 check(/location\.replace\(\s*'play\.html'\s*\+\s*location\.search\s*\+\s*location\.hash/.test(html), 'legacy query/hash forwarding');
 check(/<a\b[^>]*href="play\.html"[^>]*>\s*Play now/.test(html), 'Play now opens the casual game at play.html');
-for (const banned of [/multiplayer/i, /sign ?in|log ?in|account/i, /call your shot/i])
+for (const banned of [/multiplayer/i, /call your shot/i])
   check(!banned.test(html), `does not advertise ${banned}`);
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }

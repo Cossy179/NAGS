@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<title>Can you beat the machine? · NAGS Chess Challenge</title>
+<meta name="description" content="Take the free NAGS chess challenge. Choose one of five bots, play in your browser and share the result with friends. No sign-up needed.">
+<meta property="og:title" content="Can you beat the machine?">
+<meta property="og:image" content="https://cossy179.github.io/NAGS/knight.webp">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="account.css">
+<script type="module" src="challenge.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
+    <a href="challenge.html" aria-current="page">Challenge</a>
+  </nav>
+  <a class="source member-link" href="account.html">Profile</a>
+</header>
+<main class="hub" id="main">
+  <section class="welcome">
+    <div class="intro">
+      <div class="kicker">NAGS / Machine challenge</div>
+      <h1>Can you beat<br><span>the machine?</span></h1>
+      <p>One game against NAGS. Pick your opponent, play as White and send your result to a friend.</p>
+      <a href="account.html#founders" class="cohort"><b>Founders leaderboard ↗</b></a>
+    </div>
+    <div class="box duel">
+      <img src="knight.webp" alt="" width="180" height="180">
+      <div id="choices" class="row" aria-label="Choose an opponent"></div>
+      <h2 id="opponent"></h2><strong id="estimate"></strong><p id="blurb"></p>
+      <a id="accept" class="cta">Start challenge →</a>
+      <button id="send">Copy link</button>
+      <small>Unrated · No hints or take-backs · No account needed</small>
+    </div>
+  </section>
+</main>
+<footer class="foot"><span>Pieces adapted from Colin M.L. Burnett (CC BY-SA 3.0)</span><a href="account.html#privacy">Privacy &amp; analytics</a><a href="https://github.com/Cossy179/NAGS">Source on GitHub</a></footer>
+</body>
+</html>

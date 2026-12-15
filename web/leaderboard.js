@@ -77,7 +77,7 @@ async function recordFinish(g, record) {
   try {
     const r = await api('POST', `/api/games/${await g.id}/finish`, record);
     refreshSoon();
-    return { ...r, eloDelta: r.elo_delta ?? null, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
+    return { ...r, gameId:await g.id, eloDelta: r.elo_delta ?? null, points: r.result === 'win' ? LEVEL_POINTS[g.level] : r.result === 'draw' ? LEVEL_POINTS[g.level] / 2 : 0 };
   } catch (e) {
     toast(`Result not recorded: ${e.message}`);
     return null;
@@ -93,7 +93,7 @@ export async function resignRated(moves, times, blurs) {
 
 async function recordResignation(g, record) {
   try {
-    return await api('POST', `/api/games/${await g.id}/resign`, record);
+    return { ...await api('POST', `/api/games/${await g.id}/resign`, record), gameId:await g.id };
   } catch {
     return false;
   } finally {
@@ -114,7 +114,8 @@ function renderProfile() {
         <input id="joinName" maxlength="16" placeholder="Pick a nickname" autocomplete="nickname" required>
         <button class="btn primary" type="submit">Join</button>
       </form>
-      <div class="join-err" id="joinErr"></div>`;
+      <div class="join-err" id="joinErr"></div>
+      <a href="account.html">Create a profile or sign in →</a>`;
     $('joinForm').onsubmit = async (e) => {
       e.preventDefault();
       const btn = e.submitter ?? $('joinForm').querySelector('button');
@@ -144,11 +145,12 @@ function renderProfile() {
       <label class="switch" title="Rated games count on the leaderboard">
         <input type="checkbox" id="ratedToggle" ${ratedPref ? 'checked' : ''}><span></span><em>Rated</em>
       </label>
-    </div>`;
+    </div>
+    <a href="account.html">${player.member?'View dashboard':'Save nickname across devices'} →</a>`;
   $('ratedToggle').onchange = (e) => {
     ratedPref = e.target.checked;
     store.set('rated', ratedPref);
-    toast(ratedPref ? 'Rated games on (from your next game)' : 'Casual practice: games are not recorded');
+    toast(ratedPref ? 'Rated games on (from your next game)' : 'Casual practice: Elo stays the same');
     onChange();
   };
 }

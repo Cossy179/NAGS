@@ -29,7 +29,7 @@ The whole package (confirmed): play, game review, daily puzzles and Contracts in
 
 - Mobile touch and desktop keyboard play are both first-class. The board supports tap, drag and full keyboard control.
 - Hosted on GitHub Pages under the `/NAGS/` path prefix, so every URL is relative. The rated leaderboard is a separate Cloudflare Worker API.
-- Puzzle and contract progress is stored only in the browser. There are no accounts.
+- Guests keep training progress in their browser. Free profiles can sync it to D1, save games and share challenge links.
 
 ## Capabilities and Constraints
 
@@ -40,7 +40,7 @@ The whole package (confirmed): play, game review, daily puzzles and Contracts in
 - **Rated levels:** Casual, Club, Expert and Master.
 - **Contracts:** Promotion Clause, Bishop Pair Bond, Long Castle, Knight's Finish, Clean Sheet and Under 30, plus a daily contract that changes at 00:00 UTC.
 - **Puzzles:** 100 from the Lichess CC0 database, with attribution and a source link for each puzzle. The daily puzzle changes at 00:00 UTC.
-- **Not in this release; never advertise:** multiplayer, friend invites, accounts, payments, Call Your Shot, Could You Have Saved My Game? and Switchboard.
+- **Not in this release; never advertise:** multiplayer, payments, Call Your Shot, Could You Have Saved My Game? and Switchboard.
 
 ## Brand Commitments
 
@@ -66,7 +66,7 @@ Absent, do not fabricate: testimonials, player counts, press, measured Elo for t
 1. Every game teaches: finishing a game leads straight into reviewing it.
 2. A real game is always one tap away.
 3. Honest strength: ratings are labelled as estimates and the engine's abilities are never inflated.
-4. Private and free: it runs on your device, with no account.
+4. Keep play free and available to guests. Explain which data a profile syncs.
 5. A daily rhythm: everyone shares the same puzzle and contract each UTC day.
 
 ## Accessibility & Inclusion

@@ -21,8 +21,10 @@
     <a href="play.html" aria-current="page">Play</a>
     <a href="puzzles.html">Puzzles</a>
     <a href="challenges.html">Contracts</a>
+    <a href="challenge.html">Challenge</a>
   </nav>
   <div class="mast-tools">
+    <a class="source member-link" href="account.html">Profile</a>
     <span class="engine-pill" id="enginePill"><span class="dot" aria-hidden="true"></span><span id="enginePillText">Loading engine</span></span>
     <button class="icon-btn" id="soundBtn" title="Sound" aria-label="Toggle sound">
       <svg viewBox="0 0 24 24" class="snd-on" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" class="wave"/></svg>
@@ -154,11 +156,13 @@
       <svg class="graph" id="graph" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Evaluation history" hidden></svg>
     </div>
 
+    <p class="label" id="challengeNote" hidden>Machine challenge · Unrated</p>
     <div class="card profile" id="profile" hidden></div>
 
     <div class="card themes">
       <div class="label" id="themeLabel">Board</div>
       <div class="swatches" id="themes" role="group" aria-labelledby="themeLabel">
+        <button data-t="neon" id="neon" hidden title="Founder Neon" aria-label="Founder Neon board"><i style="--a:#d5ff93;--b:#345244"></i></button>
         <button data-t="club" class="on" title="Club" aria-label="Club board"><i style="--a:#d8dfd4;--b:#64756a"></i></button>
         <button data-t="sage" title="Sage" aria-label="Sage board"><i style="--a:#e9e6d6;--b:#7f9672"></i></button>
         <button data-t="walnut" title="Walnut" aria-label="Walnut board"><i style="--a:#efd9b5;--b:#b07c55"></i></button>
@@ -200,6 +204,7 @@
 </section>
 
 <footer class="foot">
+  <a href="account.html#privacy">Privacy &amp; analytics</a>
   <span class="print">NAGS</span>
   <span>Engine: MIT licence</span>
   <span>Pieces by Colin M.L. Burnett (CC BY-SA 3.0)</span>
@@ -217,6 +222,12 @@
     <p id="overText"></p>
     <p class="over-rated" id="overRated"></p>
     <div class="over-contract" id="overContract" hidden></div>
+    <div class="recap">
+      <a id="saveResult" href="account.html#save">Save your game and track progress →</a>
+      <button class="btn" id="shareResult">Share result</button>
+      <button class="btn" id="cardResult">Save card</button>
+      <small id="shareStatus" role="status"></small>
+    </div>
     <div class="actions"><button class="btn primary" id="overReviewBtn">Game review</button><button class="btn" id="againBtn">Play again</button><button class="btn" id="reviewBtn">View board</button></div>
   </div>
 </div>

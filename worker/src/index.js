@@ -17,6 +17,7 @@
 import { Chess } from 'chess.js';
 import { assess } from './anticheat.js';
 import { LEVELS, HttpError, fail, json, body, sha256, randomHex, now, COUNTS } from './util.js';
+import { platform, cleanup } from './platform.js';
 import { adminRoute } from './admin.js';
 export { LEVELS } from './util.js';
 
@@ -27,6 +28,7 @@ const MIN_SECONDS_BETWEEN_GAMES = 3;
 const TIME_SLACK = 0.6;
 
 export default {
+  async scheduled(_event, env) { await cleanup(env); },
   async fetch(req, env) {
     const cors = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -58,8 +60,12 @@ function corsHeaders(req, env) {
 async function auth(req, env) {
   const m = (req.headers.get('Authorization') ?? '').match(/^Bearer (\d+)\.([0-9a-f]{64})$/);
   if (!m) fail(401, 'missing or malformed credentials');
-  const player = await env.DB.prepare('SELECT id, name, key_hash, banned FROM players WHERE id = ?').bind(+m[1]).first();
-  if (!player || player.key_hash !== (await sha256(m[2]))) fail(401, 'unknown player');
+  const digest = await sha256(m[2]);
+  const player = await env.DB.prepare(`SELECT p.id,p.name,p.key_hash,p.banned,a.member,s.digest session
+    FROM players p LEFT JOIN accounts a ON p.id=a.player_id
+    LEFT JOIN sessions s ON p.id=s.player_id AND s.digest=? AND s.expires>?
+    WHERE p.id=?`).bind(digest,now(),+m[1]).first();
+  if (!player || (player.member ? !player.session : player.key_hash !== digest)) fail(401, 'Sign in again');
   return player;
 }
 
@@ -68,6 +74,11 @@ async function route(req, env) {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean); // ['api', ...]
   if (parts[0] !== 'api') fail(404, 'not found');
   const [, a, b, c] = parts;
+  if (a === 'platform') {
+    const response = await platform(req,env,b,{ auth, replay, rate, namePattern:NAME_RE });
+    response.headers.set('Cache-Control','no-store');
+    return response;
+  }
   if (a === 'admin') return adminRoute(req, env, parts.slice(2));
 
   if (req.method === 'GET' && a === 'leaderboard' && !b) return leaderboard(env);

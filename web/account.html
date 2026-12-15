@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://nags-leaderboard.nags-chess.workers.dev http://localhost:8787; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080a09">
+<title>Player dashboard · NAGS</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="account.css">
+<script type="module" src="account.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
+    <a href="challenge.html">Challenge</a>
+  </nav>
+  <a class="source member-link" href="account.html" aria-current="page">Profile</a>
+</header>
+<main id="main" class="hub">
+  <p id="feedback" role="status" hidden></p>
+  <section id="welcome" class="welcome" hidden>
+    <div class="intro">
+      <div class="kicker">NAGS / Player profile</div>
+      <h1>Make every<br><span>move count.</span></h1>
+      <p>Keep your games, revisit your best moves and take your progress to any device.</p>
+      <a class="cohort" href="#founders"><b id="slots">Founding members</b> <span>View standings ↘</span></a>
+    </div>
+    <div class="box gate">
+      <div class="tabs"><button id="newTab" aria-pressed="true">Create profile</button><button id="loginTab" aria-pressed="false">Sign in</button></div>
+      <form id="register">
+        <label>Player name<input id="nickname" autocomplete="username" maxlength="16" minlength="3" required placeholder="Choose your nickname"></label>
+        <small id="about">Your nickname is public. You’ll get a private key to sign in on any device.</small>
+        <label class="check" id="guestOption" hidden><input type="checkbox" id="bring"> Save my last guest game and training progress</label>
+        <label class="check" id="measureOption"><input type="checkbox" id="measure"> Allow optional usage analytics on this browser</label>
+        <button class="cta">Create free profile →</button>
+      </form>
+      <form id="login" hidden>
+        <label>Private sign-in key<input type="password" id="loginKey" required autocomplete="current-password" placeholder="Paste your 48-character key"></label>
+        <button class="cta">Sign in →</button>
+      </form>
+      <div id="providers" hidden>
+        <button type="button" id="google" hidden>Continue with Google</button>
+        <form id="emailForm" hidden>
+          <label>Email address<input type="email" required id="email" autocomplete="email" placeholder="you@example.com"></label>
+          <button>Send a sign-in link</button>
+        </form>
+      </div>
+      <a class="quiet" id="skip" href="play.html">Continue as guest</a>
+    </div>
+  </section>
+  <section id="recovery" class="box" hidden>
+    <div class="kicker">Private / Shown once</div>
+    <h2>Save your sign-in key</h2>
+    <p>Keep this in a password manager. Anyone with this key can access your profile. Without a linked provider, losing it can lock you out.</p>
+    <code id="newKey"></code>
+    <div class="row"><button id="copyKey">Copy key</button><button id="saved" class="cta">I’ve saved it</button></div>
+  </section>
+  <section id="dashboard" hidden>
+    <header class="identity">
+      <button id="avatar" aria-label="Change avatar"><img alt="" width="68" height="68" src="pieces/wN.svg"></button>
+      <div><div id="number" class="kicker"></div><h1 id="name"></h1></div>
+      <div class="row"><a class="cta" href="play.html">Play now →</a><button id="logout">Sign out</button></div>
+    </header>
+    <div id="avatars" class="row" hidden></div>
+    <div class="stats" id="stats"></div>
+    <div class="columns">
+      <div>
+        <section class="box trend">
+          <div class="kicker">Accuracy / Last 12 reviews</div>
+          <h2 id="trendTitle">Review a game to start your chart</h2>
+          <div id="trend" hidden>
+            <svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#bbff38" stop-opacity=".25"/><stop offset="1" stop-color="#bbff38" stop-opacity="0"/>
+              </linearGradient></defs>
+              <path id="fill" fill="url(#glow)"/>
+              <polyline id="line" stroke="#bbff38" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <small id="trendText">Choose Review after a game to measure your move accuracy.</small>
+        </section>
+        <section class="box">
+          <div class="kicker">Performance</div><h2>Game history</h2>
+          <p id="record"></p>
+          <div id="bar"></div>
+          <div id="matches"></div>
+          <div class="row" id="pager"><button id="prev">← Newer</button><button id="next">Older →</button></div>
+        </section>
+        <section class="box" id="opponents" hidden>
+          <div class="kicker">Founders / Early access</div><h2>Opponent report</h2>
+          <p>Your most-played bots across unrated games.</p>
+          <div id="report"></div>
+        </section>
+      </div>
+      <aside>
+        <section class="box"><div class="kicker">Training</div><h2>Achievements</h2><div id="awards"></div><a class="quiet" href="puzzles.html#daily">Solve today’s puzzle →</a></section>
+        <section class="box"><div class="kicker">Machine challenge</div><h2>Challenge a friend</h2><p id="referrals"></p><button id="invite">Copy invite link ↗</button></section>
+        <section id="perks" class="box" hidden><div class="kicker">Founders only</div><h2>Choose what’s next</h2>
+          <p>Try the Neon board in <a href="play.html">Play</a>. Vote for what we should build next.</p><div id="votes" class="row"></div>
+        </section>
+        <details class="box"><summary>Sign-in settings</summary><p id="linked"></p><div id="connections"></div><button id="rotate">Replace key &amp; sign out other devices</button></details>
+      </aside>
+    </div>
+  </section>
+  <section id="founders" class="box">
+    <div class="kicker">First 100 registrations</div><h2>Founders leaderboard</h2>
+    <p id="cohortInfo">Founders unlock a permanent badge, a Neon board and a vote on upcoming features. Play a rated game to appear here.</p>
+    <ol id="standings"></ol>
+  </section>
+  <details class="privacy box" id="privacy">
+    <summary>Privacy &amp; analytics</summary>
+    <p>Guest practice stays on your device. Joining the leaderboard makes your nickname, rating and rated results public. Registered profiles also save game moves, review accuracy and progress for private use across devices. This browser keeps a session for up to 30 days. Sign out on shared devices.</p>
+    <p>Google sign-in uses your Google identifier. Email sign-in uses Resend for delivery. NAGS stores a hash of the identifier. We use hashed network identifiers to limit abuse. Invitation links credit the inviter with a count, without displaying your name to them.</p>
+    <label class="check"><input type="checkbox" id="metrics">Allow optional usage measurement on this browser</label>
+    <p>Optional analytics use a random browser ID, a general traffic source and counts of visits, plays, finishes, puzzle solves, registrations and shares. No move lists, account identifiers or precise URLs. Events expire after 30 days. Uncheck to stop and clear your browser ID.</p>
+  </details>
+</main>
+<dialog id="replay"><div class="row"><h2>Replay</h2><button id="closeReplay">Close</button></div>
+  <div class="rail"><div id="replayBoard"></div></div><div class="row"><button id="back">← Back</button><span id="ply"></span><button id="forward">Next →</button></div>
+</dialog>
+<footer class="foot">
+  <a href="./">NAGS</a>
+  <span>Pieces adapted from Colin M.L. Burnett (CC BY-SA 3.0)</span>
+  <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
+</footer>
+</body>
+</html>

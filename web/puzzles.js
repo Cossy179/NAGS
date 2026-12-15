@@ -225,7 +225,8 @@ async function init() {
   ]);
   const all = data.puzzles;
   const byId = new Map(all.map((p) => [p.id, p]));
-  const storage = safeStorage();
+  const { restoreProgress, track } = await import('./platform.js');
+  const storage = safeStorage(await restoreProgress());
   let progress = loadProgress(storage);
   let current = null, state = null, isDaily = false, busy = 0;
   const timers = new Set();
@@ -312,6 +313,7 @@ async function init() {
   function finish() {
     board.setMovable(null);
     const clean = !state.failed;
+    track('puzzle');
     progress = recordResult(progress, current.id, { clean, dailyKey: isDaily ? utcDayKey() : null });
     save();
     setStatus(clean ? 'Solved! Well played.' : 'Solved (with help).', 'good');

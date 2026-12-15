@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<title>Free chess bots, daily puzzles and game analysis · NAGS</title>
+<meta name="description" content="Choose a chess bot for your level, practise tactics and use free game analysis to find your first mistake. Play in your browser without signing up.">
+<meta property="og:title" content="Train with NAGS Chess">
+<meta property="og:image" content="https://cossy179.github.io/NAGS/knight.webp">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="account.css">
+<script type="module" src="platform.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="./">Home</a>
+    <a href="play.html">Play</a>
+    <a href="puzzles.html">Puzzles</a>
+    <a href="challenges.html">Contracts</a>
+    <a href="challenge.html">Challenge</a>
+  </nav>
+  <a class="source member-link" href="account.html">Profile</a>
+</header>
+<main class="hub" id="main">
+  <section class="welcome">
+    <div class="intro">
+      <div class="kicker">NAGS / Training guide</div>
+      <h1>Play a game.<br><span>Find one fix.</span></h1>
+      <p>Pick a bot that makes you think. Play without hints, then look for the first move that changed the game.</p>
+      <a class="cta" href="play.html">Play free chess →</a>
+    </div>
+    <div class="box">
+      <div class="kicker">01 / Choose your opponent</div>
+      <h2>Which chess bot should I play?</h2>
+      <p>Learning how the pieces move? Start with <a href="play.html?bot=b200">Pawnstorm</a>. Once you can spot undefended pieces, try <a href="play.html?bot=b600">Rookie Rook</a>.</p>
+      <p>For a closer game, try <a href="play.html?bot=b1000">Clubhouse Knight</a>. Move up to <a href="play.html?bot=b1500">Tournament Bishop</a> when you can finish a winning position reliably.</p>
+      <p><a href="play.html?bot=max">NAGS Max</a> uses the engine without deliberate mistakes. Bot ratings are estimates. Switch Rated off to choose a bot.</p>
+    </div>
+  </section>
+  <section class="box">
+    <div class="kicker">02 / Free chess analysis</div>
+    <h2>How do I review a game?</h2>
+    <p>Choose Review on the result screen. Step back to the first large swing against you. Before looking at the suggested move, check your opponent’s checks, captures and threats. Which one did you miss?</p>
+    <p>For example, after 1. f3 e5 2. g4, Black can play 2… Qh4#. Moving both pawns exposed the diagonal to the king. Try 2. e4 instead and see how the pawn on g2 can still block a check.</p>
+    <p>The engine analyses on your device. A <a href="account.html">free profile</a> saves replays and tracks your accuracy over time.</p>
+  </section>
+  <section class="box">
+    <div class="kicker">03 / Daily chess challenge</div>
+    <h2>What should I practise tomorrow?</h2>
+    <p>If you missed a tactic, start with <a href="puzzles.html#daily">today’s puzzle</a>. If you lost your queen, try to win a game while keeping her safe in <a href="play.html?contract=clean-sheet">Clean Sheet</a>.</p>
+    <p>For a fresh goal every day, open the <a href="play.html?contract=daily">daily contract</a>. It changes at midnight UTC. You can also <a href="challenge.html">challenge a friend</a> to beat the same bot without hints or take-backs.</p>
+  </section>
+</main>
+<footer class="foot"><span>Pieces adapted from Colin M.L. Burnett (CC BY-SA 3.0)</span><a href="account.html#privacy">Privacy &amp; analytics</a><a href="https://github.com/Cossy179/NAGS">Source on GitHub</a></footer>
+</body>
+</html>
