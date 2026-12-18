@@ -1,0 +1,133 @@
+/* Night Arcade is loaded only after the footer or the keyboard code is used. */
+#nightArcade {
+  --trim: #37354d; --muted: #b8b8cc; --panel: #12121f;
+  --pad: clamp(16px, 3.2vw, 30px);
+  color: #f7f6ff; background: var(--panel); padding: 0;
+  width: min(720px, 96vw); max-width: none; max-height: 94vh; max-height: 94dvh;
+  border: 1px solid #595671; border-radius: 16px; margin: auto;
+  box-shadow: 0 26px 84px #000a; overscroll-behavior: contain; scroll-padding-top: 64px;
+  scrollbar-color: #797891 var(--panel);
+}
+#nightArcade::backdrop { background: #070710dd; backdrop-filter: blur(7px); }
+#nightArcade :focus-visible { outline-color: var(--accent); }
+#nightArcade button {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--trim); border-radius: 7px;
+  background: #212134; font-weight: 710; cursor: pointer;
+}
+#nightArcade header, .arc-code, #nightArcade summary {
+  font: 650 .76rem/1.4 var(--code); letter-spacing: .09em; text-transform: uppercase;
+}
+#nightArcade header {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 12px; padding: 8px var(--pad);
+  border-bottom: 1px solid var(--trim); background: #0d0d19;
+}
+#nightArcade .arcade-emblem { color: var(--accent); }
+#nightArcade .arc-dots {
+  width: 42px; height: 10px; margin-left: auto;
+  background: radial-gradient(circle, var(--accent) 2px, transparent 3px) 0 0 / 14px 10px;
+}
+#nightArcade header button {
+  border: 0; background: none; color: var(--muted); margin-right: -6px; padding: 0;
+  width: 44px; font: 300 1.7rem/1 var(--sans);
+}
+#nightArcade header button:hover { color: white; }
+#nightArcade section {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-rows: 1fr auto; padding: var(--pad); gap: 14px var(--pad);
+  background: radial-gradient(ellipse at 96% 25%, #483a8744, transparent 75%),
+    radial-gradient(#aaaaff12 1px, transparent 1px) 0 0 / 13px 13px;
+}
+#nightArcade .arc-code { color: var(--accent); }
+#arcTitle {
+  margin: 12px 0 16px; font-size: clamp(2.4rem, 5.4vw, 3.5rem); line-height: .96;
+  font-weight: 790; font-stretch: 90%; letter-spacing: -.055em;
+}
+#nightArcade p { margin: 0; color: var(--muted); line-height: 1.45; }
+#nightArcade #arcStatus { margin-top: 16px; font-size: .98rem; font-weight: 670; color: var(--accent); }
+#nightArcade .arc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .91rem; }
+#arcNext, #nightArcade #arcAction, #nightArcade #arcTheme {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  background: var(--accent); color: #10101b; font-weight: 740; text-decoration: none;
+  border-radius: 7px; padding: 0 14px; border: 0;
+}
+#nightArcade :is(.arc-actions button, .arc-actions a, #arcTheme):hover { filter: brightness(1.14); }
+#nightArcade .arc-field {
+  align-self: center; justify-self: center; grid-column: 2; grid-row: 1 / 3;
+  width: 100%; display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr)); gap: 4px;
+  border-radius: 8px; padding: 5px; box-shadow: 0 0 0 1px #787697, 0 16px 28px #0005;
+  background: #090912;
+}
+#nightArcade .arc-field button {
+  display: grid; position: relative; place-items: center; aspect-ratio: 1;
+  width: 100%; min-width: 0; border-radius: 4px; border: 0; padding: 0;
+  background: #dedcf9; color: #171633; font: 800 1.55rem/1 var(--code); touch-action: manipulation;
+}
+#nightArcade .arc-field .dark { background: #9c9ac2; }
+#nightArcade .arc-field button:focus-visible { outline-offset: -4px; outline-color: #262152; }
+#nightArcade .arc-field img { width: 86%; height: auto; pointer-events: none; }
+#nightArcade .arc-field .jump::before { content: ''; width: 24%; aspect-ratio: 1; background: #473a71; border-radius: 50%; }
+#nightArcade .arc-field :is(.star, .lit) { background: var(--accent); }
+#nightArcade .arc-field .star::before {
+  content: ''; width: 62%; aspect-ratio: 1; background: #201830;
+  clip-path: polygon(50% 0, 63% 34%, 100% 38%, 71% 62%, 81% 100%, 50% 79%, 19% 100%, 29% 62%, 0 38%, 37% 34%);
+}
+#nightArcade .arc-field .back {
+  color: var(--accent); box-shadow: inset 0 0 0 2px #736c9a;
+  background: repeating-linear-gradient(45deg, #292641 0 4px, #312f4e 4px 8px);
+}
+#nightArcade .arc-field .back::before { content: '?'; }
+@media (hover: hover) {
+  #nightArcade:not(.cleared) .arc-field button:hover { box-shadow: inset 0 0 0 4px #44386c; }
+}
+#nightArcade.cleared .arc-field { box-shadow: 0 0 0 2px var(--accent), 0 0 28px #ac8aff33; }
+#nightArcade.cleared .arc-field button { cursor: default; }
+.arc-lock { grid-column: 1 / -1; display: flex; background: var(--accent); border-radius: 4px; }
+.arc-lock span { display: grid; justify-items: center; flex: 1; padding: 6px; }
+#nightArcade .arc-lock img { width: clamp(32px, 7vh, 46px); }
+#nightArcade .arc-lock ~ button { aspect-ratio: auto; min-height: clamp(44px, 8vh, 68px); }
+#nightArcade header button:focus-visible { outline-offset: -6px; }
+#nightArcade footer { padding: 6px var(--pad) 18px; border-top: 1px solid var(--trim); background: #0d0d19; }
+#nightArcade summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+#nightArcade summary::-webkit-details-marker { display: none; }
+#nightArcade summary::after { content: '+'; color: var(--accent); font-size: 1.1rem; }
+#nightArcade details[open] summary::after { content: '−'; }
+.arc-lights { display: flex; gap: 4px; flex: 1; }
+.arc-lights i { height: 9px; flex: 1; border-radius: 2px; background: var(--lit); box-shadow: inset 0 0 0 1px #ffffff33; }
+#nightArcade nav { display: grid; gap: 3px; margin-bottom: 12px; }
+#nightArcade nav a {
+  display: flex; gap: 6px; align-items: center; justify-content: space-between; min-height: 44px;
+  color: var(--muted); background: #1c1c30; text-decoration: none; padding: 4px 10px;
+  border-radius: 6px; font-weight: 620; font-size: .875rem;
+}
+#nightArcade nav a:is([aria-current],:hover) { color: var(--accent); background: #2a2843; }
+#nightArcade nav span { font-size: .8rem; }
+#nightArcade #arcReward { font-size: .84rem; }
+#nightArcade #arcTheme { margin-top: 12px; font-size: .9rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #nightArcade[open] { animation: arc-entry .2s ease-out; }
+  #nightArcade.cleared .arcade-emblem { animation: arc-win .48s ease-out; }
+  #nightArcade .arc-field button:active { transform: scale(.95); }
+}
+@keyframes arc-entry { from { opacity: 0; transform: translateY(8px); } }
+@keyframes arc-win { 50% { transform: translateY(-5px) rotate(12deg) scale(1.14); } }
+@media (max-width: 600px) {
+  #nightArcade { width: min(402px, 96vw); --pad: 14px; }
+  #nightArcade section { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  #nightArcade .arc-field { grid-area: auto; max-width: clamp(246px, 40vh, 300px); }
+  #nightArcade header { padding-block: 2px; }
+  #arcTitle { font-size: 2.05rem; margin: 4px 0 8px; }
+  #nightArcade #arcStatus { margin-top: 6px; }
+  #nightArcade p, #nightArcade #arcStatus { font-size: .9rem; }
+  #nightArcade summary { font-size: .7rem; letter-spacing: .03em; gap: 6px; }
+  #nightArcade .arc-actions { justify-content: center; }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  #nightArcade { width: min(650px, 96vw); --pad: 8px; }
+  #nightArcade section { grid-template-columns: 1fr minmax(246px, 45%); gap: 10px; }
+  #nightArcade .arc-field { grid-area: 1 / 2 / 3 / 3; max-width: clamp(242px, 72vh, 292px); gap: 3px; }
+  #nightArcade header { padding-block: 0; }
+  #arcTitle { font-size: 2rem; margin: 4px 0 6px; }
+  #nightArcade p, #nightArcade #arcStatus { font-size: .87rem; }
+  #nightArcade .arc-actions { justify-content: start; }
+}

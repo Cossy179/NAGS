@@ -66,6 +66,60 @@ export function track(event) {
   request('event', { event, visitor, source: load('source', 'direct') }, null).catch(() => {});
 }
 
+// Every public page shares this footer. Load the games only on discovery.
+function initArcade() {
+  const footer = document.querySelector('.foot');
+  if (!footer) return;
+  const trigger = document.createElement('button');
+  trigger.id = 'arcadeCoin';
+  trigger.type = 'button';
+  trigger.title = 'Insert coin';
+  trigger.setAttribute('aria-label', 'Open Night Arcade');
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  footer.append(trigger);
+  const theme = () => document.body.classList.toggle('aurora', load('arcade.aurora') === true);
+  theme();
+  window.addEventListener('pageshow', theme);
+  window.addEventListener('storage', event => {
+    if (event.key === 'nags.arcade.aurora') theme();
+  });
+
+  const busy = () => document.querySelector('dialog[open], .modal:not([hidden]), .bv-promo:not([hidden])');
+  async function open() {
+    if (busy() || trigger.hasAttribute('aria-busy')) return;
+    trigger.setAttribute('aria-busy', 'true');
+    trigger.textContent = '';
+    try {
+      const arcade = await import('./arcade.js');
+      if (!busy()) await arcade.open();
+    } catch {
+      trigger.textContent = 'Arcade offline · Retry';
+    } finally {
+      trigger.removeAttribute('aria-busy');
+    }
+  }
+  trigger.onclick = open;
+  const code = 'arcade';
+  let matched = 0;
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Shift') return;
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey ||
+        event.altKey || event.target.isContentEditable || event.target.closest?.('input, textarea, select, dialog, [role=textbox]') ||
+        busy()) {
+      matched = 0;
+      return;
+    }
+    const key = event.key.toLowerCase();
+    matched = key === code[matched] ? matched + 1 : Number(key === code[0]);
+    if (matched === code.length) { matched = 0; open(); }
+  });
+  if (location.hash === '#arcade') {
+    // Consume the fragment before the puzzle router reads it as a puzzle ID.
+    history.replaceState(history.state, '', location.pathname + location.search);
+    open();
+  }
+}
+
 function initSite() {
   const link = document.querySelector('.member-link');
   if (link && viewer()?.member) link.textContent = 'Dashboard';
@@ -83,6 +137,7 @@ function initSite() {
     };
   }
   track('visit');
+  initArcade();
   // A second tab must not upload a previous player's progress under a new name.
   window.addEventListener('storage', (e) => {
     if (e.key === 'nags.player' && viewer()?.key !== initialKey) location.reload();
