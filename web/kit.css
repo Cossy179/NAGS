@@ -320,17 +320,17 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 #arcadeCoin:hover::before { transform: translateY(-2px); }
 
 /* Optional completion reward. Temporary Play modes retain their own palette. */
-body.aurora:not(.abyss):not([data-secret]) {
+body.aurora:where(:not(.lab-nemesis, [data-file])):not(.abyss):not([data-secret]) {
   --mat: #080e1c; --mat-deep: #101a2c; --mat-lift: #202e49; --chalk: #7cffe1;
   --rule: #aeceff38; --rule-strong: #91cdf566;
   background: radial-gradient(ellipse 70% 47% at 85% 0%, #17575077, transparent),
               radial-gradient(ellipse 64% 60% at 0% 40%, #51317977, transparent), var(--mat);
   background-attachment: fixed;
 }
-.aurora:not(.abyss):not([data-secret]) :is(.mast-brand img, .projection img) { filter: hue-rotate(92deg); }
-.aurora:not(.abyss):not([data-secret]) .hero { background-color: transparent; }
+.aurora:where(:not(.lab-nemesis, [data-file])):not(.abyss):not([data-secret]) :is(.mast-brand img, .projection img) { filter: hue-rotate(92deg); }
+.aurora:where(:not(.lab-nemesis, [data-file])):not(.abyss):not([data-secret]) .hero { background-color: transparent; }
 /* Keep a player's explicit Play board selection, including Founder Neon. */
-:root:is(:not([data-theme]), [data-theme="club"]) body.aurora:not(.abyss):not([data-secret]) {
+:root:is(:not([data-theme]), [data-theme="club"]) body.aurora:where(:not(.lab-nemesis, [data-file])):not(.abyss):not([data-secret]) {
   --sq-light: #c2f7e5; --sq-dark: #796da9; --hl: #f5ee686e; --hl-dark: #fbe351ab;
 }
-:root:is(:not([data-theme]), [data-theme="club"]) .aurora:not(.abyss):not([data-secret]) .board { box-shadow: 0 0 0 1px #82ffd6, 0 0 24px #7f78fb55; }
+:root:is(:not([data-theme]), [data-theme="club"]) .aurora:where(:not(.lab-nemesis, [data-file])):not(.abyss):not([data-secret]) .board { box-shadow: 0 0 0 1px #82ffd6, 0 0 24px #7f78fb55; }

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unrated lab · NAGS</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header class="lab-bar">
+  <a class="mast-brand" href="./"><img src="mark.svg" width="32" height="32" alt="">NAGS</a>
+  <span>Unrated lab</span>
+  <a href="play.html">Play chess ↗</a>
+</header>
+<main id="laboratory">
+  <div class="lab-stage">
+    <div class="lab-strip"><b id="opponent">Standby</b><span id="phase"></span></div>
+    <div id="labBoard"></div>
+    <div class="lab-strip"><span>You / White</span><b id="clock"></b></div>
+  </div>
+  <section class="lab-sheet">
+    <div class="lab-signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 id="labName">Unrated lab</h1>
+    <p id="labRules"></p>
+    <p id="labStatus" role="status"></p>
+    <blockquote id="transmission" hidden></blockquote>
+    <div class="lab-actions">
+      <button id="launch" type="button" hidden>Start game →</button>
+      <button id="abort" type="button" hidden>Resign</button>
+      <button id="choose" type="button">All modes</button>
+    </div>
+    <p id="record" tabindex="0" aria-label="Game moves" aria-live="polite"></p>
+  </section>
+</main>
+<footer id="labFooter"><span>Local simulation · No rating changes</span><a href="account.html#fileBadges">Achievements</a></footer>
+</body>
+</html>

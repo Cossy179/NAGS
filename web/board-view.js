@@ -60,7 +60,10 @@ export function createBoard(root, opts = {}) {
   };
   const place = (n, sq) => { const { x, y } = sqToXY(sq); n.style.transform = `translate(${x * 100}%, ${y * 100}%)`; };
   const canMove = () => !!movable && game.turn() === movable && !promoOpen && !game.isGameOver();
-  const movesFrom = (sq) => game.moves({ square: sq, verbose: true });
+  const movesFrom = (sq) => {
+    const legal = game.moves({ square: sq, verbose: true });
+    return opts.allow ? legal.filter(opts.allow) : legal;
+  };
   const isTarget = (from, to) => !!from && movesFrom(from).some((m) => m.to === to);
 
   function buildSquares() {
@@ -114,14 +117,20 @@ export function createBoard(root, opts = {}) {
     const targets = selected && canMove() ? movesFrom(selected) : [];
     for (const [sq, b] of squareEls) {
       const p = game.get(sq);
-      const t = targets.find((m) => m.to === sq);
+      const masked = opts.mask?.(sq);
+      if (opts.mask) {
+        b.classList.toggle('masked', !!masked);
+        const piece = pieceEls.get(sq);
+        if (piece) piece.hidden = !!masked;
+      }
+      const t = !masked && targets.find((m) => m.to === sq);
       b.classList.toggle('last', !!lastMove && (sq === lastMove.from || sq === lastMove.to));
       b.classList.toggle('sel', sq === selected);
       b.classList.toggle('tgt', !!t);
       b.classList.toggle('cap', !!t && (!!p || t.flags.includes('e')));
       b.classList.toggle('hint', hint.includes(sq));
       b.classList.toggle('check', !!p && p.type === 'k' && p.color === game.turn() && game.inCheck());
-      const what = p ? `${p.color === 'w' ? 'white' : 'black'} ${NAMES[p.type]}` : 'empty';
+      const what = masked ? 'hidden' : p ? `${p.color === 'w' ? 'white' : 'black'} ${NAMES[p.type]}` : 'empty';
       const label = `${sq}, ${what}${sq === selected ? ', selected' : t ? ', legal destination' : ''}${hint.includes(sq) ? ', hint' : ''}`;
       if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
     }
@@ -155,7 +164,7 @@ export function createBoard(root, opts = {}) {
       const rook = pieceEls.get(rf);
       if (rook) { pieceEls.delete(rf); pieceEls.set(rt, rook); place(rook, rt); }
     }
-    if (move.promotion) setTimeout(() => { n.style.backgroundImage = `url(${pieceUrl(move.color, move.promotion, base)})`; n.classList.add('born'); }, 200);
+    if (move.promotion) setTimeout(() => { n.dataset.p = move.color + move.promotion; n.style.backgroundImage = `url(${pieceUrl(move.color, move.promotion, base)})`; n.classList.add('born'); }, 200);
   }
 
   function askPromotion(color) {
@@ -265,7 +274,7 @@ export function createBoard(root, opts = {}) {
     if (!drag.moved) {
       drag.moved = true;
       ghost.style.backgroundImage = drag.el.style.backgroundImage;
-      ghost.style.display = 'block';
+      ghost.style.display = drag.el.hidden ? 'none' : 'block';
       drag.el.classList.add('dragging');
     }
     const r = boardEl.getBoundingClientRect();

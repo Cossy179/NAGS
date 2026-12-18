@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 · The missing file</title>
+<script>
+// GitHub Pages serves this document at any depth under the project path.
+const base = document.createElement('base');
+base.href = location.pathname.startsWith('/NAGS/') ? '/NAGS/' : '/';
+document.head.append(base);
+</script>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main id="laboratory">
+  <div class="lab-stage"><div id="labBoard"></div></div>
+  <section class="lab-sheet">
+    <div class="label">404 / missing file</div>
+    <h1>One move out.</h1>
+    <p>The requested page is missing. Checkmate Black in one move to recover a fragment.</p>
+    <p id="labStatus" role="status">White to play.</p>
+    <a href="./">Return home</a>
+  </section>
+</main>
+<footer id="labFooter">NAGS / Recovery</footer>
+<script type="module">
+import './platform.js';
+import { Chess } from './vendor/chess-1.0.0/chess.js';
+import { createBoard } from './board-view.js';
+import { find } from './vault.js';
+const fen = '7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
+const status = document.getElementById('labStatus');
+const board = createBoard(document.getElementById('labBoard'), {
+  Chess,fen,movable:'w',
+  onMove(from,to) {
+    const game = new Chess(fen);
+    game.move({from,to});
+    if (!game.isCheckmate()) {
+      board.flash([to],'bad');
+      status.textContent = 'Still a way out for Black. Try again.';
+      return;
+    }
+    board.playMove({from,to});
+    board.setMovable(null);
+    find('lost');
+    status.textContent = '03 / O · File recovered. On Play, tap the engine crest six times. Choose White and move.';
+    const link = document.createElement('a');
+    link.href = 'play.html';
+    link.textContent = 'Follow the signal →';
+    status.after(link,document.createElement('br'));
+  }
+});
+</script>
+</body>
+</html>

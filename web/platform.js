@@ -1,3 +1,4 @@
+import { initVault } from './vault.js';
 import { API_URL } from './config.js';
 
 export function load(key, fallback = null) {
@@ -138,6 +139,7 @@ function initSite() {
   }
   track('visit');
   initArcade();
+  initVault(load, save, viewer);
   // A second tab must not upload a previous player's progress under a new name.
   window.addEventListener('storage', (e) => {
     if (e.key === 'nags.player' && viewer()?.key !== initialKey) location.reload();
