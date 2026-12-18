@@ -3,8 +3,8 @@ import { viewer, save, request, flushGames, track, randomId } from './platform.j
 const $ = (id) => document.getElementById(id);
 let latest;
 function link(game) {
-  const url = new URL('challenge.html', location.href);
-  if (game.bot) url.searchParams.set('bot', game.bot);
+  const url = new URL(game.bot === 'abaddon' ? 'play.html' : 'challenge.html', location.href);
+  if (game.bot && game.bot !== 'abaddon') url.searchParams.set('bot', game.bot);
   if (viewer()?.invite) url.searchParams.set('ref', viewer().invite);
   return url.href;
 }
@@ -13,8 +13,8 @@ const moves = (game) => Math.ceil(game.moves.length / 2);
 const moveLabel = (game) => moves(game) + (moves(game) === 1 ? ' move' : ' moves');
 async function share(game) {
   const url = link(game);
-  const text =
-    outcome[game.result] + ' against ' + game.opponent + ' in ' + moveLabel(game) + '. Can you beat NAGS?';
+  const question = game.bot === 'abaddon' ? 'Can you summon Abaddon?' : 'Can you beat NAGS?';
+  const text = outcome[game.result] + ' against ' + game.opponent + ' in ' + moveLabel(game) + '. ' + question;
   try {
     if (navigator.share) await navigator.share({ title: 'NAGS Chess', text, url });
     else {
@@ -51,10 +51,10 @@ async function card(game) {
   ctx.font = '28px monospace';
   ctx.fillText(moveLabel(game) + '   /   ' + game.mode.toUpperCase(), 60, 405);
   ctx.font = '600 33px Archivo, sans-serif';
-  ctx.fillText('Can you beat the machine?', 60, 548);
+  ctx.fillText(game.bot === 'abaddon' ? 'Can you summon Abaddon?' : 'Can you beat the machine?', 60, 548);
   ctx.fillStyle = '#bbff38';
   ctx.font = '24px monospace';
-  ctx.fillText(location.host + new URL('challenge.html', location.href).pathname, 60, 586, 550);
+  ctx.fillText(location.host + new URL(link(game)).pathname, 60, 586, 550);
   const a = document.createElement('a');
   a.href = canvas.toDataURL();
   a.download = 'NAGS-result.png';

@@ -65,12 +65,23 @@ assert.equal(h.played.length, 0, 'a stale worker reply after reset must not move
 assert.equal(h.game.history().length, 0);
 
 // ---- contracts force casual; rated level selector only in rated mode
-const ratedAllowed = (contractParam, on, challenge=false) => runInNewContext(
-  part('const ratedAllowed', '\n') + '\nratedAllowed()', { contractParam, challenge, lb: { ratedOn: () => on } });
+const ratedAllowed = (contractParam, on, challenge=false, active=false) => runInNewContext(
+  part('const ratedAllowed', '\n') + '\nratedAllowed()', { contractParam, challenge, secrets: { active }, lb: { ratedOn: () => on } });
 assert.equal(ratedAllowed('daily', true), false, 'contract games are never rated');
 assert.equal(ratedAllowed(null, true), true);
 assert.equal(ratedAllowed(null, true, true), false, 'machine challenges are casual');
-assert.match(app, /gameBot = gameRated \? null : bots\.botById\(botId\)/, 'rated games use the fixed rated levels, not bots');
+assert.equal(ratedAllowed(null, true, false, true), false, 'the hidden opponent is always unrated');
+const frozenBot = (gameRated, active) => runInNewContext(
+  'let gameBot, gameRng; ' + part('function freezeBot', '// Leaving the tab') + 'freezeBot(); gameBot;',
+  { gameRated, gameId: 0, botId: b200.id, secrets: { active }, ABADDON: 'hidden', bots });
+assert.equal(frozenBot(true, true), null, 'rated games always use the rated engine');
+assert.equal(frozenBot(false, true), 'hidden');
+assert.equal(frozenBot(false, false), b200);
+h = engineHarness({ gameRated: false, gameBot: bots.botById('max') });
+h.ctx.startSearch('move', 500);
+h.ctx.onEngineLine('info depth 1 multipv 1 score cp 30 nodes 10 nps 10 pv e2e4');
+h.ctx.onEngineLine('bestmove d2d4');
+assert.equal(h.played[0].san, 'd4', 'unweakened searches use the final bestmove over provisional lines');
 
 // ---- other pages never load the engine or the rated leaderboard
 for (const page of ['index.html', 'puzzles.html', 'challenges.html']) {
