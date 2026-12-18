@@ -1,5 +1,7 @@
 // NAGS play page. The engine (nags.wasm) runs in engine-worker.js and speaks
 // UCI; chess.js keeps the game record and move legality on this side.
+import { createBanter } from './banter.js';
+import { telemetry } from './vault.js';
 import { Chess } from './vendor/chess-1.0.0/chess.js';
 import { track, viewer, storageForPlay } from './platform.js';
 import { recap, saveAccuracy } from './recap.js';
@@ -195,6 +197,7 @@ function onInfo(search, depth, kind, score, nodes, nps, pv) {
     showEval(lastEval);
     if (pv[0]) drawArrow(pv[0].slice(0, 2), pv[0].slice(2, 4), 'engine');
   }
+  telemetry(`DEPTH ${depth} · ${nodes} nodes · ${nps} n/s · ${gameRated ? 'rated' : kind + ' ' + score * sign}`);
   $('anDepth').textContent = depth;
   $('anNodes').textContent = fmtNum(nodes);
   $('nps').textContent = `${fmtNum(nps)} n/s`;
@@ -350,6 +353,7 @@ function animateMove(move, instant) {
   }
   if (move.promotion) {
     setTimeout(() => {
+      el.dataset.p = move.color + move.promotion;
       el.style.backgroundImage = `url(${pieceImg(move.color, move.promotion)})`;
       el.classList.add('born');
     }, instant ? 0 : 200);
@@ -565,6 +569,7 @@ function afterMove(move, instant) {
   playSound(move);
   refresh();
   secrets.move(move, move.color === human, plyTimes.length);
+  if (!secrets.active && !gameRated && !challenge && !contractParam) banter.move(move,human);
   if (game.isGameOver()) {
     const id = gameId;
     const result = gameRated ? lb.finishRated(uciMoves(), plyTimes.slice(), blurs) : null;
@@ -578,6 +583,7 @@ function recordResult(ratedResult) {
   const rated = ratedResult !== null;
   const won = game.isCheckmate() && game.turn() !== human;
   const lost = resigned || (game.isCheckmate() && game.turn() === human);
+  banter.finish(human, gameBot?.id, won, lost);
   recap({
     color:human, moves:uciMoves(), resigned, opponent:gameBot?.name || levelName(gameMs),
     bot:gameBot?.id, mode:rated?'rated':challenge?'challenge':contractParam?'contract':'practice',
@@ -770,6 +776,7 @@ async function showGameOver(id, ratedResult = null) {
     $('overText').textContent = won ? '“At last. The gate is closed.”' : lost ? '“The last light goes out.”' : '“The circle has no end.”';
   }
   const rated = ratedResult !== null;
+  if (banter.message) $('overText').textContent += ' ' + banter.message;
   $('overRated').textContent = rated ? 'Saving result…' : '';
   $('overContract').innerHTML = contractUi ? contractUi.showResult(contractState()).html : '';
   $('overContract').hidden = !contractUi;
@@ -988,6 +995,7 @@ addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- controls
 function newGame() {
   gameId++;
+  banter.reset();
   secrets.reset();
   countedStart=false;
   $('over').hidden = true;
@@ -1056,6 +1064,7 @@ $('flipBtn').onclick = () => {
   else refresh();
 };
 $('undoBtn').onclick = () => {
+  banter.undo();
   secrets.clear();
   if (activeMoveSearch()) {
     abandonSearches();
@@ -1133,6 +1142,7 @@ if (challenge) {
   for (const b of $('bots').querySelectorAll('button')) b.disabled=true;
   $('strengthLabel').textContent='Machine challenge · No hints or take-backs';
 }
+const banter = createBanter(game, () => !plyTimes.length && !reviewing && !gameRated && !challenge && !contractParam);
 const secrets = initSecrets({
   canStart: () => !secrets.active && !challenge && !contractParam && !reviewing && !drag &&
     !plyTimes.length && !gameOver() && !activeMoveSearch() && !ratedUnderway() && !engineFailed,

@@ -1,3 +1,4 @@
+import { find } from "./vault.js";
 // A self-contained game per public page. The arcade never touches the live board.
 import { load, save } from './platform.js';
 
@@ -157,6 +158,7 @@ export async function open() {
   if (!dialog.isConnected) document.body.append(dialog);
   reset();
   dialog.showModal();
+  find("arcade");
 }
 
 const pieces = { K: 'king', Q: 'queen', B: 'bishop', R: 'rook', N: 'knight', P: 'pawn' };

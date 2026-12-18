@@ -1,4 +1,5 @@
 // Keep the sixth opponent out of the public preset list, URLs and saved preferences.
+import { award, find, get, quiet } from './vault.js';
 import { botById } from './bots.js';
 
 const max = botById('max');
@@ -67,7 +68,7 @@ export function initSecrets({ canStart, start, leave, sound }) {
     bubble.hidden = false;
     void bubble.offsetWidth;
     bubble.textContent = text;
-    if ($('glitches').checked && !reduced.matches) document.body.classList.add('distorted');
+    if (!quiet() && $('glitches').checked && !reduced.matches) document.body.classList.add('distorted');
     fade = setTimeout(clear, 5400);
   }
 
@@ -76,6 +77,7 @@ export function initSecrets({ canStart, start, leave, sound }) {
     const current = document.body.dataset.secret;
     delete document.body.dataset.secret;
     if (!name || name === current) return;
+    find(name);
     document.body.dataset.secret = name;
     const field = document.createElement('div');
     field.id = 'scenery';
@@ -102,6 +104,7 @@ export function initSecrets({ canStart, start, leave, sound }) {
 
   function toggle(on) {
     active = on;
+    if (on) award('deal');
     keys = '';
     taps = 0;
     clear();
@@ -178,11 +181,13 @@ export function initSecrets({ canStart, start, leave, sound }) {
       taps = 0;
       if (!active) return;
       choice = Math.floor(Math.random() * humanLines.length);
-      speak('The board has a ninth rank.');
+      const mate = get('lastMate');
+      if (mate) find('memory');
+      speak(mate ? 'I remember ' + mate + '. That was the move that killed me.' : 'The board has a ninth rank.');
     },
     move(move, yours, ply) {
       if (!active) return;
-      speak(whisperFor(move, yours, ply, choice++));
+      speak(ply === 1 && yours ? '04 / K. Seven knocks on h8. Begin again.' : whisperFor(move, yours, ply, choice++));
     },
   };
 }
