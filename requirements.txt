@@ -1,7 +1,8 @@
 # NAGS Python dependencies (Python 3.9+)
 
 # Neural networks
-torch>=2.0.0
+# PyTorch Geometric 2.8.1 still calls torch.jit.script, removed in PyTorch 2.16.
+torch>=2.0.0,<2.16
 torch-geometric>=2.3.0   # pure-Python since 2.3; the optional torch-scatter/torch-sparse wheels are not needed
 
 # Chess (PGN parsing, self-play / evaluation games against UCI engines)

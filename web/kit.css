@@ -38,6 +38,8 @@
   --hl: rgba(181, 244, 52, .5);
   --hl-dark: rgba(181, 244, 52, .62);
   --rail: 26px;
+  --mast-height: 80px;
+  --screen-height: 100vh;
   /* Type */
   --code: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
@@ -95,7 +97,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 /* ---------------------------------------------------------------- masthead */
 .mast {
   position: relative; z-index: 10; display: grid; align-items: center; grid-template-columns: 1fr auto 1fr;
-  min-height: 80px; padding: 0 var(--page-pad); border-bottom: 1px solid var(--rule);
+  min-height: var(--mast-height); padding: 0 var(--page-pad); border-bottom: 1px solid var(--rule);
 }
 .mast-brand {
   display: inline-flex; align-items: center; gap: 9px; justify-self: start; text-decoration: none;
@@ -154,6 +156,10 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .rail { padding: var(--rail); }
 .board { position: relative; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none;
          box-shadow: 0 0 0 1px rgba(243, 239, 226, .35), 0 0 0 5px var(--mat-deep), 0 0 0 6px rgba(243, 239, 226, .16); }
+/* All board layers are absolutely positioned, so supply an intrinsic square on older browsers. */
+@supports not (aspect-ratio: 1) {
+  .board::before { content: ""; display: block; padding-top: 100%; }
+}
 .squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
 .sq { position: relative; border: 0; padding: 0; border-radius: 0; background: var(--sq-light); transition: background-color .3s; cursor: pointer; }
 .sq.d { background: var(--sq-dark); }
@@ -210,14 +216,13 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 
 /* ---------------------------------------------------------------- small screens */
 @media (max-width: 1000px) {
-  :root { --gutter: 4vw; }
-  .mast { min-height: 70px; }
+  :root { --gutter: 4vw; --mast-height: 70px; }
   .mast-brand { font-size: 1.25rem; gap: 6px; }
   .mast-brand img { width: 30px; height: 30px; }
   .engine-pill { letter-spacing: .04em; }
 }
 @media (max-width: 760px) {
-  :root { --rail: 20px; --gutter: max(16px,5vw); }
+  :root { --mast-height: 104px; --rail: 20px; --gutter: max(16px,5vw); }
   .mast { grid-template-columns: auto 1fr; min-height: 0; padding-top: 10px; }
   .source { min-height: 44px; padding-inline: 10px; font-size: .8125rem; }
   .site-nav { grid-column: 1 / -1; grid-row: 2; gap: 0; justify-content: space-between; margin-top: 5px; }
@@ -242,4 +247,60 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
   .mast .engine-pill { font-size:0; padding-right:0; }
   .site-nav a { font-size:clamp(.73rem,3.4vw,.88rem); }
   .mast-tools .source { padding-inline:7px; }
+}
+
+/* Play and puzzles share one board column. Grid handles the available width
+   (including scrollbars). The height limit includes the space around the squares. */
+@supports (height: 100svh) {
+  :root { --screen-height: 100svh; }
+}
+.board-page { overflow-x: clip; }
+.board-layout {
+  --board-top: var(--s4);
+  --board-max: 760px;
+  --board-size: clamp(192px, var(--screen-height) - var(--mast-height) - var(--board-top)
+                       - var(--player-space, 0px) - 2 * var(--rail) - var(--s2), var(--board-max));
+  --column-limit: calc(var(--board-size) + 2 * var(--rail) + var(--eval-space, 0px));
+  display: grid; align-items: start; justify-content: center;
+  grid-template-columns: minmax(0, var(--column-limit)) var(--side);
+  gap: var(--s5) clamp(28px, 3.5vw, 56px);
+  padding: var(--board-top) max(var(--s4), var(--page-pad) - 40px) var(--s7); outline: none;
+}
+.board-column { min-width: 0; position: sticky; top: var(--s2); }
+.board-side { min-width: 0; }
+@media (max-width: 1000px) {
+  .board-layout { --board-top: var(--s2); column-gap: var(--s4); padding-inline: var(--s4); }
+}
+/* Stack on phones and square or portrait tablets. Short, wide windows can
+   still fit the controls beside the board. */
+@media (max-width: 567px), (max-width: 659px) and (min-height: 376px),
+       (max-width: 1000px) and (max-aspect-ratio: 6/5) {
+  .board-layout {
+    --board-max: 640px;
+    grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 4px;
+  }
+  .board-column { width: 100%; max-width: var(--column-limit); position: static; }
+  .board-side { width: 100%; max-width: 640px; padding-inline: var(--gutter); }
+}
+@media (max-height: 700px) {
+  .board-page { --rail: 16px; }
+  .board-layout { --board-top: 4px; }
+}
+@media (max-width: 567px) and (max-height: 560px) {
+  .board-page { --mast-height: 90px; }
+  .board-page .mast { padding-top: 1px; }
+  .board-page .site-nav { margin-top: 0; }
+}
+@media (min-width: 568px) and (max-height: 700px) {
+  .board-page { --mast-height: 56px; }
+  .board-page .mast {
+    grid-template-columns: auto 1fr auto; min-height: var(--mast-height);
+    padding: 0 var(--s4); margin-bottom: 0;
+  }
+  .board-page .site-nav { grid-area: 1 / 2; justify-content: center; gap: clamp(8px, 2vw, 32px); margin: 0; }
+  .board-page .engine-pill { position: static; font-size: 0; padding: 0; }
+}
+
+@media (min-width: 568px) and (max-width: 659px) and (max-height: 375px) {
+  .board-page .board-layout { --side: 45vw; }
 }

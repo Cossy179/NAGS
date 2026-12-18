@@ -1,16 +1,10 @@
 /* Puzzles page: the board on the club mat with the puzzle's own sheet beside
    it. Board, header and tiles come from kit.css. */
 
-.pz {
-  --side: clamp(300px, 26vw, 380px);
-  --board: clamp(264px, min(calc(100svh - 76px - 2 * var(--rail) - 56px), calc(100vw - 2 * var(--page-pad) - var(--side) - clamp(28px, 3.5vw, 56px) - 2 * var(--rail))), 760px);
-  display: grid; grid-template-columns: auto minmax(0, var(--side)); justify-content: center; align-items: start;
-  gap: var(--s5) clamp(28px, 3.5vw, 56px); padding: var(--s5) var(--page-pad) var(--s7); outline: none;
-}
-.pz-board { width: var(--board); }
+.pz { --side: clamp(300px, 26vw, 380px); }
 
 /* ---------------------------------------------------------------- sheet */
-.pz-side { display: grid; align-content: start; padding-top: var(--rail); }
+.pz-side { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: var(--rail); }
 .pz-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s4); }
 .pz-title { margin: 0; font-size: clamp(2.25rem, 3.4vw, 3.25rem); font-weight: 760; font-stretch: 100%; letter-spacing: -.05em; line-height: 1; text-transform: none; }
 .pz-daily { font-size: .8125rem; font-weight: 760; font-stretch: 75%; letter-spacing: .14em; text-transform: uppercase; color: var(--print);
@@ -43,8 +37,8 @@
 .pz-btn.primary { grid-column: 1 / -1; min-height: 56px; background: var(--chalk); color: var(--ink); box-shadow: var(--lift-sm); font-size: .9375rem; }
 .pz-btn.primary:hover { background: var(--buff-hi); }
 
-.pz-filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: var(--s6) 0 0; padding: var(--s5) 0 0; border: 0; border-top: 1px solid var(--rule); }
-.pz-filters legend { grid-column: 1 / -1; float: left; width: 100%; padding: 0; margin: 0; }
+.pz-filters { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: var(--s6) 0 0; padding: var(--s5) 0 0; border: 0; border-top: 1px solid var(--rule); }
+.pz-filters legend { grid-column: 1 / -1; float: left; padding: 0; margin: 0; }
 .pz-filters label { display: grid; gap: 6px; font-size: .6875rem; font-weight: 760; font-stretch: 75%; letter-spacing: .14em; text-transform: uppercase; color: var(--print-2); }
 .pz-filters select {
   min-height: 44px; width: 100%; padding: 0 36px 0 12px; border: 0; border-radius: 7px; appearance: none; cursor: pointer;
@@ -65,7 +59,6 @@
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 900px) {
-  .pz { --board: min(calc(100vw - 2 * var(--rail)), 640px); grid-template-columns: minmax(0, 1fr); justify-items: center; padding: var(--s2) 0 var(--s7); }
-  .pz-side { width: 100%; max-width: 640px; padding: var(--s2) var(--gutter) 0; }
+  .pz-side { padding-top: var(--s2); }
   .pz-status { min-height: 68px; margin: var(--s4) 0; }
 }

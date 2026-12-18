@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies (CPU-only PyTorch)
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -r requirements-onnx.txt
       # Every engine a Python test runs: without one its tests skip, which CI would not show as a failure.
       - name: Build the engines (used by the match, self-play, data and NNUE tests)
