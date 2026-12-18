@@ -1,5 +1,6 @@
 // Keep the sixth opponent out of the public preset list, URLs and saved preferences.
-import { award, find, get, quiet } from './vault.js';
+import { closeSecret } from './shortcuts.js';
+import { award, find, get, quiet, say, scenery, setSummon } from './vault.js';
 import { botById } from './bots.js';
 
 const max = botById('max');
@@ -34,16 +35,13 @@ function whisperFor(move, yours, ply, choice) {
   return lines[choice % lines.length].replace('{square}', move.to).replace('{piece}', names[move.piece]);
 }
 
-const sequences = { '↑↑↓↓←→←→ba': 'abaddon', matrix: 'matrix', midnight: 'midnight' };
-const arrows = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
-
 export function initSecrets({ canStart, start, leave, sound }) {
   const $ = id => document.getElementById(id);
   const dialog = $('summon'), crest = $('crest'), bubble = $('whisper');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const low = matchMedia('(max-height: 560px)');
   const narrow = matchMedia('(max-width: 567px)');
-  let active = false, keys = '', taps = 0, lastTap = 0, oracle = 0;
+  let active = false, taps = 0, lastTap = 0, oracle = 0;
   let fade, choice = 0;
 
   function clear() {
@@ -72,40 +70,20 @@ export function initSecrets({ canStart, start, leave, sound }) {
     fade = setTimeout(clear, 5400);
   }
 
-  function scenery(name) {
-    $('scenery')?.remove();
-    const current = document.body.dataset.secret;
-    delete document.body.dataset.secret;
-    if (!name || name === current) return;
-    find(name);
-    document.body.dataset.secret = name;
-    const field = document.createElement('div');
-    field.id = 'scenery';
-    field.setAttribute('aria-hidden', 'true');
-    if (name === 'matrix') {
-      for (let i = 0; i < 36; i++) {
-        const stream = document.createElement('span');
-        stream.textContent = Array.from({length: 30}, () => '01♟♜♞♝♛♚'[Math.floor(Math.random() * 8)]).join('');
-        stream.style.animationDelay = '-' + Math.random() * 12 + 's';
-        field.append(stream);
-      }
+  function summon(withSound = true) {
+    if (dialog.open) return;
+    if (!canStart()) {
+      say(active ? 'Abaddon is already here.' : 'Summon Abaddon on Play before the first move of a new, non-contract game.', true);
+      return;
     }
-    document.body.prepend(field);
-  }
-
-  $('themes').addEventListener('click', () => scenery());
-
-  function summon() {
-    if (!canStart() || dialog.open) return;
     $('summonEffects').checked = !reduced.matches;
     dialog.showModal();
-    sound();
+    if (withSound) sound();
   }
 
   function toggle(on) {
     active = on;
     if (on) award('deal');
-    keys = '';
     taps = 0;
     clear();
     scenery();
@@ -115,10 +93,10 @@ export function initSecrets({ canStart, start, leave, sound }) {
     crest.querySelector('img').src = active ? 'abaddon.svg' : 'pieces/bN.svg';
   }
 
-  $('dismiss').onclick = () => dialog.close();
+  $('dismiss').onclick = () => closeSecret(dialog);
   for (const button of dialog.querySelectorAll('[data-side]')) {
     button.onclick = () => {
-      dialog.close();
+      closeSecret(dialog);
       if (!canStart()) return;
       $('glitches').checked = $('summonEffects').checked;
       toggle(true);
@@ -150,34 +128,24 @@ export function initSecrets({ canStart, start, leave, sound }) {
     if (taps === 6) { taps = 0; summon(); }
   };
 
-  window.addEventListener('keydown', event => {
-    if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
-        event.target.isContentEditable || event.target.closest?.('input, textarea, select') || dialog.open) {
-      keys = '';
-      return;
-    }
-    if (event.key === 'Shift') return;
-    if (event.key === 'Escape' && document.body.dataset.secret) scenery();
-    if (event.repeat || (event.key.length !== 1 && !arrows[event.key]) || !canStart()) { keys = ''; return; }
-    const key = arrows[event.key] || event.key.toLowerCase();
-    // Retain only prefixes of the three codes, never arbitrary typed text.
-    const previous = keys;
-    keys += key;
-    while (keys && !Object.keys(sequences).some(code => code.startsWith(keys))) keys = keys.slice(1);
-    if (previous && keys.length > 1 && arrows[event.key]) event.preventDefault();
-    const name = sequences[keys];
-    if (!name) return;
-    keys = '';
-    if (name === 'abaddon') summon();
-    else scenery(name);
-  });
+  dialog.onkeydown = event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeSecret(dialog);
+  };
+  setSummon(summon);
+  if (location.hash === '#summon') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    // Let app.js finish binding its game state before calling canStart.
+    queueMicrotask(() => summon(false));
+  }
 
   return {
     get active() { return active; },
     clear,
     reset() {
       clear();
-      keys = '';
       taps = 0;
       if (!active) return;
       choice = Math.floor(Math.random() * humanLines.length);

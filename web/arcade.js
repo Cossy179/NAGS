@@ -1,4 +1,5 @@
-import { find } from "./vault.js";
+import { find } from './vault.js';
+import { closeSecret } from './shortcuts.js';
 // A self-contained game per public page. The arcade never touches the live board.
 import { load, save } from './platform.js';
 
@@ -115,7 +116,7 @@ window.addEventListener('storage', event => {
   if (dialog.open && event.key?.startsWith('nags.arcade.')) collection();
 });
 
-$('header button').onclick = () => dialog.close();
+$('header button').onclick = () => closeSecret(dialog);
 $('#arcReset').onclick = reset;
 theme.onclick = () => {
   const enabled = document.body.classList.toggle('aurora');
@@ -127,6 +128,11 @@ $('details').ontoggle = () => {
 };
 dialog.onkeydown = event => {
   event.stopPropagation(); // Arrow keys and Escape belong to this dialog.
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSecret(dialog);
+    return;
+  }
   if (id === 'challenges' && /^[1-9]$/.test(event.key) && !event.repeat &&
       !event.ctrlKey && !event.metaKey && !event.altKey) {
     cells[Number(event.key) - 1].click();
