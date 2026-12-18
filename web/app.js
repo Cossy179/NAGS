@@ -6,6 +6,7 @@ import { recap, saveAccuracy } from './recap.js';
 import * as lb from './leaderboard.js';
 import * as rv from './review.js';
 import * as bots from './bots.js';
+import { ABADDON, initSecrets } from './secrets.js';
 
 const $ = (id) => document.getElementById(id);
 const FILES = 'abcdefgh';
@@ -57,7 +58,7 @@ const engineColor = () => (human === 'w' ? 'b' : 'w');
 const activeMoveSearch = () => pending.some((p) => !p.stale && p.kind === 'move');
 const levelName = (ms) => document.querySelector(`#levels button[data-ms="${ms}"]`)?.dataset.name ?? 'Club';
 const opponentName = () => (gameBot ? `${gameBot.name} · ${gameBot.label}` : levelName(gameMs));
-const ratedAllowed = () => !contractParam && !challenge && lb.ratedOn();
+const ratedAllowed = () => !secrets.active && !contractParam && !challenge && lb.ratedOn();
 const levelKey = (ms) => levelName(ms).toLowerCase();
 const gameOver = () => resigned || game.isGameOver();
 const ratedUnderway = () => gameRated && lb.ratedInProgress();
@@ -164,7 +165,8 @@ function onEngineLine(line) {
       maybeEngineMove();
       return;
     }
-    if (search.bot && search.fen === game.fen()) {
+    // Full-strength searches use the engine's final bestmove, even without a PV.
+    if (search.bot && search.bot.select.temperature > 0 && search.fen === game.fen()) {
       const verbose = game.moves({ verbose: true });
       const legal = verbose.map((m) => m.from + m.to + (m.promotion ?? ''));
       const captures = new Set(verbose.filter((m) => m.captured).map((m) => m.from + m.to));
@@ -562,6 +564,7 @@ function afterMove(move, instant) {
   animateMove(move, instant);
   playSound(move);
   refresh();
+  secrets.move(move, move.color === human, plyTimes.length);
   if (game.isGameOver()) {
     const id = gameId;
     const result = gameRated ? lb.finishRated(uciMoves(), plyTimes.slice(), blurs) : null;
@@ -617,15 +620,17 @@ function refresh() {
   else if (resigned) { s = 'You resigned'; sub = 'Start a new game to play again'; }
   else if (game.isCheckmate()) { s = game.turn() === human ? 'Checkmate. NAGS wins.' : 'Checkmate. You win!'; sub = 'Start a new game to play again'; }
   else if (game.isGameOver()) { s = 'Draw'; sub = drawReason(); }
+  else if (thinking && secrets.active) { s = 'Abaddon is thinking'; sub = 'Searching for up to 6.66 seconds'; }
   else if (thinking) { s = 'NAGS is thinking'; sub = gameBot ? `Playing as ${gameBot.name}` : `Searching for ${(gameMs / 1000).toFixed(1)} s`; }
   else {
     s = game.inCheck() ? 'Check! Your move' : 'Your move';
     sub = `You play ${human === 'w' ? 'White' : 'Black'}` + (gameRated ? ` · rated ${levelName(gameMs)} game` : ' · drag, tap or use the keyboard');
   }
-  if (game.history().length && (gameBot ? !ratedAllowed() && botId !== gameBot.id : moveMs !== gameMs))
+  if (!secrets.active && game.history().length && (gameBot ? !ratedAllowed() && botId !== gameBot.id : moveMs !== gameMs))
     sub += ` · ${ratedAllowed() ? levelName(moveMs) : bots.botById(botId).name} from next game`;
   $('levels').hidden = !ratedAllowed();
-  $('bots').hidden = ratedAllowed();
+  $('bots').hidden = secrets.active || ratedAllowed();
+  $('strengthLabel').hidden = secrets.active;
   contractUi?.update(contractState());
   const st = $('status');
   if (st.textContent !== s) { st.textContent = s; st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash'); }
@@ -752,6 +757,7 @@ async function showGameOver(id, ratedResult = null) {
   if (id !== gameId) return;
   const won = game.isCheckmate() && game.turn() !== human;
   const lost = resigned || (game.isCheckmate() && game.turn() === human);
+  secrets.clear();
   $('overIcon').innerHTML = won ? `<img src="${pieceImg(human, 'k')}" alt="">`
     : lost ? `<img src="${pieceImg(engineColor(), 'n')}" alt="">`
     : `<img src="pieces/wK.svg" alt="" style="width:44px"><img src="pieces/bK.svg" alt="" style="width:44px;margin-left:-14px">`;
@@ -759,6 +765,10 @@ async function showGameOver(id, ratedResult = null) {
   $('overText').textContent = won ? `Checkmate in ${Math.ceil(game.history().length / 2)} moves. Try a stronger level.`
     : resigned ? 'You resigned. Take another shot, or drop the strength a level.'
     : lost ? 'Checkmate. Take another shot, or drop the strength a level.' : drawReason();
+  if (secrets.active) {
+    $('overTitle').textContent = won ? 'Abaddon falls' : lost ? 'Abaddon wins' : 'Draw';
+    $('overText').textContent = won ? '“At last. The gate is closed.”' : lost ? '“The last light goes out.”' : '“The circle has no end.”';
+  }
   const rated = ratedResult !== null;
   $('overRated').textContent = rated ? 'Saving result…' : '';
   $('overContract').innerHTML = contractUi ? contractUi.showResult(contractState()).html : '';
@@ -978,6 +988,7 @@ addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- controls
 function newGame() {
   gameId++;
+  secrets.reset();
   countedStart=false;
   $('over').hidden = true;
   abandonSearches();
@@ -1005,7 +1016,7 @@ function newGame() {
 }
 
 function freezeBot() {
-  gameBot = gameRated ? null : bots.botById(botId);
+  gameBot = gameRated ? null : secrets.active ? ABADDON : bots.botById(botId);
   gameRng = bots.makeRng((Date.now() ^ (gameId * 0x9e3779b1)) >>> 0);
 }
 
@@ -1045,6 +1056,7 @@ $('flipBtn').onclick = () => {
   else refresh();
 };
 $('undoBtn').onclick = () => {
+  secrets.clear();
   if (activeMoveSearch()) {
     abandonSearches();
     game.undo();
@@ -1121,6 +1133,22 @@ if (challenge) {
   for (const b of $('bots').querySelectorAll('button')) b.disabled=true;
   $('strengthLabel').textContent='Machine challenge · No hints or take-backs';
 }
+const secrets = initSecrets({
+  canStart: () => !secrets.active && !challenge && !contractParam && !reviewing && !drag &&
+    !plyTimes.length && !gameOver() && !activeMoveSearch() && !ratedUnderway() && !engineFailed,
+  start(side) {
+    document.querySelector('#colors [data-c="' + side + '"]').click();
+    newGame();
+    window.scrollTo(0, 0);
+  },
+  leave: () => gameOver() || !game.history().length || confirm('Leave Abaddon and discard this unrated game?'),
+  sound() {
+    if (!soundOn) return;
+    unlockAudio();
+    if (actx) { tone(110, 0, 1.4, .1); tone(164.81, .13, 1.1, .07); tone(220, .27, .8, .04); }
+  },
+});
+
 lb.init(() => {
   // Signing up or toggling Rated takes effect at once if no move has been played.
   if (!game.history().length && !activeMoveSearch()) { gameRated = ratedAllowed(); freezeBot(); }

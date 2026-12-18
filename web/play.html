@@ -10,6 +10,7 @@
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kit.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="secrets.css">
 <link rel="stylesheet" href="contracts.css">
 </head>
 <body class="board-page">
@@ -36,7 +37,8 @@
 <main class="layout board-layout" id="main" tabindex="-1">
   <section class="play board-column">
     <div class="player" id="topPlayer">
-      <div class="avatar engine"><img src="pieces/bN.svg" alt=""></div>
+      <button class="avatar engine" id="crest" aria-label="Engine crest"><img src="pieces/bN.svg" alt=""></button>
+      <div class="whisper" id="whisper" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <div class="pinfo">
         <div class="pname"><span class="pn">NAGS</span><span class="badge" id="levelBadge">Club</span></div>
         <div class="captures" id="topCaps"></div>
@@ -79,6 +81,13 @@
 
   <aside class="side board-side" aria-label="Game">
     <div class="card status-card">
+      <div id="demonPanel" hidden>
+        <div class="entity"><img src="abaddon.svg" width="46" height="44" alt="">
+          <div><strong>Abaddon</strong><small>Unrated · 6.66s / move</small></div>
+          <button id="banish" class="btn">Exit mode</button>
+        </div>
+        <label><input id="glitches" type="checkbox" checked> Glitch effects</label>
+      </div>
       <div class="status print" id="status" role="status">Loading engine…</div>
       <div class="substatus" id="substatus">Downloading the 1.9 MB WebAssembly engine</div>
     </div>
@@ -211,6 +220,28 @@
   <span>Type: Archivo (SIL OFL)</span>
   <a href="https://github.com/Cossy179/NAGS" rel="noopener">Source on GitHub</a>
 </footer>
+
+<dialog id="summon" aria-labelledby="entityName" aria-describedby="entityInfo">
+  <button class="icon-btn" id="dismiss" aria-label="Close hidden opponent">×</button>
+  <div class="seal" aria-hidden="true">
+    <svg viewBox="0 0 300 300" fill="none" stroke="currentColor">
+      <circle cx="150" cy="150" r="146" stroke-dasharray="1 6.64" stroke-width="6"/>
+      <circle cx="150" cy="150" r="137"/><circle cx="150" cy="150" r="118"/>
+      <path d="M150 13 269 218H31ZM150 287 31 82H269ZM13 150 150 13 287 150 150 287Z"/>
+      <circle cx="150" cy="150" r="127" stroke-dasharray="56 10.5" stroke-width="2"/>
+    </svg>
+    <img src="abaddon.svg" width="256" height="240" alt="">
+  </div>
+  <div class="label">Hidden opponent &nbsp; / &nbsp; VI</div>
+  <h2 id="entityName">Abaddon</h2>
+  <p>“You remember the code. I remember you.”</p>
+  <div id="entityInfo">Demonic mode · Unrated<br>Full strength · Up to 6.66 seconds per move</div>
+  <div class="pact">
+    <button class="btn" data-side="w"><img src="pieces/wK.svg" width="28" alt="">Play White</button>
+    <button class="btn" data-side="b"><img src="pieces/bK.svg" width="28" alt="">Play Black</button>
+  </div>
+  <label><input id="summonEffects" type="checkbox" checked> Glitch effects</label>
+</dialog>
 
 <div class="modal" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoTitle" hidden>
   <div class="sheet promo-sheet plate"><div class="label" id="promoTitle">Promote to</div><div class="promo-row" id="promoRow"></div></div>
