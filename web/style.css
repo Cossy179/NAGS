@@ -1,7 +1,7 @@
 /* Play page: the board on the club mat, the scoresheet and the controls beside
    it. Tokens, type, header, tiles and the board itself come from kit.css. */
 
-:root { --evalw: 16px; --side: clamp(320px, 27vw, 400px); }
+:root { --evalw: 16px; --side: clamp(300px, 27vw, 400px); }
 .dim { color: var(--print-3); font-weight: 500; }
 .mono { font-variant-numeric: tabular-nums; }
 .plate .dim, .review .dim, .moves-card .dim, .sheet .dim { color: var(--ink-2); }
@@ -26,14 +26,11 @@
 
 /* ---------------------------------------------------------------- layout */
 .layout {
-  /* The board takes the height that is left after the header, two player strips and the rails. */
-  --board: clamp(264px, min(calc(100svh - 76px - 112px - 2 * var(--rail) - 40px), calc(100vw - 2 * var(--page-pad) - var(--side) - clamp(28px, 3.5vw, 56px) - 2 * var(--rail) - var(--evalw) - 10px)), 760px);
-  display: grid; grid-template-columns: auto minmax(0, var(--side)); justify-content: center; align-items: start;
-  gap: var(--s5) clamp(28px, 3.5vw, 56px); padding: var(--s4) var(--page-pad) var(--s7); outline: none;
+  --eval-gap: 10px;
+  --eval-space: calc(var(--evalw) + var(--eval-gap));
+  --player-space: 120px;
 }
-.play { display: grid; grid-template-columns: minmax(0, 1fr); width: calc(var(--board) + 2 * var(--rail) + var(--evalw) + 10px); }
-/* On a wide screen the board stays in view while the side column scrolls. */
-@media (min-width: 1001px) { .play { position: sticky; top: var(--s3); } }
+.play { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* The strip for the side at the bottom of the board goes below it. */
 #topPlayer { order: 1; } .board-row { order: 2; } #bottomPlayer { order: 3; }
 .play.swapped #topPlayer { order: 3; } .play.swapped #bottomPlayer { order: 1; }
@@ -41,7 +38,7 @@
 /* ---------------------------------------------------------------- players */
 .player {
   display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0;
-  margin-left: calc(var(--evalw) + 10px + var(--rail)); margin-right: var(--rail);
+  margin-left: calc(var(--eval-space) + var(--rail)); margin-right: var(--rail);
 }
 .avatar { width: 40px; height: 40px; display: grid; place-items: center; flex: none; transition: box-shadow var(--t) var(--ease); }
 .avatar.engine { background: var(--chalk); }
@@ -69,9 +66,7 @@
 @keyframes think { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 
 /* ---------------------------------------------------------------- board */
-.board-row { display: flex; gap: 10px; align-items: stretch; }
-.board-frame { flex: none; }
-.layout .board { width: var(--board); }
+.board-row { display: grid; grid-template-columns: var(--evalw) minmax(0, 1fr); gap: var(--eval-gap); }
 /* Evaluation: white's share from the bottom, level with the squares. */
 .evalbar { position: relative; width: var(--evalw); flex: none; margin-block: var(--rail); overflow: hidden; background: #0c1a12; box-shadow: 0 0 0 1px var(--rule); }
 .evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: var(--buff); transition: height .7s var(--ease); }
@@ -109,7 +104,7 @@
 @keyframes slide { from { translate: -100% 0; } to { translate: 250% 0; } }
 
 /* ---------------------------------------------------------------- side column */
-.side { display: grid; gap: 0; align-content: start; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
 .card { padding: var(--s5) 0; border-top: 1px solid var(--rule); }
 .card:first-child { border-top: 0; padding-top: var(--s2); }
 .label { margin-bottom: var(--s3); }
@@ -140,8 +135,8 @@
 .seg button.on small { color: var(--ink-2); }
 /* Opponents: a rank of five squares, one piece per level. The chosen square is
    highlighted like a selected square on the board, and its name is printed below. */
-.seg.bots { position: relative; gap: 0; padding-bottom: 34px; box-shadow: inset 0 0 0 0 transparent; }
-.seg.bots button, .seg.bots button:hover { position: static; min-height: 0; aspect-ratio: 1; padding: 0; background: var(--sq-light); }
+.seg.bots { position: relative; grid-auto-columns: minmax(0, 1fr); gap: 0; padding-bottom: 34px; box-shadow: inset 0 0 0 0 transparent; }
+.seg.bots button, .seg.bots button:hover { position: static; width: 100%; min-height: 0; aspect-ratio: 1; padding: 0; background: var(--sq-light); }
 .seg.bots button:nth-child(even), .seg.bots button:nth-child(even):hover { background: var(--sq-dark); }
 .seg.bots button.on { background: linear-gradient(var(--hl), var(--hl)), var(--sq-light); }
 .seg.bots button.on:nth-child(even) { background: linear-gradient(var(--hl-dark), var(--hl-dark)), var(--sq-dark); }
@@ -156,7 +151,7 @@
 .seg.bots button.on .bn, .seg.bots button.on small { width: auto; height: auto; overflow: visible; clip-path: none; bottom: 0; line-height: 24px; }
 .seg.bots button.on .bn { left: 0; font-size: .9375rem; font-weight: 820; color: var(--print); letter-spacing: .08em; }
 .seg.bots button.on small { right: 0; font-size: .8125rem; font-weight: 700; color: var(--print-2); }
-.setup-row { display: flex; gap: var(--s3); }
+.setup-row { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .colors { flex: none; gap: 2px; margin: 0; }
 .colors button { width: 52px; min-height: 52px; padding: 0; }
 .colors img { width: 32px; }
@@ -370,12 +365,7 @@ i.cls {
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 1000px) {
-  :root { --side: 100%; }
-  .layout { --board: min(calc(100vw - 2 * var(--rail) - var(--evalw) - 6px - 8px), 640px); grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 0; padding-top: var(--s2); }
-  .play { width: calc(var(--board) + 2 * var(--rail) + var(--evalw) + 6px); }
-  .board-row { gap: 6px; }
-  .player { margin-left: calc(var(--evalw) + 6px + var(--rail)); }
-  .side { width: 100%; max-width: 640px; padding-inline: var(--gutter); }
+  .layout { --eval-gap: 6px; }
   .lb-tabs { display: flex; gap: 2px; margin-bottom: var(--s4); }
   .lb-tabs button { flex: 1; min-height: 44px; border: 0; background: rgba(243, 239, 226, .06); color: var(--print-2); cursor: pointer;
                     font-size: .8125rem; font-weight: 780; font-stretch: 75%; letter-spacing: .1em; text-transform: uppercase; }
@@ -384,12 +374,22 @@ i.cls {
   .lb-col { display: none; }
   .lb-col.show { display: block; }
 }
+@media (min-width: 761px) and (max-width: 1170px) and (min-height: 701px) {
+  /* The engine status sits on its own line below the navigation. */
+  .layout { --player-space: 140px; }
+}
+@media (max-height: 560px) {
+  /* Keep the ranks together above both player strips in a short viewport. */
+  .layout { --player-space: 0px; }
+  .play .board-row { order: 0; }
+}
 @media (max-width: 1000px) {
   .engine-pill { font-size: .6875rem; letter-spacing: .1em; }
 }
 @media (max-width: 720px) {
   :root { --evalw: 8px; --rail: 16px; }
   .mast-tools { gap: 6px; }
+  .colors button { width: 44px; }
   .player { min-height: 48px; padding: 4px 0; }
   .avatar { width: 34px; height: 34px; }
   .avatar.engine img { width: 30px; }

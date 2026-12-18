@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="puzzles.css">
 <script type="module" src="puzzles.js"></script>
 </head>
-<body>
+<body class="board-page">
 <a class="skip-link" href="#puzzleApp">Skip to the puzzle</a>
 <header class="mast">
   <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" width="36" height="36" alt="">NAGS</a>
@@ -26,11 +26,11 @@
   <a class="source member-link" href="account.html">Profile</a>
 </header>
 
-<main id="puzzleApp" class="pz" tabindex="-1">
-  <section class="pz-board-col rail" aria-label="Board">
+<main id="puzzleApp" class="pz board-layout" tabindex="-1">
+  <section class="pz-board-col rail board-column" aria-label="Board">
     <div id="board" class="pz-board"></div>
   </section>
-  <section class="pz-side" aria-label="Puzzle">
+  <section class="pz-side board-side" aria-label="Puzzle">
     <div class="pz-head">
       <h1 id="title" class="pz-title print">Puzzle</h1>
       <a id="dailyLink" href="#daily" class="pz-daily">Daily puzzle</a>

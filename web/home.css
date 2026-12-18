@@ -118,7 +118,7 @@ h1 span { color: var(--chalk); }
 .panel-head a:hover { color: var(--chalk); }
 .panel-head > a, #puzzleMeta { color: var(--print-2); }
 .panel-head > a { font-size: .9375rem; }
-.rail { max-width: min(100%, 62svh + 2 * var(--rail)); margin: 14px auto; }
+.rail { max-width: min(100%, 0.62 * var(--screen-height) + 2 * var(--rail)); margin: 14px auto; }
 #dailyBoard { aspect-ratio: 1; background: var(--mat); }
 .pz-foot { border-top: 1px solid var(--rule); padding-top: 20px; }
 #puzzleStatus { margin: 0; font-size: .9375rem; color: var(--print-2); }

@@ -42,7 +42,7 @@ jobs:
         run: |
           (cd tests/wasm && npm i --no-save chess.js@1.0.0)
           for t in home bots puzzles contracts integration game-ui keyboard-board leaderboard; do node tests/wasm/$t.mjs; done
-      - name: Test Worker and browser account flows against local D1
+      - name: Test Worker, accounts and responsive boards locally
         timeout-minutes: 6
         run: |
           (cd worker && npm ci && npm run test:local && npx wrangler deploy --dry-run)
@@ -61,6 +61,7 @@ jobs:
           }
           node worker/check-release.mjs http://127.0.0.1:3000
           node tests/wasm/e2e-platform.cjs
+          node tests/wasm/e2e-responsive.cjs
       - name: Bot relative strength (fixed suite)
         run: node tests/wasm/bots-strength.mjs build-wasm/nags.js
       - name: Assemble site
