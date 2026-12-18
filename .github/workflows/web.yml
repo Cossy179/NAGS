@@ -65,6 +65,7 @@ jobs:
           node tests/wasm/e2e-platform.cjs
           node tests/wasm/e2e-responsive.cjs
           node tests/wasm/e2e-secrets.cjs
+          node tests/wasm/e2e-shortcuts.cjs
           node tests/wasm/e2e-arcade.cjs
           node tests/wasm/e2e-files.cjs
       - name: Bot relative strength (fixed suite)

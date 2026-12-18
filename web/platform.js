@@ -100,20 +100,6 @@ function initArcade() {
     }
   }
   trigger.onclick = open;
-  const code = 'arcade';
-  let matched = 0;
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Shift') return;
-    if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey ||
-        event.altKey || event.target.isContentEditable || event.target.closest?.('input, textarea, select, dialog, [role=textbox]') ||
-        busy()) {
-      matched = 0;
-      return;
-    }
-    const key = event.key.toLowerCase();
-    matched = key === code[matched] ? matched + 1 : Number(key === code[0]);
-    if (matched === code.length) { matched = 0; open(); }
-  });
   if (location.hash === '#arcade') {
     // Consume the fragment before the puzzle router reads it as a puzzle ID.
     history.replaceState(history.state, '', location.pathname + location.search);

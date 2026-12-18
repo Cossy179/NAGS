@@ -1,3 +1,4 @@
+import { closeSecret, listenForSecrets } from './shortcuts.js';
 import { badges, finds, games, skins } from './casebook.js';
 
 const $ = id => document.getElementById(id);
@@ -48,6 +49,7 @@ function paint(id) {
   else delete document.body.dataset.file;
 }
 function equip(id) {
+  scenery();
   put('equipped',id);
   paint(id);
 }
@@ -72,7 +74,7 @@ function profile() {
   summary.textContent = 'Unknown achievements  ·  ' + earned.length + ' / ' + Object.keys(badges).length;
   panel.append(summary);
   const note = document.createElement('p');
-  note.textContent = 'Private to this browser and player. Open the terminal with three backticks or tap >_ in the footer.';
+  note.textContent = 'Private to this browser and player. To open the terminal, press Backspace or the backtick key three times, or tap >_ in the footer.';
   panel.append(note);
   for (const [id,[title,hint]] of Object.entries(badges)) {
     const row = document.createElement('div');
@@ -116,6 +118,34 @@ function watcher() {
   reset();
 }
 
+let summon;
+export function setSummon(callback) { summon = callback; }
+
+export function scenery(name) {
+  $('scenery')?.remove();
+  const current = document.body.dataset.secret;
+  delete document.body.dataset.secret;
+  if (!name || name === current) return;
+  if (document.body.matches('.abyss, .lab-nemesis')) {
+    say('Leave the boss board to change scenery.',true);
+    return;
+  }
+  find(name);
+  document.body.dataset.secret = name;
+  const field = document.createElement('div');
+  field.id = 'scenery';
+  field.setAttribute('aria-hidden', 'true');
+  if (name === 'matrix') {
+    for (let i = 0; i < 36; i++) {
+      const stream = document.createElement('span');
+      stream.textContent = Array.from({length: 30}, () => '01♟♜♞♝♛♚'[Math.floor(Math.random() * 8)]).join('');
+      stream.style.animationDelay = '-' + Math.random() * 12 + 's';
+      field.append(stream);
+    }
+  }
+  document.body.prepend(field);
+}
+
 const archive = {
   'boot.log':'01 / R\nThe first machine was called Nemesis. During shutdown it wrote a second process, ABADDON. Read the binary in the background of this terminal.',
   'rain.bin':'02 / 01001111  ·  eight bits, one ASCII letter. The next file returned a 404.',
@@ -151,11 +181,7 @@ function action(label, handler) {
   else { el.type = 'button'; el.onclick = handler; }
   actions.append(el);
 }
-function closeConsole() {
-  panel.close();
-  // With no previous focus Chromium can keep routing keys to the hidden button.
-  if (panel.contains(document.activeElement)) document.activeElement.blur();
-}
+function closeConsole() { closeSecret(panel); }
 export function openConsole(cmd = 'help') {
   if (!panel) {
     panel = document.createElement('dialog');
@@ -210,6 +236,17 @@ function command(cmd) {
     for (const [name,c] of [['Unrated lab','lab'],['Roast me','roast'],['Files','ls'],['Skins','skins'],['Discoveries','register'],['Engine HUD','root']]) action(name,go(c));
     action('Achievements','account.html#fileBadges');
     action('Clues',go('hints'));
+  } else if (cmd === 'konami' || cmd === 'abaddon' || cmd === '↑↑↓↓←→←→ba') {
+    if (summon) { closeConsole(); summon(); return; }
+    line('KONAMI / Signal received.\nAbaddon awaits on a fresh, unrated Play board.');
+    action('Summon Abaddon →','play.html#summon');
+    actions.firstElementChild.focus();
+  } else if (cmd === 'arcade') {
+    if ($('arcadeCoin')) { closeConsole(); $('arcadeCoin').click(); }
+    else { line('Night Arcade'); action('Play on Home →','./#arcade'); }
+  } else if (cmd === 'matrix' || cmd === 'midnight') {
+    closeConsole();
+    scenery(cmd);
   } else if (cmd === 'roast') {
     find('roast');
     line('NAGS / performance review\n\n' + roasts[roastIndex++ % roasts.length]);
@@ -257,7 +294,7 @@ function command(cmd) {
       list.map(id => (has(id) ? '◆ ' : '◇ ') + finds[id]).join('\n'));
     action('Clues',go('hints'));
   } else if (cmd === 'hints') {
-    line('Try VOID, ENPASSANT, BREACH or ROOT. RESET restores your colours. REPORTS recalls your chess jokes.\nWatch Home for one idle minute. Visit at 03:33. Try ARCADE.\nOn Play try MATRIX, MIDNIGHT, six taps on the crest, three undos, or seven taps on h8. Play the Cow or the Bongcloud. Ride one knight ten turns in a row.\nConsole puzzle? Type SOURCE.');
+    line('Try VOID, ENPASSANT, BREACH or ROOT. Use ↑ ↑ ↓ ↓ ← → ← → B A or type KONAMI to summon Abaddon. RESET restores your colours. REPORTS recalls your chess jokes.\nWatch Home for one idle minute. Visit at 03:33. Try ARCADE.\nOn Play try MATRIX, MIDNIGHT, six taps on the crest, three undos, or seven taps on h8. Play the Cow or the Bongcloud. Ride one knight ten turns in a row.\nConsole puzzle? Type SOURCE.');
   } else if (cmd === 'skins') {
     line('COLOUR MEMORY / choose a skin or type its code on any page. Special sets are earned in play.');
     for (const [id,name] of Object.entries(skins)) {
@@ -326,29 +363,21 @@ export function initVault(load, save, viewer) {
   footer?.append(trigger);
   trigger.onclick = () => openConsole();
   $('themes')?.addEventListener('click', () => equip(''));
-  const codes = ['```','roast','lab','root','void','enpassant','reset',...Object.keys(skins).filter(k => !restricted.includes(k))];
-  let prefix = '';
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Shift') return;
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
-        event.repeat || event.target.isContentEditable || event.target.closest?.('input,textarea,select,[role=textbox],dialog') ||
-        document.querySelector('dialog[open], .modal:not([hidden]), .bv-promo:not([hidden])')) {
-      prefix = '';
-      return;
-    }
-    if (event.key === 'Escape') $('fileStats')?.remove();
-    prefix += event.key.toLowerCase();
-    while (prefix && !codes.some(code => code.startsWith(prefix))) prefix = prefix.slice(1);
-    if (codes.includes(prefix)) {
-      const cmd = prefix;
-      prefix = '';
-      if (cmd === 'root') developer();
-      else if (cmd === 'reset') equip('');
-      else if (Object.hasOwn(skins,cmd) && cmd !== 'breach') {
-        unlock(cmd);
-        equip(cmd);
-        say(skins[cmd]+' active · type RESET to restore',true);
-      } else openConsole(cmd === '```' ? 'help' : cmd);
-    }
+  const words = ['terminal','konami','arcade','matrix','midnight','roast','lab','root','void',
+    'enpassant','reset','hints','source','reports','skins','register','nemesis',...Object.keys(skins).filter(k => !restricted.includes(k))];
+  listenForSecrets(words, cmd => {
+    if (cmd === 'escape') {
+      $('fileStats')?.remove();
+      if (document.body.dataset.secret) scenery();
+    } else if (cmd === 'konami' && summon) summon();
+    else if (cmd === 'arcade' && $('arcadeCoin')) $('arcadeCoin').click();
+    else if (cmd === 'matrix' || cmd === 'midnight') scenery(cmd);
+    else if (cmd === 'root') developer();
+    else if (cmd === 'reset') equip('');
+    else if (Object.hasOwn(skins,cmd) && cmd !== 'breach') {
+      unlock(cmd);
+      equip(cmd);
+      say(skins[cmd]+' active · type RESET to restore',true);
+    } else openConsole(cmd === 'terminal' ? 'help' : cmd);
   });
 }
