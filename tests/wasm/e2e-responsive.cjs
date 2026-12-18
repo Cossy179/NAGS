@@ -25,9 +25,13 @@ const sizes = [
       for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
         const result = await page.locator('.board').evaluate(async (board, daily) => {
+          const afterPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          // Viewport units can still reflect the previous size when setViewportSize resolves.
+          // Let the new layout paint before choosing the scroll position.
+          await afterPaint();
           if (daily) board.scrollIntoView({ block: 'center', behavior: 'instant' });
           else window.scrollTo(0, 0);
-          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          await afterPaint();
           const rect = board.getBoundingClientRect();
           const squares = [...board.querySelectorAll('.sq')];
           const reachable = squares.filter(square => {
