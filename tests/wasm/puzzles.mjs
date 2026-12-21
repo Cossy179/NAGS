@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Chess } from './chess-loader.mjs';
 import {
   createPuzzle, dailyPuzzle, dailyIndex, utcDayKey, filterPuzzles, themeList, nextPuzzle, parseRoute,
-  loadProgress, saveProgress, recordResult, emptyProgress, safeStorage, STORAGE_KEY,
+  loadProgress, saveAttempt, saveProgress, recordResult, emptyProgress, safeStorage, STORAGE_KEY,
 } from '../../web/puzzles.js';
 
 const data = JSON.parse(readFileSync(new URL('../../web/data/puzzles.json', import.meta.url), 'utf8'));
@@ -179,6 +179,41 @@ test('revealing a solution is tracked separately, never as a solve', () => {
   const old = loadProgress(st);
   assert.deepEqual(old.revealed, {}); assert.equal(old.solved.x, 'clean');
   assert.equal(recordResult(old, 'y', { clean: false, revealed: true }).revealed.y, true);
+});
+
+test('a stale tab cannot undo a daily solve or overwrite other progress', () => {
+  const storage = new MemStorage();
+  const stale = loadProgress(storage);
+  const dailyKey = '2026-12-18';
+  const solved = saveAttempt(storage,stale,'one',{clean:true,dailyKey});
+  saveAttempt(storage,stale,'one',{wrong:true});
+  assert.deepEqual(loadProgress(storage),solved);
+  saveAttempt(storage,stale,'two',{wrong:true});
+  const current = loadProgress(storage);
+  assert.ok(current.failed.two && current.daily[dailyKey]);
+  assert.equal(current.solved.one,'clean');
+  assert.equal(current.best,1);
+  assert.equal(current.streak,0);
+});
+
+test('a stale tab that finishes with help or reveals keeps the solve and streak', () => {
+  for (const finish of [{clean:false}, {clean:false,revealed:true}]) {
+    const storage = new MemStorage();
+    let progress = emptyProgress();
+    for (const id of ['a','b','c']) progress = saveAttempt(storage,progress,id,{clean:true});
+    const stale = loadProgress(storage);
+    const dailyKey = '2026-12-18';
+    const solved = saveAttempt(storage,stale,'daily',{clean:true,dailyKey});
+    assert.equal(solved.streak,4);
+    saveAttempt(storage,stale,'daily',{wrong:true});
+    saveAttempt(storage,stale,'daily',{...finish,dailyKey});
+    assert.deepEqual(loadProgress(storage),solved);
+    // An unsolved puzzle still ends the streak.
+    const after = saveAttempt(storage,stale,'d',finish);
+    assert.equal(after.streak,0);
+    assert.equal(after.best,4);
+    assert.equal(after.solved.daily,'clean');
+  }
 });
 
 test('storage unavailable is handled', () => {

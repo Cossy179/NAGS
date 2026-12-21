@@ -36,19 +36,20 @@ export function labEngine() {
   const send = cmd => worker.postMessage(cmd);
   send('uci');
   send('setoption name Hash value 32');
-  function search(game, bot, ms) {
+  function search(game, bot, ms, position=false) {
     if (stopped || pending) return Promise.reject(new Error('Unavailable'));
     return new Promise((resolve,reject) => {
       pending = {sign: game.turn() === 'w' ? 1 : -1, lines:[],resolve,reject};
       alarm = setTimeout(stop,45000);
       const plan = bot && searchPlan(bot);
       (plan?.setoptions || ['setoption name MultiPV value 1']).forEach(send);
-      send('position startpos moves ' + game.history({verbose:true}).map(m=>m.lan).join(' '));
+      send(position ? 'position fen '+game.fen() : 'position startpos moves ' + game.history({verbose:true}).map(m=>m.lan).join(' '));
       send(plan?.go || 'go movetime ' + ms);
     });
   }
   return {
     stop,
+    analyse: game => search(game,null,800,true),
     async evaluate(game) {
       const result = await search(game,null,270);
       if (!result.eval) throw new Error('No evaluation');

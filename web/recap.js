@@ -1,3 +1,4 @@
+import { storeItem } from './library.js';
 import { viewer, save, request, flushGames, track, randomId } from './platform.js';
 
 const $ = (id) => document.getElementById(id);
@@ -77,6 +78,7 @@ export function recap(data, ratedResult) {
   track('finish');
   const record = { data: { ...data, id: randomId() }, player: viewer(), ratedResult };
   latest = record;
+  if (!record.player?.member) storeItem({...record.data,finished_at:Math.floor(Date.now()/1000)});
   if (!ratedResult) storePractice(record);
   $('shareStatus').textContent = '';
   $('saveResult').textContent = record.player?.member

@@ -1,0 +1,62 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const {randomBytes}=require('node:crypto');
+const origin='http://127.0.0.1:3000';
+const root=origin+'/NAGS/';
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const errors=[];
+  async function player(width) {
+    const context=await browser.newContext({hasTouch:true,viewport:{width,height:840}});
+    const page=await context.newPage();
+    page.setDefaultTimeout(15000);
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    const response=await page.request.post(origin+'/api/platform/register',{data:{name:'Human'+randomBytes(4).toString('hex')}});
+    const {player}=await response.json();
+    assert.ok(player?.member);
+    await page.goto(root+'rapid.html');
+    await page.evaluate(p=>localStorage.setItem('nags.player',JSON.stringify(p)),player);
+    await page.reload();
+    await page.check('#pledge');
+    return page;
+  }
+  try {
+    const a=await player(375), b=await player(410);
+    await a.tap('#join');
+    await a.tap('#cancel');
+    await a.waitForSelector('#join');
+    await a.tap('#join');
+    await a.waitForSelector('#cancel');
+    await b.tap('#join');
+    await Promise.all([a.waitForSelector('#live'),b.waitForSelector('#live')]);
+    assert.equal(a.url(),b.url());
+    assert.ok(a.url().includes('rapid='));
+    const [white,black]=(await a.getAttribute('#bottomSeat','data-color'))==='w'?[a,b]:[b,a];
+    await white.tap('[data-sq=e2]');
+    await white.tap('[data-sq=e4]');
+    await black.getByText('Your move',{exact:true}).waitFor();
+    const study=await black.context().newPage();
+    await study.goto(root+'analysis.html');
+    await study.click('#analyse');
+    await study.getByText(/Finish your public game/).waitFor();
+    await study.close();
+    await black.reload();
+    await black.getByText('Your move',{exact:true}).waitFor();
+    await black.tap('#resign');
+    await black.tap('#confirmResign');
+    await white.getByText('You won',{exact:true}).waitFor();
+    await white.getByText('Saved to your game library.').waitFor();
+    assert.ok(await white.isHidden('#propose'));
+    await white.tap('#report summary');
+    await white.tap('#submitReport');
+    await white.getByText(/Reported and blocked/).waitFor();
+    await white.goto(root+'analysis.html#library');
+    await white.fill('#search','public rapid');
+    await white.locator('.entry').filter({hasText:/public rapid.*win/}).first().click();
+    await white.tap('#last');
+    assert.match(await white.textContent('#line'),/e4/);
+    assert.deepEqual(errors,[]);
+    console.log('Two public profiles matched, played, refreshed, finished and reported.');
+  } finally { await browser.close(); }
+})();

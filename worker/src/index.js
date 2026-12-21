@@ -1,5 +1,7 @@
 // NAGS leaderboard API (Cloudflare Worker + D1).
 //
+//   POST /api/friends            private rapid invitation (guest seat key)
+//   GET  /api/friends/:room      private game WebSocket
 //   POST /api/players            {name}                     -> {id, name, key}
 //   POST /api/games              {level, color}             -> {id}        (auth)
 //   POST /api/games/:id/finish   {moves: [uci...]}          -> {result}    (auth)
@@ -14,6 +16,8 @@
 // legal and end the game, and checks the game took at least as long as the
 // engine needs to think at that level. Starting a new game while another is
 // unfinished records the old one as a loss, so refreshing can't dodge a defeat.
+import { friends } from './friends.js';
+export { FriendRoom } from './friends.js';
 import { Chess } from 'chess.js';
 import { assess } from './anticheat.js';
 import { LEVELS, HttpError, fail, json, body, sha256, randomHex, now, COUNTS } from './util.js';
@@ -34,6 +38,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
       const res = await route(req, env);
+      if (res.status === 101) return res;
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
       return res;
     } catch (e) {
@@ -74,6 +79,7 @@ async function route(req, env) {
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean); // ['api', ...]
   if (parts[0] !== 'api') fail(404, 'not found');
   const [, a, b, c] = parts;
+  if (a === 'friends' && parts.length <= 3) return friends(req, env, b);
   if (a === 'platform') {
     const response = await platform(req,env,b,{ auth, replay, rate, namePattern:NAME_RE });
     response.headers.set('Cache-Control','no-store');

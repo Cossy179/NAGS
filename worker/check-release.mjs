@@ -19,6 +19,8 @@ async function check(path, expected, options = {}) {
 }
 
 async function verify() {
+  const friends = await (await check('friends', 200)).json();
+  if (friends.version !== 2 || friends.rapid !== 600) throw new Error('Private rapid is unavailable');
   const community = await (await check('platform/community', 200)).json();
   if (
     !Array.isArray(community.leaders) ||
@@ -45,7 +47,7 @@ async function verify() {
   await check('platform/profile', 401);
   const board = await (await check('leaderboard', 200)).json();
   if (!board.totals || !Array.isArray(board.ratings)) throw new Error('Unexpected leaderboard response');
-  console.log('Player API, CORS, session enforcement and leaderboard passed.');
+  console.log('Private rapid, player API, CORS, session enforcement and leaderboard passed.');
   console.log('Google enabled:', community.google, 'Email enabled:', community.email);
 }
 

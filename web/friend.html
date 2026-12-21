@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Play a Friend · NAGS</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="friend.css">
+<script type="module" src="friend.js"></script>
+</head>
+<body>
+<a href="#controls" class="skip-link" id="skip">Skip to controls</a>
+<header class="room-header">
+  <a class="mast-brand" href="./" aria-label="NAGS home"><img src="mark.svg" alt="" width="32" height="32">NAGS</a>
+  <span class="mode">Private board</span>
+  <div id="network" role="status">Private</div>
+</header>
+<main>
+  <section id="table" aria-label="Live board">
+    <div class="seat" id="topSeat"><img src="pieces/bK.svg" alt=""><b>Friend</b><small>Black</small><time>10:00</time></div>
+    <div class="rail"><div id="liveBoard"></div></div>
+    <div class="seat" id="bottomSeat"><img src="pieces/wK.svg" alt=""><b>You</b><small>White</small><time>10:00</time></div>
+  </section>
+  <section id="controls" aria-label="Game controls" tabindex="-1">
+    <div class="eyebrow"><span id="round">Rapid</span><span>10 + 0</span><span id="stakes">Unrated</span></div>
+    <h1 id="headline">Play a friend<span>.</span></h1>
+    <p id="status" role="status">Each player has ten minutes. No account needed.</p>
+    <p id="notice" role="alert" hidden></p>
+    <div id="setup" hidden>
+      <button id="launch" class="primary">Create private link</button>
+      <p class="note">Keep this browser open or use the same browser to return. Your seat is saved on this device.</p>
+    </div>
+    <div id="invite" hidden>
+      <label for="address">Private invitation</label>
+      <input id="address" readonly>
+      <div class="row">
+        <button id="copy" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></svg><span>Copy link</span></button>
+        <button id="share" hidden>Share</button>
+      </div>
+      <p class="note">Share privately. The first guest plays Black. Both players must connect to start. Return using this link in the same browser.</p>
+    </div>
+    <div id="objective" hidden>
+      <b>Clean Sheet</b>
+      <span>Win without losing a queen.</span>
+      <p id="verdict"></p>
+    </div>
+    <div id="live" hidden>
+      <div class="row" id="regular">
+        <button id="offer">Offer draw</button>
+        <button id="resign">Resign</button>
+      </div>
+      <div id="incoming" hidden>
+        <p>Your friend offers a draw.</p>
+        <div class="row"><button id="agree" class="primary">Accept draw</button><button id="decline">Decline</button></div>
+      </div>
+      <div id="confirm" hidden>
+        <p>Resign this game? Your friend wins.</p>
+        <div class="row"><button id="confirmResign" class="danger">Resign game</button><button id="keep">Keep playing</button></div>
+      </div>
+    </div>
+    <div id="finished" hidden>
+      <div id="propose">
+        <label class="choice"><input type="checkbox" id="contract"> Add Clean Sheet to the rematch</label>
+        <p class="note">Win without losing a queen. Your friend must agree.</p>
+        <button id="rematch" class="primary">Offer rematch</button>
+      </div>
+      <div id="response" hidden>
+        <p id="terms"></p>
+        <div class="row"><button id="accept" class="primary">Accept rematch</button><button id="cancel">Decline</button></div>
+      </div>
+      <p id="saveNote" class="note">Save the PGN before a rematch replaces this replay.</p>
+      <a href="analysis.html#library">Analyse a saved game →</a>
+      <div class="row links"><button id="pgn">Save PGN</button><button id="shareResult">Copy result</button></div>
+    </div>
+    <div id="history" hidden>
+      <div class="history-heading"><span id="scoreLabel">Moves</span><span id="ply"></span></div>
+      <div id="scoresheet"></div>
+      <div class="row replay" id="replay" hidden>
+        <button id="first" aria-label="Starting position">|‹</button>
+        <button id="prev" aria-label="Previous move">‹</button>
+        <button id="next" aria-label="Next move">›</button>
+        <button id="last" aria-label="Final position">›|</button>
+      </div>
+    </div>
+    <details id="report" hidden>
+      <summary>Report &amp; block</summary>
+      <p>Send this game to moderators and prevent future pairings.</p>
+      <select aria-label="Report reason" id="reason"><option>Outside assistance</option><option>Stalling</option><option>Rating manipulation</option><option>Inappropriate name</option></select>
+      <button id="submitReport">Submit report</button>
+      <p id="reportStatus" role="status"></p>
+    </details>
+    <a href="friend.html#new" id="another" hidden>Create another room →</a>
+  </section>
+</main>
+<footer class="room-footer"><a href="./">← Home</a><span>Pieces adapted from Colin M.L. Burnett · CC BY-SA 3.0</span></footer>
+</body>
+</html>

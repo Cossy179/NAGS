@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<title>Analysis &amp; library · NAGS</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="analysis.js"></script>
+</head>
+<body>
+<header class="studio-bar"><a class="mast-brand" href="./"><img src="mark.svg" alt="" width="31">NAGS</a>
+<a href="rapid.html">Public rapid</a><a href="#library">Library</a><a class="member-link" href="account.html">Profile</a></header>
+<main class="studio">
+  <section id="position">
+    <div class="tag" id="side">White to move</div>
+    <div class="rail"><div id="board"></div></div>
+    <div class="toolbar" id="transport">
+      <button id="start" aria-label="Starting position">|‹</button><button id="prev" aria-label="Previous move">‹</button>
+      <span id="ply">0 / 0</span>
+      <button id="next" aria-label="Next move">›</button><button id="last" aria-label="Final position">›|</button>
+      <button id="flip">Flip</button>
+    </div>
+  </section>
+  <section id="desk">
+    <div class="tag">NAGS / Chess toolkit</div>
+    <h1>Analysis<em>.</em></h1>
+    <p id="source">Play either side or load a position.</p>
+    <div class="panel" id="evaluate">
+      <div class="tag" id="engineLabel">Engine / NAGS</div>
+      <p id="evaluation" role="status">Select Analyse for a score and best move.</p>
+      <div class="toolbar">
+        <button id="analyse" class="primary">Analyse</button>
+        <button id="puzzle">Make puzzle</button>
+        <button id="reveal" hidden>Reveal move</button>
+        <button id="exit" hidden>End practice</button>
+      </div>
+    </div>
+    <div id="line" aria-label="Moves"></div>
+    <div class="toolbar" id="actions">
+      <button id="reset">New board</button><button id="save">Save game</button><button id="download">Export PGN</button>
+    </div>
+    <details id="importer" class="panel">
+      <summary>Load position or import PGN</summary>
+      <label for="fen">Position (FEN)</label>
+      <input id="fen" spellcheck="false">
+      <div class="toolbar"><button id="loadFen">Load FEN</button><button id="copyFen">Copy current FEN</button></div>
+      <label for="pgn">Paste a game or choose a .pgn file</label>
+      <textarea id="pgn" rows="4" spellcheck="false"></textarea>
+      <input id="file" aria-label="Choose PGN file" type="file" accept=".pgn,text/plain,application/x-chess-pgn">
+      <button id="loadPgn" class="primary">Import game</button>
+      <p>One game at a time. Analysis follows the main line. Playing from an earlier move creates a new line.</p>
+    </details>
+    <p id="feedback" role="status"></p>
+  </section>
+  <section id="library" class="panel">
+    <div class="tag">Personal archive</div>
+    <h2>Game library</h2>
+    <p id="privacy"></p>
+    <div class="toolbar"><input type="search" id="search" placeholder="Opponent, result, date or move" aria-label="Search library" maxlength="80">
+    <select id="type" aria-label="Library type"><option value="all">All items</option><option value="games">Games</option><option value="puzzles">Practice puzzles</option></select></div>
+    <div id="results"></div>
+    <p id="libraryStatus" role="status"></p>
+    <button id="more" hidden>Load more</button>
+  </section>
+</main>
+</body>
+</html>

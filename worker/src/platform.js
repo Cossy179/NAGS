@@ -1,3 +1,4 @@
+import { rapid } from './rapid.js';
 import { fail, json, body, now, randomHex, sha256 } from './util.js';
 import { consume, identity, limit, providers } from './identity.js';
 import { track } from './metrics.js';
@@ -155,6 +156,27 @@ async function history(req, env, id) {
   return json({ games: results.slice(0, 10), more: results.length > 10 });
 }
 
+// Private search across completed games. Keep bot statistics and ratings separate.
+async function library(req,env,id) {
+  const params=new URL(req.url).searchParams;
+  const page=Number(params.get('page') || 0);
+  if (!Number.isInteger(page) || page<0 || page>100000) fail(400,'Invalid page');
+  const query=(params.get('q') || '').trim().toLowerCase().slice(0,80);
+  const {results}=await env.DB.prepare(`SELECT * FROM (
+    SELECT id,finished_at,color,opponent,mode,result,moves FROM practice WHERE player_id=?
+    UNION ALL SELECT id,finished_at,color,level,'rated',result,moves FROM games
+      WHERE player_id=? AND finished_at IS NOT NULL AND verdict IS NOT 'cheat'
+    UNION ALL SELECT m.id,m.finished,CASE WHEN white=? THEN 'w' ELSE 'b' END,p.name,
+      CASE WHEN m.rated THEN 'ranked rapid' ELSE 'public rapid' END,
+      CASE WHEN m.winner IS NULL THEN 'draw' WHEN (m.winner='w')=(white=?) THEN 'win' ELSE 'loss' END,m.moves
+      FROM rapid_matches m JOIN players p ON p.id=CASE WHEN white=? THEN black ELSE white END
+      WHERE (white=? OR black=?) AND finished IS NOT NULL AND voided=0
+    ) WHERE instr(lower(opponent||' '||mode||' '||result||' '||coalesce(moves,'')||' '||date(finished_at,'unixepoch')),?)>0
+    ORDER BY finished_at DESC,id DESC LIMIT 26 OFFSET ?`)
+    .bind(id,id,id,id,id,id,id,query,page*25).all();
+  return json({games:results.slice(0,25),more:results.length>25});
+}
+
 async function practice(env, player, data, replay) {
   const { id, color, moves, opponent, mode, resigned, accuracy } = data;
   if (
@@ -250,6 +272,7 @@ async function progress(env, id, data) {
 export async function platform(req, env, path, { auth, replay, namePattern, rate }) {
   const get = req.method === 'GET';
   const db = env.DB;
+  if (get && path === 'rapid' && !req.headers.has('Authorization')) return rapid(env,req,null,null);
   if (get && path === 'community') {
     const [count, leaders] = await db.batch([
       db.prepare('SELECT COUNT(*) total FROM accounts'),
@@ -284,10 +307,12 @@ export async function platform(req, env, path, { auth, replay, namePattern, rate
   const player = await auth(req, env);
   const id = player.id;
   if (!player.member) fail(403, 'Register this nickname first');
+  if (path === 'rapid') return rapid(env,req,player,data);
   if (get && path === 'profile') {
     await rate(env, id);
     return overview(env, id);
   }
+  if (get && path === 'library') return library(req,env,id);
   if (get && path === 'history') return history(req, env, id);
   if (path === 'progress') return progress(env, id, data);
   if (get) fail(404, 'Unknown route');
@@ -342,6 +367,8 @@ export async function cleanup(env) {
     ...['sessions', 'challenges', 'quotas'].map((table) =>
       env.DB.prepare('DELETE FROM ' + table + ' WHERE expires<=?').bind(now())
     ),
+    env.DB.prepare('DELETE FROM rapid_queue WHERE seen<=?').bind(now()-15),
+    env.DB.prepare('DELETE FROM rapid_matches WHERE started IS NULL AND created<=?').bind(now()-60),
     env.DB.prepare('DELETE FROM activity WHERE day<?').bind(Math.floor(now() / 86400) - 29),
   ]);
 }

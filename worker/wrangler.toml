@@ -4,6 +4,8 @@ compatibility_date = "2026-11-01"
 
 # Origins allowed to call the API (comma-separated).
 [vars]
+# Ranked also requires a configured ADMIN_TOKEN.
+RAPID_RANKED = "false"
 ALLOWED_ORIGINS = "https://cossy179.github.io,http://localhost:8765"
 # New nicknames allowed per network per day (raise it in .dev.vars for local tests).
 SIGNUPS_PER_IP_PER_DAY = "5"
@@ -17,3 +19,11 @@ migrations_dir = "migrations"
 
 [triggers]
 crons = ["17 3 * * *"]
+
+[[durable_objects.bindings]]
+name = "FRIENDS"
+class_name = "FriendRoom"
+
+[[migrations]]
+tag = "friends-v1"
+new_sqlite_classes = ["FriendRoom"]
