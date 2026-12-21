@@ -119,3 +119,27 @@ assert.equal(library[0].moves,'e2e4');
 assert.equal(library[0].result,'win');
 assert.equal((await call(c,undefined,200,'platform/library')).games.length,0);
 console.log('Ranked seat enforcement, moves, settlement, rematch guard and private history passed.');
+
+// A room refuses a started match it never saw. When a room is lost, its match
+// keeps both players only while the game could still be running or posting.
+env.FRIENDS={idFromName:n=>n,get:()=>({fetch:async(url,init)=>
+  new Response(null,{status:JSON.parse(init.body).started?409:201})})};
+db.prepare('DELETE FROM rapid_queue').run();
+const newcomer=async name=>(await call(null,{name},200,'platform/register','198.51.100.7')).player;
+const f=await newcomer('Foxtrot'), g=await newcomer('Golf');
+const lost=randomHex(16);
+db.prepare('INSERT INTO rapid_matches(id,white,black,rated,created) VALUES(?,?,?,1,0)').run(lost,f.id,g.id);
+function startedAgo(seconds) {
+  const created=Math.floor(Date.now()/1000)-seconds;
+  db.prepare('UPDATE rapid_matches SET created=?,started=? WHERE id=?').run(created,created*1000,lost);
+}
+startedAgo(1200);
+assert.equal((await call(f)).match,lost);
+await call(f,join,503);
+startedAgo(1800);
+assert.equal((await call(f)).match,undefined);
+assert.ok((await call(f,join)).waiting);
+const next=(await call(g,join)).match;
+assert.ok(next && next!==lost);
+assert.equal((await call(f,{...join,action:'resume'})).match,next);
+console.log('A lost room releases both players once its game can no longer be running.');

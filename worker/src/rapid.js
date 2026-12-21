@@ -1,8 +1,13 @@
 import { fail, json, randomHex, sha256, now, body } from './util.js';
 import { limit } from './identity.js';
+import { RAPID } from './friend-game.js';
 
 const ranked = env => env.RAPID_RANKED === 'true' && (env.ADMIN_TOKEN?.length || 0) >= 32;
-const active = 'finished IS NULL AND (started IS NOT NULL OR created > ?)';
+// Seconds after pairing. A board has a minute to start, and a started game ends
+// within both clocks. Allow five more minutes to post the result. An older
+// unfinished row means its room was lost, so it no longer holds either player.
+const START = 60, LIVE = START + 2*RAPID/1000 + 300;
+const active = `finished IS NULL AND created > ? - CASE WHEN started IS NULL THEN ${START} ELSE ${LIVE} END`;
 const categories = ['Outside assistance','Stalling','Rating manipulation','Inappropriate name'];
 
 export async function rapid(env,req,player,data) {
@@ -12,7 +17,7 @@ export async function rapid(env,req,player,data) {
       db.prepare('SELECT rapid_elo rating,rapid_games games FROM accounts WHERE player_id=?').bind(id),
       db.prepare(`SELECT p.name,a.rapid_elo rating FROM accounts a JOIN players p ON p.id=a.player_id
         WHERE rapid_games>0 AND banned=0 ORDER BY rapid_elo DESC,rapid_games DESC LIMIT 20`),
-      db.prepare(`SELECT id FROM rapid_matches WHERE (white=? OR black=?) AND ${active}`).bind(id,id,time-60)
+      db.prepare(`SELECT id FROM rapid_matches WHERE (white=? OR black=?) AND ${active}`).bind(id,id,time)
     ]);
     if (!player) return json({ranked:ranked(env),leaders:leaders.results});
     return json({...profile.results[0],ranked:ranked(env),leaders:leaders.results,match:game.results[0]?.id});
@@ -63,14 +68,14 @@ export async function rapid(env,req,player,data) {
         (SELECT 1 FROM rapid_matches WHERE rated=1 AND finished>? AND
          ((white=a.player AND black=b.player) OR (white=b.player AND black=a.player)))))
       ORDER BY b.joined,b.player LIMIT 1`)
-      .bind(randomHex(16),time,id,rated,time-15,time-15,time-60,time-86400));
+      .bind(randomHex(16),time,id,rated,time-15,time-15,time,time-86400));
     batch.push(db.prepare(`DELETE FROM rapid_queue WHERE seen<=? OR player IN (
       SELECT white FROM rapid_matches WHERE ${active} UNION ALL SELECT black FROM rapid_matches WHERE ${active})`)
-      .bind(time-15,time-60,time-60));
+      .bind(time-15,time,time));
   }
   batch.push(db.prepare(`SELECT m.id,m.white,m.black,m.rated,m.created,m.started,w.name w,b.name b
     FROM rapid_matches m JOIN players w ON w.id=m.white JOIN players b ON b.id=m.black
-    WHERE (m.white=? OR m.black=?) AND ${active}`).bind(id,id,time-60),
+    WHERE (m.white=? OR m.black=?) AND ${active}`).bind(id,id,time),
     db.prepare('SELECT player FROM rapid_queue WHERE player=? AND seen>?').bind(id,time-15));
   const rows = await db.batch(batch);
   const match = rows.at(-2).results[0];
