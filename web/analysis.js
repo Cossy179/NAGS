@@ -197,9 +197,11 @@ async function analyse(practice) {
   try {
     checked(position.fen());
     if (player?.member) {
-      const info=await request('rapid');
+      // The engine runs in this browser. If the service can't say whether a
+      // public game is in progress (offline or down), analyse anyway, as for a guest.
+      const info=await request('rapid').catch(()=>null);
       if (version!==generation) return;
-      if (info.match) throw new Error('Finish your public game before using the engine.');
+      if (info?.match) throw new Error('Finish your public game before using the engine.');
     }
     engine=labEngine();
     const result=await engine.analyse(position);

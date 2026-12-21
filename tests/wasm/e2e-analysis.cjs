@@ -75,7 +75,18 @@ const root='http://127.0.0.1:3000/NAGS/';
     await page.waitForSelector('#reveal');
     await page.setViewportSize({width:1280,height:860});
     await snap('practice');
+    // A member still gets local analysis when the public game check can't be reached.
+    const response=await page.request.post(new URL(root).origin+'/api/platform/register',
+      {data:{name:'Lab'+Math.random().toString(16).slice(2,8)}});
+    const {player}=await response.json();
+    assert.ok(player?.member);
+    await page.evaluate(p=>localStorage.setItem('nags.player',JSON.stringify(p)),player);
+    await page.route('**/api/platform/rapid',r=>r.abort('internetdisconnected'));
+    await page.reload();
+    await page.waitForSelector('#board .sq');
+    await page.tap('#analyse');
+    await page.locator('#evaluation').filter({hasText:'for White'}).waitFor();
     assert.deepEqual(errors,[]);
-    console.log('Custom FEN, WASM analysis, practice, import, PGN round trip, variations and library search passed.');
+    console.log('Custom FEN, WASM analysis, practice, import, PGN round trip, variations, library search and offline member analysis passed.');
   } finally { await browser.close(); }
 })();
