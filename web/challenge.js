@@ -11,7 +11,7 @@ function select(b) {
   $('estimate').textContent = b.label;
   $('blurb').textContent = b.blurb;
   $('accept').href = 'play.html?challenge=1&bot=' + b.id;
-  $('send').textContent = 'Copy link';
+  $('send').textContent = 'Copy bot challenge link';
 }
 BOTS.forEach((b, i) => {
   const button = document.createElement('button');

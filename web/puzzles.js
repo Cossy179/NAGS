@@ -182,6 +182,24 @@ export function saveProgress(progress, storage) {
   try { storage.setItem(STORAGE_KEY, JSON.stringify(progress)); return true; } catch { return false; }
 }
 
+// Apply one event to the latest shared record. A tab may have been asleep
+// since before another tab solved this puzzle or grew the clean streak.
+export function saveAttempt(storage, fallback, id, event) {
+  const latest = storage ? loadProgress(storage) : fallback;
+  if (event.wrong && (latest.failed[id] || latest.solved[id])) return latest;
+  const next = event.wrong ? { ...latest, failed:{...latest.failed,[id]:true}, streak:0 }
+    : recordResult(latest,id,event);
+  saveProgress(next,storage);
+  return next;
+}
+
+export function updateAttempt(storage, fallback, id, event, done) {
+  const apply = () => done(saveAttempt(storage,fallback,id,event));
+  if (storage && globalThis.navigator?.locks) {
+    navigator.locks.request(STORAGE_KEY, apply).catch(apply);
+  } else apply();
+}
+
 // Records the end of one puzzle attempt. clean = solved without mistakes/hints.
 // revealed = the solution was shown: tracked separately, never counted as a solve.
 export function recordResult(progress, id, { clean, revealed = false, dailyKey = null }) {
@@ -265,7 +283,15 @@ async function init() {
     const seen = Object.keys(progress.revealed ?? {}).filter((id) => !progress.solved[id]).length;
     if (seen) $('stats').textContent += ` · Solutions seen ${seen}`;
   }
-  function save() { saveProgress(progress, storage); renderStats(); }
+  function save(event) {
+    updateAttempt(storage,progress,current.id,event, next => { progress = next; renderStats(); });
+  }
+  window.addEventListener('storage', event => {
+    if (storage && event.key?.endsWith('.puzzles.progress')) {
+      progress = loadProgress(storage);
+      renderStats();
+    }
+  });
 
   function buttons() {
     const solving = state?.status === 'solving';
@@ -314,8 +340,7 @@ async function init() {
     board.setMovable(null);
     const clean = !state.failed;
     track('puzzle');
-    progress = recordResult(progress, current.id, { clean, dailyKey: isDaily ? utcDayKey() : null });
-    save();
+    save({ clean, dailyKey: isDaily ? utcDayKey() : null });
     setStatus(clean ? 'Solved! Well played.' : 'Solved (with help).', 'good');
     buttons();
     $('nextBtn').focus({ preventScroll: true });
@@ -334,7 +359,7 @@ async function init() {
       board.playMove(r.move);
       board.flash([r.move.to], 'bad');
       setStatus('Not quite. Try again.', 'bad');
-      if (!progress.failed[current.id]) { progress.failed[current.id] = true; progress.streak = 0; save(); }
+      save({ wrong:true });
       later(() => {
         busy--;
         board.setPosition(before, state.lastMove());
@@ -372,8 +397,7 @@ async function init() {
     const moves = state.reveal();
     moves.forEach((m, i) => later(() => board.playMove(m), 500 * i));
     later(() => {
-      progress = recordResult(progress, current.id, { clean: false, revealed: true, dailyKey: isDaily ? utcDayKey() : null });
-      save();
+      save({ clean: false, revealed: true, dailyKey: isDaily ? utcDayKey() : null });
       setStatus(`Solution shown (not counted as solved): ${moves.map((m) => m.san).join(' ')}`, 'bad');
       buttons();
     }, 500 * moves.length);

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { Chess } from './chess-loader.mjs';
 import {
   createPuzzle, dailyPuzzle, dailyIndex, utcDayKey, filterPuzzles, themeList, nextPuzzle, parseRoute,
-  loadProgress, saveProgress, recordResult, emptyProgress, safeStorage, STORAGE_KEY,
+  loadProgress, saveAttempt, saveProgress, recordResult, emptyProgress, safeStorage, STORAGE_KEY,
 } from '../../web/puzzles.js';
 
 const data = JSON.parse(readFileSync(new URL('../../web/data/puzzles.json', import.meta.url), 'utf8'));
@@ -179,6 +179,21 @@ test('revealing a solution is tracked separately, never as a solve', () => {
   const old = loadProgress(st);
   assert.deepEqual(old.revealed, {}); assert.equal(old.solved.x, 'clean');
   assert.equal(recordResult(old, 'y', { clean: false, revealed: true }).revealed.y, true);
+});
+
+test('a stale tab cannot undo a daily solve or overwrite other progress', () => {
+  const storage = new MemStorage();
+  const stale = loadProgress(storage);
+  const dailyKey = '2026-12-18';
+  const solved = saveAttempt(storage,stale,'one',{clean:true,dailyKey});
+  saveAttempt(storage,stale,'one',{wrong:true});
+  assert.deepEqual(loadProgress(storage),solved);
+  saveAttempt(storage,stale,'two',{wrong:true});
+  const current = loadProgress(storage);
+  assert.ok(current.failed.two && current.daily[dailyKey]);
+  assert.equal(current.solved.one,'clean');
+  assert.equal(current.best,1);
+  assert.equal(current.streak,0);
 });
 
 test('storage unavailable is handled', () => {

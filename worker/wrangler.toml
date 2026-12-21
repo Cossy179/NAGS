@@ -17,3 +17,11 @@ migrations_dir = "migrations"
 
 [triggers]
 crons = ["17 3 * * *"]
+
+[[durable_objects.bindings]]
+name = "FRIENDS"
+class_name = "FriendRoom"
+
+[[migrations]]
+tag = "friends-v1"
+new_sqlite_classes = ["FriendRoom"]

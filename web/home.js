@@ -3,7 +3,7 @@ import { restoreProgress, track } from './platform.js';
 // No engine and no rated code. Puzzle progress is shared with the puzzle page
 // (nags.puzzles.*); the contract row only links to the casual contract game.
 import { dailyContract } from './contracts.js';
-import { CHESS_URL, createPuzzle, dailyPuzzle, utcDayKey, loadProgress, saveProgress, recordResult, safeStorage } from './puzzles.js';
+import { CHESS_URL, createPuzzle, dailyPuzzle, utcDayKey, loadProgress, updateAttempt, safeStorage } from './puzzles.js';
 import { createBoard } from './board-view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -92,7 +92,7 @@ async function startPuzzle() {
       board.playMove(r.move);
       board.flash([r.move.to], 'bad');
       say('Not quite. Try again.', 'bad');
-      if (!progress.failed[p.id]) { progress.failed[p.id] = true; progress.streak = 0; saveProgress(progress, storage); }
+      updateAttempt(storage,progress,p.id,{wrong:true}, next => { progress = next; });
       setTimeout(() => {
         busy--;
         board.setPosition(before, state.lastMove());
@@ -105,8 +105,7 @@ async function startPuzzle() {
     if (r.result === 'solved') {
       board.setMovable(null);
       track('puzzle');
-      progress = recordResult(progress, p.id, { clean: !state.failed, dailyKey: today });
-      saveProgress(progress, storage);
+      updateAttempt(storage,progress,p.id,{clean:!state.failed,dailyKey:today}, next => { progress = next; });
       showSolved(state.failed ? 'Solved with help. Next one at 00:00 UTC.' : 'Well played. Next one at 00:00 UTC.', true);
       return;
     }

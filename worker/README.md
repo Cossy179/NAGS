@@ -23,6 +23,16 @@ npm run deploy
 node check-release.mjs
 ```
 
+## Play a Friend
+
+The Worker owns unrated 10+0 games in a SQLite-backed Durable Object per room. After merge, run **Web (WASM)** on `main` with `deploy_worker` checked. Wrangler registers the `FRIENDS` binding and the `friends-v1` migration. Pages waits for the private rapid capability check. The D1 quota limits room creation to 60 requests per network per hour. Private results never enter the bot rating or leaderboard tables.
+
+A guest opens `friend.html` with the room ID and invitation in the fragment. The first guest to press Join claims Black. Each browser keeps its own random seat key in local storage. Reopen the same link in the same browser to reconnect. The server stores hashes of the invitation and keys. Clearing site data loses the seat. A waiting room expires after 24 hours. Finished games remain available for replay and PGN download until a rematch replaces the round or 24 hours pass.
+
+Both players must be connected to start the clock. Thereafter disconnects do not pause it. Each move must match the current seat, round, ply and legal position. Server alarms enforce flag fall even if both sockets disconnect. Rematch offers specify the Contract and require the other seat to accept the same terms.
+
+For local checks, run `worker/preview.sh` from the repository root with the WASM build available. Run `node tests/wasm/e2e-friends.cjs` and `node tests/wasm/e2e-daily.cjs` with Playwright and chess.js installed as in the web workflow. Run `npm run test:local` from `worker/` for rules and clock coverage.
+
 ## Test locally
 
 Local account and leaderboard regressions use `npm run test:local` from `worker/` after `npm ci` (Node 24).

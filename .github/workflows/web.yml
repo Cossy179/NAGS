@@ -68,6 +68,8 @@ jobs:
           node tests/wasm/e2e-shortcuts.cjs
           node tests/wasm/e2e-arcade.cjs
           node tests/wasm/e2e-files.cjs
+          node tests/wasm/e2e-friends.cjs
+          node tests/wasm/e2e-daily.cjs
       - name: Bot relative strength (fixed suite)
         run: node tests/wasm/bots-strength.mjs build-wasm/nags.js
       - name: Assemble site
