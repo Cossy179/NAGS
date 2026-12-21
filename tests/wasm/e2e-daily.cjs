@@ -1,4 +1,4 @@
-// Play out a real daily in Puzzles, then blunder on a stale Home tab.
+// Play out a real daily in Puzzles, then blunder and finish with help on a stale Home tab.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const root = 'http://127.0.0.1:3000/NAGS/';
@@ -23,8 +23,15 @@ const root = 'http://127.0.0.1:3000/NAGS/';
       await move(daily,uci);
     }
     await daily.waitForSelector('#dailyLink.done');
+    const start = await home.getAttribute('[data-sq="b4"]','aria-label');
     await move(home,'b4b3');
     await home.locator('#puzzleStatus').filter({hasText:/Not quite/}).waitFor();
+    // Then finish with help on Home: still not a reason to drop the solve or streak.
+    await home.waitForSelector(`[data-sq="b4"][aria-label="${start}"]`);
+    for (const uci of ['b4a5','c4d6','a5d8']) {
+      await move(home,uci);
+      await home.locator('#puzzleStatus').filter({hasText:/Your move again|Solved with help/}).waitFor();
+    }
     // Wait for queued writes in either tab, then verify the persisted result.
     const progress = await home.evaluate(()=>navigator.locks.request('nags.puzzles.progress',
       ()=>JSON.parse(localStorage.getItem('nags.puzzles.progress'))));
@@ -33,6 +40,6 @@ const root = 'http://127.0.0.1:3000/NAGS/';
     assert.equal(progress.streak,1);
     await home.reload();
     await home.waitForSelector('#puzzleNext');
-    console.log('A wrong move on Home preserves the daily solve and streak from Puzzles.');
+    console.log('A wrong move and an assisted finish on Home preserve the daily solve and streak from Puzzles.');
   } finally { await browser.close(); }
 })();

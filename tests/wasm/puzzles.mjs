@@ -196,6 +196,26 @@ test('a stale tab cannot undo a daily solve or overwrite other progress', () => 
   assert.equal(current.streak,0);
 });
 
+test('a stale tab that finishes with help or reveals keeps the solve and streak', () => {
+  for (const finish of [{clean:false}, {clean:false,revealed:true}]) {
+    const storage = new MemStorage();
+    let progress = emptyProgress();
+    for (const id of ['a','b','c']) progress = saveAttempt(storage,progress,id,{clean:true});
+    const stale = loadProgress(storage);
+    const dailyKey = '2026-12-18';
+    const solved = saveAttempt(storage,stale,'daily',{clean:true,dailyKey});
+    assert.equal(solved.streak,4);
+    saveAttempt(storage,stale,'daily',{wrong:true});
+    saveAttempt(storage,stale,'daily',{...finish,dailyKey});
+    assert.deepEqual(loadProgress(storage),solved);
+    // An unsolved puzzle still ends the streak.
+    const after = saveAttempt(storage,stale,'d',finish);
+    assert.equal(after.streak,0);
+    assert.equal(after.best,4);
+    assert.equal(after.solved.daily,'clean');
+  }
+});
+
 test('storage unavailable is handled', () => {
   const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() {} };
   assert.equal(safeStorage(broken), null);

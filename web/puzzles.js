@@ -184,9 +184,11 @@ export function saveProgress(progress, storage) {
 
 // Apply one event to the latest shared record. A tab may have been asleep
 // since before another tab solved this puzzle or grew the clean streak.
+// A solve is final: a later miss, assisted finish or reveal changes nothing.
 export function saveAttempt(storage, fallback, id, event) {
   const latest = storage ? loadProgress(storage) : fallback;
-  if (event.wrong && (latest.failed[id] || latest.solved[id])) return latest;
+  if (latest.solved[id] && !event.clean) return latest;
+  if (event.wrong && latest.failed[id]) return latest;
   const next = event.wrong ? { ...latest, failed:{...latest.failed,[id]:true}, streak:0 }
     : recordResult(latest,id,event);
   saveProgress(next,storage);
