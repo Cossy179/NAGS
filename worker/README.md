@@ -33,6 +33,18 @@ Both players must be connected to start the clock. Thereafter disconnects do not
 
 For local checks, run `worker/preview.sh` from the repository root with the WASM build available. Run `node tests/wasm/e2e-friends.cjs` and `node tests/wasm/e2e-daily.cjs` with Playwright and chess.js installed as in the web workflow. Run `npm run test:local` from `worker/` for rules and clock coverage.
 
+## Public rapid and fair play
+
+The same release applies `0005_rapid.sql`. Public play needs a NAGS account. The queue uses a transactional D1 batch to match two distinct, unblocked profiles and one room per pairing. The browser polls every three seconds. Stale searches drop out after 15 seconds, and an unstarted pairing expires after one minute. Once both players connect, the Worker uses the same board and clock rules as private games. Public games end after one round.
+
+The single queue defaults to **unrated**. Before switching to ranked, configure a long random `ADMIN_TOKEN` as described below, confirm that a moderator can review reports, and check that players are regularly finding games. Set `RAPID_RANKED` to `"true"` in the Worker configuration and redeploy to switch the queue. With no valid admin secret it stays unrated. Set it back to `"false"` and redeploy to stop new ranked pairings. Existing games retain their terms.
+
+- Rapid Elo starts at 1200 with K=32. Only the Worker can finish a game. A database trigger applies both players' changes once. Bot ratings remain independent. Ranked games exclude same-network pairings and opponents who finished a ranked game together in the previous 24 hours.
+- **Report & block** records the complaint for the current opponent and prevents future pairings. In `admin.html`, open **Human rapid reports** to inspect the server moves and elapsed milliseconds per move. Close the report, void the game to reverse its original rating changes, or suspend a player. A report alone never changes a result. The site restricts its analysis engine during a public game. These measures cannot detect all outside assistance.
+- Account history in the library combines bot and public games. Private replays, guest games, imported studies and one-move practice puzzles stay in local browser storage, scoped to the current profile or guest. Export PGN to keep a copy before clearing site data. PGN import reads one game at a time and uses its main line.
+
+The local browser checks also include `tests/wasm/e2e-rapid.cjs` and `tests/wasm/e2e-analysis.cjs`. The Worker tests exercise both queue settings against the SQL migrations, including a full ranked game and rating reversal.
+
 ## Test locally
 
 Local account and leaderboard regressions use `npm run test:local` from `worker/` after `npm ci` (Node 24).

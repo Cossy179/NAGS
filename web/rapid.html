@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a09">
+<title>Public rapid · NAGS</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="rapid.js"></script>
+</head>
+<body>
+<header class="studio-bar"><a class="mast-brand" href="./"><img src="mark.svg" alt="" width="31">NAGS</a>
+<a href="friend.html#new">Play a Friend</a><a href="analysis.html">Analysis</a><a class="member-link" href="account.html">Profile</a></header>
+<main class="arena">
+  <section id="pair">
+    <div class="tag" id="format">Public rapid / 10 + 0</div>
+    <h1>Find a<br><em>rival.</em></h1>
+    <p>One queue. Ten minutes each. No increment.</p>
+    <div id="rapidStats" hidden></div>
+    <label id="rules" hidden><input id="pledge" type="checkbox"> I’ll play my own moves without engines, advice or another board.</label>
+    <button class="primary" id="join" hidden>Find a game</button>
+    <a class="primary" id="signin" hidden href="account.html">Sign in or create a profile →</a>
+    <button id="cancel" hidden>Leave queue</button>
+    <p role="status" id="message">Checking profile…</p>
+  </section>
+  <aside class="panel">
+    <div class="tag">Human ratings</div>
+    <h2>Rapid standings</h2>
+    <ol id="leaders"></ol>
+    <p>Rapid Elo starts at 1200 and is separate from bot ratings. Only ranked games count.</p>
+    <details><summary>Fair play</summary><p>Both players have one minute to connect. Once play starts, leaving won’t stop your clock. Public games record moves and move times for review. Reporting a player also prevents future pairings. Moderators can void results and suspend accounts.</p></details>
+    <a href="analysis.html#library">Open game library →</a>
+  </aside>
+</main>
+</body>
+</html>

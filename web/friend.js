@@ -1,3 +1,4 @@
+import { storeItem } from './library.js';
 import { Chess } from './vendor/chess-1.0.0/chess.js';
 import { createBoard } from './board-view.js';
 import { invitation, createRoom, claim, connect } from './friend-link.js';
@@ -9,8 +10,17 @@ const show = (id,yes) => { $(id).hidden = !yes; };
 const text = (id,value) => { if ($(id).textContent !== value) $(id).textContent=value; };
 const note = value => { text('notice',value); show('notice',!!value); };
 const board = createBoard($('liveBoard'), {
-  Chess, label:'Private game', onMove:(from,to,promotion)=>act('move',{uci:from+to+(promotion || '')}),
+  Chess, label:'Live chess game', onMove:(from,to,promotion)=>act('move',{uci:from+to+(promotion || '')}),
 });
+const rapidId=new URLSearchParams(location.search).get('rapid');
+let rapid, opponent='Friend';
+if (rapidId) {
+  document.querySelector('.mode').textContent='Public rapid';
+  $('another').href='rapid.html';
+  text('another','Back to rapid →');
+  document.querySelector('#confirm p').textContent='Resign this game? Your opponent wins.';
+  document.querySelector('#incoming p').textContent='Your opponent offers a draw.';
+}
 let link, game, me='w', online=false, joined=false, ready=false, confirming=false;
 let waiting=false, replay=0, record=new Chess(), moves=[], previousFlag=null;
 
@@ -99,6 +109,14 @@ function state(snapshot) {
   online=snapshot.online;
   joined=snapshot.joined;
   const g=snapshot.game;
+  rapid=snapshot.rapid;
+  if (rapid) {
+    opponent=rapid[other(snapshot.you)];
+    document.querySelector('#topSeat b').textContent=opponent;
+    text('stakes',rapid.rated?'Ranked':'Unrated');
+    show('report',!!g.result || g.since!==null);
+    text('saveNote', rapid.posted?'Saved to your game library.':'Saving this result…');
+  }
   const roundChanged=game?.round!==g.round;
   const changed=roundChanged || game.moves.length!==g.moves.length || (!!game.result !== !!g.result);
   const animate=!roundChanged && !g.result && g.moves.length===game.moves.length+1;
@@ -121,12 +139,18 @@ function state(snapshot) {
     if (animate) board.playMove(g.moves.at(-1));
     else board.setPosition(g.fen,moves.at(-1));
     if (g.result) confirming=false;
+    if (g.result && !rapid) {
+      const saved=storeItem({id:location.hash.slice(1,33)+"-"+g.round,mode:g.contract?"Clean Sheet":"Private rapid",
+        finished_at:Math.floor(g.result.at/1000),moves:g.moves,color:me,opponent:"Friend",
+        result:!g.result.winner?"draw":g.result.winner===me?"win":"loss"});
+      if (saved) text("saveNote","Saved to your library on this browser.");
+    }
     scoresheet();
   }
   const lobby=!g.result && g.since===null;
   document.body.className=lobby?'lobby':g.result?'complete':'playing';
   $('table').classList.toggle('idle',lobby);
-  network(online?'Friend online':joined?'Friend offline':'Connected',online || !joined?'online':'offline');
+  network(online?(rapid?'Online':'Friend online'):joined?(rapid?'Offline':'Friend offline'):'Connected',online || !joined?'online':'offline');
   text('round','Game '+g.round);
   show('invite',!joined);
   show('live',!lobby && !g.result);
@@ -134,17 +158,18 @@ function state(snapshot) {
   show('history',moves.length>0);
   show('objective',g.contract);
   show('another',g.result);
-  if (lobby) title(joined?'Waiting for your friend':'Invite a friend',joined ?
+  if (lobby && rapid) title('Match found','Waiting for '+opponent+'. Both players have one minute to connect.');
+  else if (lobby) title(joined?'Waiting for your friend':'Invite a friend',joined ?
     'Both clocks are paused until your friend connects.' : 'Send this link to your friend. You play White.');
   else if (g.result) {
     const result = g.result.winner;
-    title(!result?'Draw':result===me?'You won':'Your friend won',g.result.reason+' · '+score());
+    title(!result?'Draw':result===me?'You won':rapid?opponent+' won':'Your friend won',g.result.reason+' · '+score());
     if (g.contract) text('verdict',g.result.contractWinner ?
       (g.result.contractWinner===me?'You completed':'Your friend completed')+' the Contract.' : 'Contract not completed by either player.');
   } else {
     const turn = g.turn===me;
-    title(turn?'Your move':'Friend’s move',(record.inCheck()?'Check. ':'')+
-      (online?'You play '+name(me)+'.':'Your friend disconnected. The clock is still running.'));
+    title(turn?'Your move':opponent+'’s move',(record.inCheck()?'Check. ':'')+
+      (online?'You play '+name(me)+'.':(rapid?'Opponent':'Your friend')+' disconnected. The clock is still running.'));
     if (g.contract) text('verdict',g.queenLost[me]?'You lost a queen. You can still win the game.':'Your queen is safe.');
   }
   tick();
@@ -157,7 +182,7 @@ function controls() {
   show('incoming',!confirming && incoming);
   show('confirm',confirming);
   const proposal=g.rematch;
-  show('propose',!proposal);
+  show('propose',!rapid && !proposal);
   show('response',proposal);
   if (proposal) {
     const mine=proposal.from===me;
@@ -239,8 +264,8 @@ $('next').onclick=()=>seek(replay+1);
 $('last').onclick=()=>seek(moves.length);
 $('pgn').onclick=()=>{
   const date = new Date(game.result.at).toISOString().slice(0,10).replaceAll('-','.');
-  record.header('Event','NAGS Private Rapid','Site','NAGS','Date',date,'Round',String(game.round),
-    'White',me==='w'?'You':'Friend','Black',me==='b'?'You':'Friend','Result',score(),'TimeControl','600');
+  record.header('Event',rapid?'NAGS Public Rapid':'NAGS Private Rapid','Site','NAGS','Date',date,'Round',String(game.round),
+    'White',rapid?.w || (me==='w'?'You':'Friend'),'Black',rapid?.b || (me==='b'?'You':'Friend'),'Result',score(),'TimeControl','600');
   const a=document.createElement('a');
   a.download='nags-friend-'+date+'-'+game.round+'.pgn';
   a.href=URL.createObjectURL(new Blob([record.pgn()],{type:'application/x-chess-pgn'}));
@@ -264,11 +289,27 @@ $('skip').onclick=event=>{ event.preventDefault(); $('controls').focus(); };
 // Following another invitation can be a fragment-only navigation.
 addEventListener('hashchange',()=>location.reload());
 
+$('submitReport').onclick=async ()=>{
+  $('submitReport').disabled=true;
+  try {
+    const {request}=await import('./platform.js');
+    await request('rapid',{action:'report',id:rapidId,category:$('reason').value});
+    text('reportStatus','Reported and blocked. You won’t be paired again.');
+  } catch (error) { text('reportStatus',error.message); $('submitReport').disabled=false; }
+};
+
 try {
-  const ticket=invitation();
-  if (ticket?.key) start(ticket);
-  else if (ticket || !location.hash || location.hash==='#new') {
-    showSetup(ticket);
-    if (location.hash==='#new') $('launch').click();
-  } else unavailable('This link is incomplete. Ask your friend for the full invitation.');
+  if (rapidId) {
+    const player=JSON.parse(localStorage.getItem('nags.player'));
+    if (!player?.member || !/^[a-f0-9]{32}$/.test(rapidId)) unavailable('Sign in and return through the rapid queue.');
+    else start({room:rapidId,key:player.key,rapid:true});
+    addEventListener('storage',e=>{ if (e.key==='nags.player') location.reload(); });
+  } else {
+    const ticket=invitation();
+    if (ticket?.key) start(ticket);
+    else if (ticket || !location.hash || location.hash==='#new') {
+      showSetup(ticket);
+      if (location.hash==='#new') $('launch').click();
+    } else unavailable('This link is incomplete. Ask your friend for the full invitation.');
+  }
 } catch { unavailable('Allow browser storage so your seat survives a refresh.'); }

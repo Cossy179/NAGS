@@ -1,3 +1,4 @@
+import { settle } from './rapid.js';
 import { fail, HttpError, json, randomHex, sha256 } from './util.js';
 import { limit } from './identity.js';
 import { act, colorFor, deadline, expire, fresh, RAPID } from './friend-game.js';
@@ -8,7 +9,10 @@ const headers = { 'Cache-Control':'no-store' };
 
 export async function friends(req,env,id) {
   if (!env.FRIENDS) fail(503,'Friend games are not configured.');
-  if (!id && req.method === 'GET') return json({rapid:RAPID/1000,version:1},200,headers);
+  if (!id && req.method === 'GET') {
+    await env.DB.prepare('SELECT rapid_elo FROM accounts,rapid_matches,rapid_reports,rapid_queue LIMIT 0').all();
+    return json({rapid:RAPID/1000,version:2},200,headers);
+  }
   const origin = req.headers.get('Origin');
   if (origin && origin !== new URL(req.url).origin &&
       !(env.ALLOWED_ORIGINS || '').split(',').map(s=>s.trim()).includes(origin)) fail(403,'Unknown origin');
@@ -41,10 +45,18 @@ function reject(socket,error) {
 // One SQLite-backed Durable Object per invitation. No remote I/O while
 // mutating a game. Seats survive WebSocket hibernation and page refreshes.
 export class FriendRoom {
-  constructor(ctx) { this.ctx = ctx; this.store = ctx.storage; }
+  constructor(ctx,env) { this.env = env; this.ctx = ctx; this.store = ctx.storage; }
 
   async fetch(req) {
     if (req.method === 'POST') {
+      if (new URL(req.url).pathname === '/rapid') {
+        const rapid = await req.json();
+        const saved = await this.store.get('room');
+        if (saved) return new Response(null,{status:saved.rapid?.id===rapid.id ? 200 : 409});
+        if (rapid.started) return new Response(null,{status:409});
+        await this.persist({rapid,times:[],game:fresh(),expires:(rapid.created+60)*1000});
+        return new Response(null,{status:201});
+      }
       const {host,invite} = await req.json();
       if (await this.store.get('room')) return new Response(null,{status:409});
       await this.persist({keys:[host],invite,game:fresh(),expires:Date.now()+DAY});
@@ -58,7 +70,10 @@ export class FriendRoom {
   }
 
   async persist(room) {
-    await Promise.all([this.store.put('room',room),this.store.setAlarm(deadline(room.game) ?? room.expires)]);
+    // Persist the terminal position before posting the result to D1. Alarm
+    // retries are safe because the rating trigger only fires on first finish.
+    const due = room.rapid && room.game.result && !room.posted ? Date.now()+100 : deadline(room.game) ?? room.expires;
+    await Promise.all([this.store.put('room',room),this.store.setAlarm(due)]);
   }
   peers() {
     return this.ctx.getWebSockets().filter(s => s.readyState === 1 && s.deserializeAttachment()?.seat != null);
@@ -70,7 +85,8 @@ export class FriendRoom {
     for (const ws of peers) {
       const {seat} = ws.deserializeAttachment();
       const online = peers.some(p => p.deserializeAttachment().seat !== seat);
-      send(ws,{type:'state',game,now,online,joined:room.keys.length === 2,you:colorFor(game.round,seat)});
+      const rapid = room.rapid && {rated:!!room.rapid.rated,w:room.rapid.w,b:room.rapid.b,posted:!!room.posted};
+      send(ws,{type:'state',game,now,online,rapid,joined:!!rapid || room.keys.length === 2,you:colorFor(game.round,seat)});
     }
   }
 
@@ -80,21 +96,27 @@ export class FriendRoom {
     try { msg = JSON.parse(raw); } catch { return reject(socket,'Invalid message.'); }
     const seat = socket.deserializeAttachment()?.seat;
     if (seat == null && (msg?.type !== 'hello' || typeof msg.key !== 'string' || !keyPattern.test(msg.key) ||
-        typeof msg.invite !== 'string' || !/^[0-9a-f]{32}$/.test(msg.invite))) return reject(socket,'Invalid invitation.');
+        (msg.rapid !== true && (typeof msg.invite !== 'string' || !/^[0-9a-f]{32}$/.test(msg.invite))))) return reject(socket,'Invalid invitation.');
     if (seat != null && msg?.type === 'ping') {
       send(socket,{type:'pong',now:Date.now(),nonce:msg.nonce});
       return;
     }
     // Hash outside the critical section. Neither secret travels in the request URL.
-    const proof = seat == null ? [await sha256(msg.key),await sha256(msg.invite)] : null;
+    const key = seat == null ? await sha256(msg.key) : null;
+    const invite = key && msg.rapid !== true ? await sha256(msg.invite) : null;
+    const session = key && msg.rapid === true && await this.env.DB.prepare(
+      'SELECT player_id FROM sessions WHERE digest=? AND expires>?').bind(key,Math.floor(Date.now()/1000)).first();
     await this.ctx.blockConcurrencyWhile(async () => {
       const room = await this.store.get('room');
       const now = Date.now();
       if (!room || room.expires <= now) return reject(socket,'This invitation has expired.');
       const timedOut = expire(room.game,now);
       let changed = timedOut;
-      if (seat == null) {
-        const [key,invite] = proof;
+      if (seat == null && room.rapid) {
+        const index = [room.rapid.white,room.rapid.black].indexOf(session?.player_id);
+        if (index<0) return reject(socket,'Sign in with the profile that joined this game.');
+        socket.serializeAttachment({seat:index});
+      } else if (seat == null) {
         if (room.invite !== invite) return reject(socket,'Invalid invitation.');
         if (!room.keys.includes(key)) {
           if (room.keys.length === 2) return reject(socket,'Both seats are taken. Reopen the game in the browser you joined from.');
@@ -105,7 +127,12 @@ export class FriendRoom {
         socket.serializeAttachment({seat:room.keys.indexOf(key)});
       } else if (!timedOut && msg?.type !== 'sync') {
         changed = true;
-        try { room.game = act(room.game,colorFor(room.game.round,seat),msg || {},now); }
+        try {
+          if (room.rapid && room.game.result) fail(409,'Public games end after one round.');
+          const elapsed = now - room.game.since;
+          room.game = act(room.game,colorFor(room.game.round,seat),msg || {},now);
+          if (room.rapid && msg.type==='move') room.times.push(elapsed);
+        }
         catch (error) {
           if (!(error instanceof HttpError)) throw error;
           send(socket,{type:'error',error:error.message});
@@ -116,7 +143,14 @@ export class FriendRoom {
       const g = room.game;
       if (!g.result && g.since === null && new Set(this.peers().map(p=>p.deserializeAttachment().seat)).size === 2) {
         changed = true;
-        g.since = now;
+        if (room.rapid) {
+          const start = await this.env.DB.prepare(`UPDATE rapid_matches SET started=COALESCE(started,?)
+            WHERE id=? AND finished IS NULL AND (started IS NOT NULL OR created>?)
+            AND NOT EXISTS(SELECT 1 FROM players WHERE id IN (white,black) AND banned=1)
+            RETURNING started`).bind(now,room.rapid.id,Math.floor(now/1000)-60).first();
+          if (!start) return reject(socket,'This pairing is unavailable.');
+          g.since = start.started;
+        } else g.since = now;
         room.expires = now+DAY;
       }
       if (g.result) room.expires = g.result.at+DAY;
@@ -141,6 +175,18 @@ export class FriendRoom {
       return;
     }
     if (expire(room.game,now)) room.expires = now+DAY;
+    if (room.rapid && room.game.result && !room.posted) {
+      try {
+        await settle(this.env.DB,room);
+        room.posted = true;
+      } catch (error) {
+        console.error('Rapid result pending',error);
+        await this.store.put('room',room);
+        await this.store.setAlarm(now+15000);
+        this.broadcast(room);
+        return;
+      }
+    }
     await this.persist(room);
     this.broadcast(room);
   }

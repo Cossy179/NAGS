@@ -20,7 +20,7 @@ async function check(path, expected, options = {}) {
 
 async function verify() {
   const friends = await (await check('friends', 200)).json();
-  if (friends.version !== 1 || friends.rapid !== 600) throw new Error('Private rapid is unavailable');
+  if (friends.version !== 2 || friends.rapid !== 600) throw new Error('Private rapid is unavailable');
   const community = await (await check('platform/community', 200)).json();
   if (
     !Array.isArray(community.leaders) ||

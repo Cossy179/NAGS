@@ -209,3 +209,29 @@ async function loadGrowth() {
       el('tbody',{},m.days.map(d=>el('tr',{},[new Date(d.day*86400000).toISOString().slice(0,10),d.visitors,d.plays,d.finishes].map(v=>el('td',{},v)))))),
   );
 }
+
+async function reports() {
+  const result = await api('GET','/rapid');
+  const list = $('reports');
+  list.replaceChildren();
+  if (!result.reports.length) list.textContent='No open reports.';
+  for (const r of result.reports) {
+    const action=(label,path,data)=>el('button',{onclick:async()=>{
+      if (!confirm(label+'?')) return;
+      try { await api('POST',path,data); await reports(); } catch (err) { show(err); }
+    }},label);
+    const item = el('section',{class:'card'},el('h3',{},r.name+' · '+r.category),
+      el('p',{},r.white+' vs '+r.black+' · '+when(r.created)+' · '+(r.rated?'Ranked':'Unrated')),
+      el('p',{},r.reason || 'In progress. Refresh after the game for the full record.'));
+    if (r.finished) {
+      const times=JSON.parse(r.times);
+      const decision={match:r.match,reporter:r.reporter};
+      item.append(el('p',{},r.moves.split(' ').map((m,i)=>m+' ('+times[i]+'ms)').join(' ')),
+        action('Close report','/rapid',{...decision,voidGame:false}));
+      if (!r.voided) item.append(action('Void result and reverse rating change','/rapid',{...decision,voidGame:true}));
+    }
+    item.append(action((r.banned?'Unban ':'Ban ')+r.name,'/players/'+r.target+'/ban',{banned:!r.banned}));
+    list.append(item);
+  }
+}
+$('refreshReports').onclick=()=>reports().catch(show);

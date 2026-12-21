@@ -77,7 +77,7 @@ export function connect(ticket, {state,offline,fatal,error}) {
     },5000);
     current.onopen = () => {
       if (ws !== current) return;
-      send({type:'hello',key:ticket.key,invite:ticket.invite,join:true});
+      send({type:'hello',key:ticket.key,rapid:ticket.rapid,invite:ticket.invite,join:!ticket.rapid});
     };
     current.onclose = () => { if (ws === current) reconnect(); };
     current.onmessage = ({data}) => {

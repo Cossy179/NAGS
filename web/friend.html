@@ -26,7 +26,7 @@
     <div class="seat" id="bottomSeat"><img src="pieces/wK.svg" alt=""><b>You</b><small>White</small><time>10:00</time></div>
   </section>
   <section id="controls" aria-label="Game controls" tabindex="-1">
-    <div class="eyebrow"><span id="round">Rapid</span><span>10 + 0</span><span>Unrated</span></div>
+    <div class="eyebrow"><span id="round">Rapid</span><span>10 + 0</span><span id="stakes">Unrated</span></div>
     <h1 id="headline">Play a friend<span>.</span></h1>
     <p id="status" role="status">Each player has ten minutes. No account needed.</p>
     <p id="notice" role="alert" hidden></p>
@@ -72,7 +72,8 @@
         <p id="terms"></p>
         <div class="row"><button id="accept" class="primary">Accept rematch</button><button id="cancel">Decline</button></div>
       </div>
-      <p class="note">Save the PGN before a rematch replaces this replay.</p>
+      <p id="saveNote" class="note">Save the PGN before a rematch replaces this replay.</p>
+      <a href="analysis.html#library">Analyse a saved game →</a>
       <div class="row links"><button id="pgn">Save PGN</button><button id="shareResult">Copy result</button></div>
     </div>
     <div id="history" hidden>
@@ -85,6 +86,13 @@
         <button id="last" aria-label="Final position">›|</button>
       </div>
     </div>
+    <details id="report" hidden>
+      <summary>Report &amp; block</summary>
+      <p>Send this game to moderators and prevent future pairings.</p>
+      <select aria-label="Report reason" id="reason"><option>Outside assistance</option><option>Stalling</option><option>Rating manipulation</option><option>Inappropriate name</option></select>
+      <button id="submitReport">Submit report</button>
+      <p id="reportStatus" role="status"></p>
+    </details>
     <a href="friend.html#new" id="another" hidden>Create another room →</a>
   </section>
 </main>

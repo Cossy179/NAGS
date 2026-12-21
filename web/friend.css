@@ -111,3 +111,8 @@ p { color:var(--print-2); margin:12px 0 18px; line-height:1.45; }
   .seat b { font-size:.88rem; }
   time { font-size:1rem; }
 }
+.seat b { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+h1 { overflow-wrap:anywhere; }
+#report { margin-block:16px; color:var(--print-2); }
+#report summary { cursor:pointer; }
+#report select { background:var(--mat); color:var(--print); padding:10px; font:inherit; margin-bottom:10px; }

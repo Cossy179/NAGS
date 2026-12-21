@@ -195,3 +195,4 @@ h1 span { color: var(--chalk); }
 .daily-shortcut { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:8px; color:var(--print-2); font-size:.94rem; }
 .daily-shortcut .line { width:17px; height:17px; }
 .daily-shortcut:hover { color:var(--chalk); }
+.daily-shortcut + .daily-shortcut { margin-left:12px; }

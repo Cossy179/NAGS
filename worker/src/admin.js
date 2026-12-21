@@ -1,3 +1,4 @@
+import { moderateRapid } from './rapid.js';
 import { metrics } from './metrics.js';
 // Admin API, used by web/admin.html and tools/anticheat.py.
 //
@@ -73,6 +74,7 @@ export async function adminRoute(req, env, parts) {
   const get = req.method === 'GET', post = req.method === 'POST';
   let res;
   if (get && a === 'session' && !b) res = json({ ok: true, flags: FLAGS, levels: LEVELS });
+  else if ((get || post) && a === 'rapid' && !b) res = await moderateRapid(req,env,who);
   else if (get && a === 'metrics' && !b) res = await metrics(env);
   else if (get && a === 'stats' && !b) res = await stats(env);
   else if (get && a === 'games' && !b) res = await listGames(req, env);
