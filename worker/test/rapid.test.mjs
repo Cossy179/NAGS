@@ -114,6 +114,15 @@ await send(white,{type:'rematch',round:1,ply:1,contract:false});
 assert.equal(saved.game.rematch,null);
 assert.ok((await call(d,join)).waiting);
 assert.ok((await call(e,join)).waiting);
+// A seat keeps a few tabs. The oldest is told to stop rather than reconnect.
+const tabs=[];
+for (let i=0;i<3;i++) tabs.push(await connect(seats[0]));
+assert.equal(white.readyState,1);
+tabs.push(await connect(seats[0]));
+assert.equal(white.last.error,'This game is open in another tab.');
+assert.equal(white.readyState,3);
+assert.ok(tabs.every(t=>t.readyState===1 && t.last.type==='state'));
+assert.equal(black.readyState,1);
 const library=(await call(seats[0],undefined,200,'platform/library')).games;
 assert.equal(library[0].moves,'e2e4');
 assert.equal(library[0].result,'win');

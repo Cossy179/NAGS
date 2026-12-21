@@ -94,3 +94,19 @@ saved.expires=Date.now()-1;
 await new FriendRoom(context).alarm();
 assert.equal(saved,null);
 console.log('Disconnected game timeout and room cleanup passed.');
+
+// Sockets that never say hello can't fill a room. Quiet ones close after the
+// hello window, only the newest few are kept, and seated players are untouched.
+const mock = (data) => ({readyState:1,data,deserializeAttachment(){return this.data;},
+  send(){},close(code){this.readyState=3;this.code=code;}});
+const now = Date.now();
+const seated = mock({seat:0,at:now-60000});
+const quiet = mock({at:now-11000});
+const strangers = Array.from({length:12},(_,i)=>mock({at:now-5000+i}));
+const newcomer = mock({at:now});
+const sockets = [seated,quiet,...strangers,newcomer];
+new FriendRoom({getWebSockets:()=>sockets}).admit(newcomer);
+assert.equal(quiet.code,4008);
+assert.deepEqual(strangers.map(s=>s.readyState===1),strangers.map((_,i)=>i>=9));
+assert.ok([seated,newcomer].every(s=>s.readyState===1));
+console.log('Idle connections cannot lock a player out of a room.');

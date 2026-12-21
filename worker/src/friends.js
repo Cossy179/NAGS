@@ -6,6 +6,8 @@ import { act, colorFor, deadline, expire, fresh, RAPID } from './friend-game.js'
 const DAY = 86400000;
 const keyPattern = /^[0-9a-f]{64}$/;
 const headers = { 'Cache-Control':'no-store' };
+// Per room: sockets still waiting for their hello to be checked, and tabs per seat.
+const HELLO_MS = 10000, PENDING = 4, TABS = 4;
 
 export async function friends(req,env,id) {
   if (!env.FRIENDS) fail(503,'Friend games are not configured.');
@@ -37,10 +39,15 @@ export async function friends(req,env,id) {
 function send(socket,data) {
   try { socket.send(JSON.stringify(data)); } catch { /* peer went away */ }
 }
+function shut(socket,code,reason) {
+  try { socket.close(code,reason); } catch { /* already closed */ }
+}
 function reject(socket,error) {
   send(socket,{type:'fatal',error});
-  socket.close(4003,'Room unavailable');
+  shut(socket,4003,'Room unavailable');
 }
+// When a socket was opened, or when it took its seat.
+const since = socket => socket.deserializeAttachment()?.at ?? 0;
 
 // One SQLite-backed Durable Object per invitation. No remote I/O while
 // mutating a game. Seats survive WebSocket hibernation and page refreshes.
@@ -64,8 +71,9 @@ export class FriendRoom {
     }
     const [client,socket] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(socket);
+    socket.serializeAttachment({at:Date.now()});
     if (!await this.store.get('room')) reject(socket,'This invitation has expired.');
-    else if (this.ctx.getWebSockets().length > 12) reject(socket,'Too many connections. Close other tabs and retry.');
+    else this.admit(socket);
     return new Response(null,{status:101,webSocket:client});
   }
 
@@ -77,6 +85,27 @@ export class FriendRoom {
   }
   peers() {
     return this.ctx.getWebSockets().filter(s => s.readyState === 1 && s.deserializeAttachment()?.seat != null);
+  }
+  // A socket proves nothing until its hello is checked, and anyone with the room
+  // id can open one. Close the quiet ones and keep only the newest few, so they
+  // can't lock a player out. A plain close lets a real client retry.
+  admit(socket) {
+    const now = Date.now();
+    const waiting = this.ctx.getWebSockets()
+      .filter(ws => ws !== socket && ws.readyState === 1 && ws.deserializeAttachment()?.seat == null)
+      .sort((a,b) => since(a) - since(b));
+    waiting.forEach((ws,i) => {
+      if (i < waiting.length - (PENDING-1) || now - since(ws) > HELLO_MS) shut(ws,4008,'Superseded');
+    });
+  }
+  // Keep a few tabs per seat. The oldest is told to stop, so it doesn't
+  // reconnect and push this one out in turn.
+  seat(socket,seat,now) {
+    if (socket.readyState !== 1) return; // closed while its hello was checked
+    socket.serializeAttachment({seat,at:now});
+    const tabs = this.peers().filter(ws => ws !== socket && ws.deserializeAttachment().seat === seat)
+      .sort((a,b) => since(a) - since(b));
+    tabs.forEach((ws,i) => { if (i < tabs.length - (TABS-1)) reject(ws,'This game is open in another tab.'); });
   }
   broadcast(room) {
     const peers = this.peers();
@@ -119,7 +148,7 @@ export class FriendRoom {
       if (seat == null && room.rapid) {
         const index = [room.rapid.white,room.rapid.black].indexOf(session?.player_id);
         if (index<0) return reject(socket,'Sign in with the profile that joined this game.');
-        socket.serializeAttachment({seat:index});
+        this.seat(socket,index,now);
       } else if (seat == null) {
         if (room.invite !== invite) return reject(socket,'Invalid invitation.');
         if (!room.keys.includes(key)) {
@@ -128,7 +157,7 @@ export class FriendRoom {
           room.keys.push(key);
           changed = true;
         }
-        socket.serializeAttachment({seat:room.keys.indexOf(key)});
+        this.seat(socket,room.keys.indexOf(key),now);
       } else if (!timedOut && msg?.type !== 'sync') {
         changed = true;
         try {

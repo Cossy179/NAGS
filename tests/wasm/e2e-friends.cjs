@@ -42,6 +42,13 @@ const root = origin + '/NAGS/';
     await third.tap('#launch');
     await heading(third,'Room unavailable');
     assert.match(await third.textContent('#status'),/Invalid invitation/);
+    // Sockets that never say hello must not lock the friend out.
+    const idle = await phone(320);
+    await idle.goto(root);
+    await idle.evaluate(room => Promise.all(Array.from({length:12},() => new Promise(done => {
+      const ws = new WebSocket(location.origin.replace(/^http/,'ws')+'/api/friends/'+room);
+      ws.onopen = ws.onclose = done;
+    }))),new URL(url).hash.slice(1).split('.')[0]);
 
     const guest = await phone(360);
     await guest.clock.setFixedTime(new Date('2028-01-02'));
@@ -50,6 +57,7 @@ const root = origin + '/NAGS/';
     await guest.tap('#launch');
     await heading(host,'Your move');
     await heading(guest,'Friend’s move');
+    await idle.close();
     await third.goto(url);
     await third.tap('#launch');
     await heading(third,'Room unavailable');
