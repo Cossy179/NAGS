@@ -110,7 +110,8 @@ export function connect(ticket, {state,offline,fatal,error}) {
     if (parked || stopped) return;
     // A suspended mobile socket can still report OPEN after losing service.
     if (ws?.readyState !== WebSocket.OPEN || performance.now()-lastPacket > 8000) open();
-    else {
+    // Until the first state confirms the seat, the hello reply brings everything.
+    else if (!awaiting) {
       bestRtt = Infinity;
       ping();
       send({type:'sync'});

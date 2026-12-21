@@ -84,7 +84,7 @@ await board.fetch(new Request('https://room/rapid',{method:'POST',body:JSON.stri
 function send(socket,packet) {
   return board.webSocketMessage(socket,JSON.stringify(packet));
 }
-async function connect(user) {
+async function connect(user,...early) {
   const socket={
     readyState:1,
     serializeAttachment(data){this.data=data;},
@@ -93,11 +93,14 @@ async function connect(user) {
     close(){this.readyState=3;},
   };
   sockets.push(socket);
-  await send(socket,{type:'hello',rapid:true,key:user.key});
+  // Packets sent right behind the hello arrive while the session is checked.
+  await Promise.all([{type:'hello',rapid:true,key:user.key},...early].map(packet=>send(socket,packet)));
   return socket;
 }
 assert.equal((await connect(c)).last.type,'fatal');
-const white=await connect(seats[0]);
+const white=await connect(seats[0],{type:'ping',nonce:1},{type:'sync'});
+assert.equal(white.readyState,1);
+assert.equal(white.last.type,'state');
 assert.equal(saved.game.since,null);
 const black=await connect(seats[1]);
 assert.equal(black.last.you,'b');

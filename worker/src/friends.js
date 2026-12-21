@@ -95,7 +95,11 @@ export class FriendRoom {
     let msg;
     try { msg = JSON.parse(raw); } catch { return reject(socket,'Invalid message.'); }
     const seat = socket.deserializeAttachment()?.seat;
-    if (seat == null && (msg?.type !== 'hello' || typeof msg.key !== 'string' || !keyPattern.test(msg.key) ||
+    // A ping or sync can arrive while the hello is still being checked, because
+    // hashing and the session lookup let other messages in. Ignore anything but a
+    // hello until the seat is confirmed. The first state brings the client up to date.
+    if (seat == null && msg?.type !== 'hello') return;
+    if (seat == null && (typeof msg.key !== 'string' || !keyPattern.test(msg.key) ||
         (msg.rapid !== true && (typeof msg.invite !== 'string' || !/^[0-9a-f]{32}$/.test(msg.invite))))) return reject(socket,'Invalid invitation.');
     if (seat != null && msg?.type === 'ping') {
       send(socket,{type:'pong',now:Date.now(),nonce:msg.nonce});
