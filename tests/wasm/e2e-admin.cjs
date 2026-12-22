@@ -21,7 +21,8 @@ async function ask(path) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  // Playwright hides scrollbars. On most computers they take up room, so show them.
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, ignoreDefaultArgs: ['--hide-scrollbars'] });
   const errors = [];
   // `expected` lists answers a step causes on purpose.
   async function open({ width = 1440, height = 900, signedIn = true, expected = [], setup } = {}) {
@@ -52,7 +53,7 @@ async function ask(path) {
     const found = await page.evaluate(async () => {
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       return { text: document.body.innerText.match(/NaN|undefined|\bnull\b|Infinity|\[object|1970/)?.[0], blank: [...document.querySelectorAll('.plot')].filter((n) => !n.querySelector('svg > *')).length,
-        wide: document.documentElement.scrollWidth - innerWidth, spill: [...document.querySelectorAll('.data')].filter((n) => !n.closest('.scroll') && (n.offsetWidth > n.parentElement.clientWidth + 1 || [...n.querySelectorAll('th, td')].some((c) => c.scrollWidth > c.clientWidth + 1))).map((n) => n.closest('.card, .sheet').querySelector('h2, h3').innerText), title: document.querySelector('#view h2')?.innerText };
+        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, spill: [...document.querySelectorAll('.data')].filter((n) => !n.closest('.scroll') && (n.offsetWidth > n.parentElement.clientWidth + 1 || [...n.querySelectorAll('th, td')].some((c) => c.scrollWidth > c.clientWidth + 1))).map((n) => n.closest('.card, .sheet').querySelector('h2, h3').innerText), title: document.querySelector('#view h2')?.innerText };
     });
     assert.equal(found.text, undefined, where + ' shows a stray value');
     assert.equal(found.blank, 0, where + ' has an empty chart');
@@ -68,6 +69,7 @@ async function ask(path) {
     const page = await open({ signedIn: false, expected: [401], setup: (p) => p.route('**/api/admin/**', refuse) });
     assert.ok(await page.isHidden('#panel'));
     assert.deepEqual(page.sent, [], 'nothing is asked before a token is entered');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 0, 'the sign-in page fits the window');
     await page.fill('#token', 'not-the-token');
     await page.click('#signinForm button');
     await page.getByText('That token was rejected.').waitFor();
@@ -97,12 +99,23 @@ async function ask(path) {
       await visit(page, view);
       await sound(page, `${view} at ${width}px`);
     }
-    if (width < 700) {
-      await visit(page, 'fair');
-      await page.locator('#cases tbody tr').first().click();
-      await page.waitForSelector('#sheet .replay .pc');
-      const box = await page.evaluate(() => ({ wide: document.querySelector('#sheet').scrollWidth - innerWidth, foot: document.querySelector('#sheet .decide').getBoundingClientRect().bottom - innerHeight }));
-      assert.ok(box.wide <= 0 && box.foot <= 1, 'the decision stays on a phone screen');
+    await visit(page, 'fair');
+    await page.locator('#cases tbody tr').first().click();
+    await page.waitForSelector('#sheet .replay .pc');
+    const box = await page.evaluate(async () => {
+      await Promise.all(document.querySelector('#sheet').getAnimations().map((a) => a.finished));
+      const room = document.querySelector('.stage').getBoundingClientRect().right, sheet = document.querySelector('#sheet'), at = sheet.getBoundingClientRect(), note = sheet.querySelector('textarea');
+      note.value = '';
+      return { left: at.left, over: at.right - room, wide: sheet.scrollWidth - sheet.clientWidth, foot: sheet.querySelector('.decide').getBoundingClientRect().bottom - innerHeight, note: note.scrollHeight - note.clientHeight, from: scrollY };
+    });
+    assert.ok(box.left >= 0 && box.over <= 0 && box.wide <= 0, `an open game fits at ${width}px`);
+    assert.ok(box.foot <= 1, `the decision stays on screen at ${width}px`);
+    assert.equal(box.note, 0, `an empty note has nothing to scroll at ${width}px`);
+    if (box.left > 100) {
+      await page.mouse.move(50, height - 200);
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(200);
+      assert.equal(await page.evaluate(() => scrollY), box.from, 'the page behind an open game stays put');
     }
     await page.context().close();
   }

@@ -198,7 +198,7 @@ export const openGame = (id) => load('/games/' + id, async (g) => {
   const board = moves.length ? await replay(moves, g.times, { side: g.color, names }).catch(lostBoard) : null;
   if (mine !== visit) return board?.destroy();
 
-  const note = el('textarea', { 'aria-label': 'Note', placeholder: 'Note to yourself (optional)', maxlength: 1000, rows: 1 });
+  const note = el('textarea', { 'aria-label': 'Note', placeholder: 'Note to yourself', maxlength: 1000, rows: 1 });
   note.value = g.review_note ?? '';
   const rule = (value) => async (ev) => { if (await act(ev.currentTarget, `/games/${id}/review`, { verdict: value, note: note.value })) openGame(id).catch(report); };
   const player = { id: g.player_id, name: me };
@@ -264,7 +264,7 @@ export const openPlayer = (id) => load('/players/' + id, (p) => {
           const at = p.games.filter((g) => g.level === key);
           return { name, values: ['win', 'draw', 'loss'].map((r) => at.filter((g) => g.result === r).length) };
         }).filter((row) => sum(row.values)))) : null,
-        el('section', {}, el('h3', {}, 'Rated games'), rated ? el('div', { class: 'scroll' }, gameTable(p.games)) : el('p', { class: 'none' }, 'No finished rated games.')),
+        el('section', {}, el('h3', {}, 'Rated games'), rated ? gameTable(p.games) : el('p', { class: 'none' }, 'No finished rated games.')),
       )),
     el('footer', { class: 'decide' }, el('div', { class: 'choice' }, el('p', {}, p.banned ? 'Banned from rated games and hidden from the leaderboard.' : 'A ban stops rated games and hides them from the leaderboard. You can undo it.'), el('div', { class: 'acts' },
       el('button', { type: 'button', class: p.banned ? 'go' : 'btn bad', onclick: async (ev) => { if (await setBan(ev.currentTarget, p, !p.banned)) openPlayer(id).catch(report); } }, p.banned ? 'Unban player' : 'Ban player')))));

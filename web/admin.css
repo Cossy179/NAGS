@@ -20,6 +20,12 @@ fieldset { border: 0; min-width: 0; }
 ul, ol { list-style: none; padding: 0; margin: 0; }
 button { cursor: pointer; }
 .sprite { position: absolute; width: 0; height: 0; }
+body > .sr { top: 0; }
+/* Scrollbars that take up room. The page keeps space for its own, so nothing moves
+   when a sheet opens and the page behind it stops scrolling. */
+html { scrollbar-gutter: stable; scrollbar-color: #5f6861 transparent; }
+body:has(dialog[open]) { overflow: hidden; }
+.moves, .scroll, textarea { scrollbar-width: thin; }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .icon .solid, symbol .solid { fill: currentColor; stroke: none; }
 .quiet { color: var(--print-3); font-size: .8125rem; }
@@ -309,7 +315,7 @@ select { appearance: none; padding-right: 38px;
 .day li > :last-child { color: var(--print-3); font-size: .8125rem; }
 
 /* -------------------------------------------------------- review sheet */
-.sheet { display: none; width: min(1120px, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--rule-strong); background: var(--panel); color: var(--print); overscroll-behavior: contain; }
+.sheet { display: none; width: min(1120px, 100%); max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--rule-strong); background: var(--panel); color: var(--print); overscroll-behavior: contain; }
 .sheet::backdrop, .ask::backdrop { background: rgba(3, 4, 3, .72); }
 .sheet[open] { display: grid; grid-template-rows: auto 1fr auto; animation: slide .26s var(--ease); }
 @keyframes slide { from { transform: translateX(36px); opacity: 0; } }
@@ -349,10 +355,10 @@ select { appearance: none; padding-right: 38px;
 .choice { display: flex; align-items: center; gap: 12px; }
 .decide > p { margin-bottom: 10px; }
 .choice > :first-child { flex: 1; min-width: 0; }
-.choice textarea { min-height: 44px; height: 44px; max-height: 160px; }
+.choice textarea { min-height: 44px; height: 44px; max-height: 160px; padding-block: 9px; line-height: 1.45; }
 .decide .acts { flex-wrap: nowrap; }
 .decide .wrong { margin: 10px 0 0; color: var(--red); }
-.ask { width: min(460px, calc(100vw - 32px)); padding: 26px; border: 1px solid var(--rule-strong); border-radius: 13px; background: var(--raised); color: var(--print); }
+.ask { width: min(460px, calc(100% - 32px)); padding: 26px; border: 1px solid var(--rule-strong); border-radius: 13px; background: var(--raised); color: var(--print); }
 .ask h2 { font-size: 1.3rem; font-weight: 720; line-height: 1.25; letter-spacing: -.03em; }
 .ask p { margin: 8px 0 22px; color: var(--print-2); }
 .ask .acts { justify-content: flex-end; }
