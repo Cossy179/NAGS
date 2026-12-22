@@ -422,7 +422,8 @@ select { appearance: none; padding-right: 38px;
 @media (max-width: 760px) {
   .card, .card:is(.w4, .w5) { grid-column: span 12; }
   .hero h2 { font-size: clamp(2.75rem, 13.5vw, 5rem); }
-  .hero.wide { --img: min(66vw, 300px); --x: -6vw; --col: 56vw; --figures: calc(44vw - 36px); min-height: 0; padding: 14px 0 18px; }
+  /* The picture runs into the page margin here, so its backdrop does too. */
+  .hero.wide { --img: min(66vw, 300px); --x: -6vw; --col: 56vw; --figures: calc(44vw - 36px); min-height: 0; padding: 14px 0 18px; box-shadow: -24px 0 var(--mat); }
   .scene { position: relative; top: 0; margin-top: 18px; }
   .now { top: 4%; bottom: 4%; }
   .figtabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
