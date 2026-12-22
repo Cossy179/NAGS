@@ -156,6 +156,9 @@ async function ask(path) {
   async function people() {
     const page = await open(), rows = page.locator('.card.w12 tbody tr');
     await visit(page, 'players');
+    await page.locator('.skip-link').press('Enter');
+    await settled(page);
+    assert.deepEqual(await page.evaluate(() => [document.activeElement.id, document.querySelector('#where').innerText]), ['view', 'Players'], 'skipping the menu stays on the same view');
     const first = await rows.locator('th button').allInnerTexts();
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByText('26 to 50 of').waitFor();

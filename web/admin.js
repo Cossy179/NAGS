@@ -593,6 +593,8 @@ function notice(text, retry) {
 connect({ api, changed: () => { cache = new Map(); poll(); draw(); } });
 addEventListener('admin-error', (ev) => notice(ev.detail, () => draw(true)));
 addEventListener('hashchange', () => draw());
+// The address names the view, so this link moves the focus and leaves the address alone.
+document.querySelector('.skip-link').addEventListener('click', (ev) => { ev.preventDefault(); view.focus(); });
 $('range').addEventListener('change', (ev) => { days = ev.target.value; sessionStorage.setItem(RANGE, days); draw(); });
 $('refreshBtn').onclick = () => { poll(); draw(true); };
 
