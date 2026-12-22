@@ -56,11 +56,18 @@ jobs:
           "$CHROMIUM_PATH" --version
           worker/preview.sh > "$RUNNER_TEMP/preview.log" 2>&1 &
           preview_pid=$!
-          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-          curl -fsS --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000/api/platform/community > /dev/null || {
-            tail -50 "$RUNNER_TEMP/preview.log"
-            exit 1
-          }
+          # The admin panel gets its own preview, filled with made-up data.
+          ADMIN_TOKEN="$(openssl rand -hex 24)"
+          export ADMIN_TOKEN
+          SAMPLE=busy PORT=3001 worker/preview.sh > "$RUNNER_TEMP/admin.log" 2>&1 &
+          admin_pid=$!
+          trap 'kill "$preview_pid" "$admin_pid" 2>/dev/null || true' EXIT
+          for preview in 3000:preview 3001:admin; do
+            curl -fsS --retry 40 --retry-delay 1 --retry-connrefused "http://127.0.0.1:${preview%%:*}/api/platform/community" > /dev/null || {
+              tail -50 "$RUNNER_TEMP/${preview##*:}.log"
+              exit 1
+            }
+          done
           node worker/check-release.mjs http://127.0.0.1:3000
           node tests/wasm/e2e-platform.cjs
           node tests/wasm/e2e-responsive.cjs
@@ -72,6 +79,7 @@ jobs:
           node tests/wasm/e2e-daily.cjs
           node tests/wasm/e2e-rapid.cjs
           node tests/wasm/e2e-analysis.cjs
+          node tests/wasm/e2e-admin.cjs
       - name: Bot relative strength (fixed suite)
         run: node tests/wasm/bots-strength.mjs build-wasm/nags.js
       - name: Assemble site
