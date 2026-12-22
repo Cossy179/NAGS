@@ -1,16 +1,19 @@
 import { moderateRapid } from './rapid.js';
 import { metrics } from './metrics.js';
+import { analytics, live, players } from './analytics.js';
 // Admin API, used by web/admin.html and tools/anticheat.py.
 //
 //   GET  /api/admin/session                       -> {ok}              (checks the token)
-//   GET  /api/admin/stats                         -> overview counts
+//   GET  /api/admin/analytics, live, players      -> dashboard numbers, see analytics.js
+//   GET  /api/admin/stats                         -> lifetime counts
+//   GET  /api/admin/metrics                       -> the earlier 30-day summary
 //   GET  /api/admin/games?status=&level=&player=&sort=&limit=&offset=
 //   GET  /api/admin/games/:id                     -> full game record
 //   POST /api/admin/games/:id/review   {verdict: clean|cheat|null, note}
 //   POST /api/admin/games/:id/analysis {analysis}  (from tools/anticheat.py)
 //   GET  /api/admin/players/:id                   -> player + their games
 //   POST /api/admin/players/:id/ban    {banned: true|false}
-//   GET  /api/admin/log                           -> recent admin actions
+//   GET  /api/admin/log                           -> recent admin actions, with the player's name
 //
 // Auth: "Authorization: Admin <token>", where the token is the ADMIN_TOKEN secret
 // (`npx wrangler secret put ADMIN_TOKEN`, at least 32 random characters). With no
@@ -76,6 +79,9 @@ export async function adminRoute(req, env, parts) {
   if (get && a === 'session' && !b) res = json({ ok: true, flags: FLAGS, levels: LEVELS });
   else if ((get || post) && a === 'rapid' && !b) res = await moderateRapid(req,env,who);
   else if (get && a === 'metrics' && !b) res = await metrics(env);
+  else if (get && a === 'analytics' && !b) res = await analytics(req, env);
+  else if (get && a === 'live' && !b) res = await live(env);
+  else if (get && a === 'players' && !b) res = await players(req, env);
   else if (get && a === 'stats' && !b) res = await stats(env);
   else if (get && a === 'games' && !b) res = await listGames(req, env);
   else if (get && a === 'games' && b && !c) res = await getGame(env, b);
@@ -111,7 +117,7 @@ async function listGames(req, env) {
   const level = q.get('level');
   if (level) { if (!LEVELS[level]) fail(400, 'unknown level'); where.push('g.level = ?'); args.push(level); }
   const player = (q.get('player') ?? '').trim();
-  if (player) { where.push('p.name_key LIKE ?'); args.push('%' + player.toLowerCase().replace(/[%_\\]/g, '') + '%'); }
+  if (player) { where.push('instr(p.name_key, ?) > 0'); args.push(player.toLowerCase()); }
   const sort = q.get('sort') === 'suspicion' ? 'g.suspicion DESC, g.finished_at DESC' : 'g.finished_at DESC';
   const limit = Math.min(Math.max(parseInt(q.get('limit') ?? '50', 10) || 50, 1), 200);
   const offset = Math.max(parseInt(q.get('offset') ?? '0', 10) || 0, 0);
@@ -158,10 +164,14 @@ async function analysis(req, env, who, id) {
 
 async function getPlayer(env, id) {
   if (!/^\d{1,12}$/.test(id)) fail(404, 'no such player');
-  const p = await env.DB.prepare('SELECT id, name, banned, created_at FROM players WHERE id = ?').bind(+id).first();
+  const p = await env.DB.prepare(`SELECT p.id, p.name, p.banned, p.created_at, p.elo, p.rated_games, a.member, a.joined, a.rapid_elo,
+      (SELECT COUNT(*) FROM accounts WHERE referred_by = p.id) AS invited,
+      (SELECT COUNT(*) FROM practice WHERE player_id = p.id) AS casual,
+      (SELECT COUNT(*) FROM rapid_matches WHERE finished IS NOT NULL AND (white = p.id OR black = p.id)) AS rapid
+      FROM players p LEFT JOIN accounts a ON a.player_id = p.id WHERE p.id = ?`).bind(+id).first();
   if (!p) fail(404, 'no such player');
-  const { results } = await env.DB.prepare(`SELECT id, level, color, result, reason, plies, finished_at, suspicion, flags, verdict
-      FROM games WHERE player_id = ? AND result IS NOT NULL ORDER BY finished_at DESC LIMIT 200`).bind(p.id).all();
+  const { results } = await env.DB.prepare(`SELECT id, level, color, result, reason, plies, finished_at, suspicion, flags, verdict,
+      elo_delta, accuracy FROM games WHERE player_id = ? AND result IS NOT NULL ORDER BY finished_at DESC LIMIT 200`).bind(p.id).all();
   return json({ ...p, games: results.map((g) => ({ ...g, flags: parse(g.flags, []) })) });
 }
 
@@ -176,6 +186,9 @@ async function ban(req, env, who, id) {
 }
 
 async function auditLog(env) {
-  const { results } = await env.DB.prepare('SELECT at, ip_hash, action, detail FROM admin_log ORDER BY id DESC LIMIT 100').all();
+  const { results } = await env.DB.prepare(`SELECT l.at, l.ip_hash, l.action, l.detail, p.name FROM admin_log l
+      LEFT JOIN games g ON l.action IN ('review', 'analysis') AND g.id = substr(l.detail, 1, 24)
+      LEFT JOIN players p ON p.id = IIF(l.action IN ('ban', 'unban'), CAST(l.detail AS INTEGER), g.player_id)
+      ORDER BY l.id DESC LIMIT 100`).all();
   return json({ log: results.map((r) => ({ ...r, ip_hash: r.ip_hash?.slice(0, 8) })) });
 }
