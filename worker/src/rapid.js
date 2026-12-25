@@ -7,7 +7,9 @@ const ranked = env => env.RAPID_RANKED === 'true' && (env.ADMIN_TOKEN?.length ||
 // within both clocks. Allow five more minutes to post the result. An older
 // unfinished row means its room was lost, so it no longer holds either player.
 const START = 60, LIVE = START + 2*RAPID/1000 + 300;
-const active = `finished IS NULL AND created > ? - CASE WHEN started IS NULL THEN ${START} ELSE ${LIVE} END`;
+export const activeMatch = (time, m='') => `${m}finished IS NULL AND
+  ${m}created > ${time} - CASE WHEN ${m}started IS NULL THEN ${START} ELSE ${LIVE} END`;
+const active = activeMatch('?');
 const categories = ['Outside assistance','Stalling','Rating manipulation','Inappropriate name'];
 
 export async function rapid(env,req,player,data) {
@@ -103,17 +105,21 @@ export async function moderateRapid(req,env,who) {
   const db=env.DB;
   if (req.method === 'GET') {
     const {results} = await db.prepare(`SELECT r.*,p.name,p.banned,w.name white,b.name black,
-      m.moves,m.times,m.finished,m.voided,m.reason,m.rated FROM rapid_reports r
+      m.moves,m.times,m.finished,m.voided,m.reason,m.rated,m.winner,(${activeMatch('?','m.')}) live
+      FROM rapid_reports r
       JOIN rapid_matches m ON m.id=r.match JOIN players p ON p.id=r.target
       JOIN players w ON w.id=m.white JOIN players b ON b.id=m.black
-      WHERE reviewed IS NULL ORDER BY r.created LIMIT 100`).all();
+      WHERE reviewed IS NULL ORDER BY r.created LIMIT 100`).bind(now()).all();
     return json({reports:results});
   }
   const {match,reporter,voidGame}=await body(req);
   if (typeof match!=='string' || !Number.isInteger(reporter) || typeof voidGame!=='boolean') fail(400,'Invalid report');
-  const record=await db.prepare(`SELECT m.finished FROM rapid_reports r JOIN rapid_matches m ON m.id=r.match
-    WHERE match=? AND reporter=? AND reviewed IS NULL`).bind(match,reporter).first();
-  if (!record?.finished) fail(409,'Wait for the game to finish or refresh reports.');
+  const record=await db.prepare(`SELECT m.finished,(${activeMatch('?','m.')}) live
+    FROM rapid_reports r JOIN rapid_matches m ON m.id=r.match
+    WHERE match=? AND reporter=? AND reviewed IS NULL`).bind(now(),match,reporter).first();
+  if (!record || record.live) fail(409,'Wait for the game to finish or refresh reports.');
+  // A lost board never posts a result. Its report can be closed, but there is nothing to void.
+  if (voidGame && !record.finished) fail(409,'This game has no result to void.');
   const batch=[db.prepare('UPDATE rapid_reports SET reviewed=? WHERE match=? AND reporter=?').bind(now(),match,reporter),
     db.prepare('INSERT INTO admin_log(at,ip_hash,action,detail) VALUES(?,?,?,?)')
       .bind(now(),who.ipHash,voidGame?'void rapid':'close rapid report',JSON.stringify({match,reporter}))];
