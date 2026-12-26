@@ -60,6 +60,20 @@ seed, and no game of a seed twice. The index gives the game boundaries (for
 a validation split by game). Without `--first-game` the output of a command
 is exactly what it was.
 
+**Move log** (`--move-log on`, shards only). Use this from the first game
+to keep the history behind each record. Each line in `<out>.moves` has three
+tab-separated fields in index order. They hold the game number, the starting
+FEN before any random moves, and all moves in space-separated UCI notation.
+Use `--record-state on` for binary records so the fullmove number and side to
+move identify the position in the game.
+
+The generator flushes each game's records, then its move line, then its
+index line. Resuming keeps the complete games common to all three files.
+A missing or unfinished last line causes replay, and any unindexed tail is
+discarded. Keep the same logging option when resuming. An indexed shard
+with no log file cannot be converted in place. Logging leaves the records
+and v2 index unchanged, including the header.
+
 **Deeper labels for chosen positions** (`--relabel-nodes N
 --relabel-select RULE`, opt-in). A kept position chosen by the rule is
 searched again with N nodes by a second searcher with its own table, and

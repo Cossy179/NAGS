@@ -45,6 +45,11 @@
 //   # nags_datagen games v2 seed=... nodes=... ... network-fnv=... search=...
 //   <game> <records> <bytes> <result> <checksum>
 //
+// With --move-log on, <out>.moves has one line per game in the same order:
+//   <game> TAB <starting FEN> TAB <space-separated UCI moves, including random plies>
+// Flush it between the records and the index. Only a common prefix of
+// complete games in all three files can be kept on resume.
+//
 // The first line holds the settings, the network (FNV-1a 64 of its bytes)
 // and the search (the node count of the engine's bench, the fingerprint of
 // docs/TESTING.md), so shards made by another build or network are told
@@ -111,6 +116,7 @@ struct Options {
     int relabelThreshold = 0;       // "disagree:T": |static evaluation - search score| >= T centipawns
     double relabelFraction = 0.0;
     std::string bookPath;           // --book: start positions, one FEN or EPD line each
+    bool moveLog = false;           // --move-log on: full games alongside a shard
     bool recordState = false;       // --record-state: castling, en passant and the move counters in the record
     std::vector<std::string> book;
     uint64_t bookFnv = 0;           // FNV-1a 64 of the file's bytes, for the shard header
@@ -157,7 +163,7 @@ void usage() {
     std::cerr << "usage: nags_datagen --out FILE [--games N] [--threads N] [--nodes N] [--random-plies N]\n"
                  "                    [--max-opening-score CP] [--hash MB] [--seed N] [--repetition first|third]\n"
                  "                    [--first-game N] [--relabel-nodes N --relabel-select disagree:CP|random:P]\n"
-                 "                    [--book FILE] [--record-state on]\n";
+                 "                    [--book FILE] [--record-state on] [--move-log on|off]\n";
 }
 
 uint64_t fnv1a(const unsigned char *data, size_t n, uint64_t h = 0xcbf29ce484222325ULL);
@@ -232,6 +238,11 @@ bool parseArgs(int argc, char **argv, Options &o) {
             o.bookPath = v;
             continue;
         }
+        if (a == "--move-log") {
+            if (v != "on" && v != "off") { std::cerr << "--move-log: on or off\n"; return false; }
+            o.moveLog = v == "on";
+            continue;
+        }
         if (a == "--record-state") {
             if (v != "on" && v != "off") { std::cerr << "--record-state: on or off\n"; return false; }
             o.recordState = v == "on";
@@ -255,6 +266,10 @@ bool parseArgs(int argc, char **argv, Options &o) {
         else { usage(); return false; }
     }
     if (o.out.empty()) { usage(); return false; }
+    if (o.moveLog && o.firstGame < 0) {
+        std::cerr << "--move-log on requires --first-game\n";
+        return false;
+    }
     return o.bookPath.empty() || loadBook(o);
 }
 
@@ -294,13 +309,21 @@ bool relabelChosen(const Options &o, const FastBoard &b, int score) {
 // Plays one game; returns false if the opening was rejected. Appends the
 // positions to keep (without results) to `records` and sets `result`.
 bool playGame(const Options &o, std::mt19937_64 &rng, Searcher<FastBoard> &searcher, TranspositionTable &tt,
-              std::vector<Record> &records, double &result, Relabeler *relabeler = nullptr) {
+              std::vector<Record> &records, double &result, Relabeler *relabeler, std::string *history = nullptr) {
     FastBoard board;
     if (!o.book.empty()) board.setFromFEN(o.book[rng() % o.book.size()]);
+    if (history) *history = board.getFEN() + '\t'; // discard any rejected opening
+    const auto play = [&](const Move &move) {
+        if (history) {
+            if (history->back() != '\t') *history += ' ';
+            *history += moveToUciString(move);
+        }
+        board.makeMove(move);
+    };
     for (int ply = 0; ply < o.randomPlies; ++ply) {
         auto moves = board.generateLegalMoves();
         if (moves.empty()) return false;
-        board.makeMove(moves[rng() % moves.size()]);
+        play(moves[rng() % moves.size()]);
     }
     if (board.generateLegalMoves().empty() || isGameDraw(o, board)) return false;
 
@@ -375,7 +398,7 @@ bool playGame(const Options &o, std::mt19937_64 &rng, Searcher<FastBoard> &searc
         if (keep)
             records.push_back(o.binary ? Record{{}, packPosition(board, label, o.recordState), label}
                                        : Record{board.getFEN(), {}, label});
-        board.makeMove(r.bestMove);
+        play(r.bestMove);
     }
 }
 
@@ -462,25 +485,31 @@ const std::string &shardHeader(const Options &o) {
 std::vector<long long> shardTodo; // shard mode: the games still to play
 std::atomic<size_t> shardNext{0};
 
-void shardWorker(const Options &o, std::ofstream &out, std::ofstream &index) {
+std::atomic<bool> writeFailed{false};
+
+void shardWorker(const Options &o, std::ofstream &out, std::ofstream &index, std::ofstream &moves) {
     TranspositionTable tt(static_cast<size_t>(o.hashMB));
     Searcher<FastBoard> searcher(&tt);
     std::unique_ptr<Relabeler> relabeler = o.relabelNodes ? std::make_unique<Relabeler>(o) : nullptr;
     std::vector<Record> records;
-    for (size_t k; (k = shardNext.fetch_add(1)) < shardTodo.size();) {
+    std::string history;
+    for (size_t k; !writeFailed && (k = shardNext.fetch_add(1)) < shardTodo.size();) {
         const long long game = shardTodo[k];
         std::mt19937_64 rng = gameRng(o.seed, game);
         double result = 0.5;
-        while (!playGame(o, rng, searcher, tt, records, result, relabeler.get())) {
+        while (!playGame(o, rng, searcher, tt, records, result, relabeler.get(), o.moveLog ? &history : nullptr)) {
         }
         const std::string bytes = serialise(o, records, result);
         {
             std::lock_guard<std::mutex> lock(outMutex);
-            out << bytes;
-            out.flush();
+            if (writeFailed) return;
+            if (!(out << bytes).flush() || (o.moveLog && !(moves << game << '\t' << history << '\n').flush())) {
+                writeFailed = true;
+                return;
+            }
             index << game << ' ' << records.size() << ' ' << bytes.size() << ' ' << result << ' '
                   << hex64(fnv1a(reinterpret_cast<const unsigned char *>(bytes.data()), bytes.size())) << '\n';
-            index.flush();
+            if (!index.flush()) { writeFailed = true; return; }
         }
         positionsWritten += static_cast<long long>(records.size());
         ++gamesDone;
@@ -505,6 +534,36 @@ bool parseIndexLine(const Options &o, const std::string &line, IndexEntry &e) {
            (!o.binary || e.bytes == 32 * static_cast<uintmax_t>(e.records));
 }
 
+// The v2 index is unchanged. Match log lines to it in write order, not game
+// number order (workers can finish out of order). Never trim an unrelated log.
+bool checkMoveLog(const std::string &path, const std::vector<IndexEntry> &entries, size_t &keep, uintmax_t &bytes) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        std::cerr << "cannot read " << path << "\n";
+        return false;
+    }
+    std::string line;
+    for (size_t i = 0; i < keep; ++i) {
+        std::getline(in, line);
+        if (in.bad() || (in.fail() && !in.eof())) {
+            std::cerr << "error reading " << path << "\n";
+            return false;
+        }
+        if (in.eof()) { // no line or no terminating newline
+            keep = i;
+            break;
+        }
+        const std::string prefix = std::to_string(entries[i].game) + '\t';
+        if (line.compare(0, prefix.size(), prefix) != 0 || line.find('\t', prefix.size()) == std::string::npos) {
+            std::cerr << path << ": expected game " << entries[i].game << " on line " << i + 1
+                      << ", not touching the shard\n";
+            return false;
+        }
+        bytes += line.size() + 1;
+    }
+    return true;
+}
+
 // Shard mode: reads <out>.games, keeps the games whose bytes are in <out>
 // (the last ones checked against their checksums), cuts <out> and the index
 // back to them, and fills shardTodo with the rest. False (with a message) if
@@ -514,6 +573,12 @@ bool prepareShard(const Options &o, const std::string &indexPath, long long &res
     namespace fs = std::filesystem;
     std::error_code ec;
     const uintmax_t have = fs::exists(o.out, ec) ? fs::file_size(o.out, ec) : 0;
+    const std::string movePath = o.out + ".moves";
+    const bool hasLog = fs::exists(movePath, ec);
+    if (ec || (hasLog && (!o.moveLog || !fs::is_regular_file(movePath, ec)))) {
+        std::cerr << movePath << ": expected a regular file with --move-log on, not touching the shard\n";
+        return false;
+    }
     std::string text;
     if (std::ifstream in{indexPath, std::ios::binary}) {
         std::ostringstream all;
@@ -522,6 +587,10 @@ bool prepareShard(const Options &o, const std::string &indexPath, long long &res
     }
     const size_t headerEnd = text.find('\n');
     if (headerEnd == std::string::npos) { // no index, or only an unfinished first line
+        if (hasLog) {
+            std::cerr << movePath << " has no index, not touching it\n";
+            return false;
+        }
         if (have > 0) {
             std::cerr << o.out << " holds " << have << " bytes but has no index (" << indexPath
                       << "): not touching it (use another --out, or move it away)\n";
@@ -574,10 +643,25 @@ bool prepareShard(const Options &o, const std::string &indexPath, long long &res
             }
         }
     }
+    uintmax_t moveBytes = 0;
+    if (o.moveLog) {
+        if (!hasLog && !entries.empty()) {
+            std::cerr << movePath << " missing: cannot add --move-log to an existing shard\n";
+            return false;
+        }
+        if (hasLog && !checkMoveLog(movePath, entries, keep, moveBytes)) return false;
+    }
     const size_t dropped = entries.size() - keep;
     if (dropped > 0)
         std::cerr << "nags_datagen: " << dropped << " indexed game(s) at the end of " << o.out
                   << " are missing or do not match their checksums: played again\n";
+    if (hasLog && fs::file_size(movePath, ec) != moveBytes) {
+        if (!ec) fs::resize_file(movePath, moveBytes, ec);
+        if (ec) {
+            std::cerr << "cannot truncate " << movePath << ": " << ec.message() << "\n";
+            return false;
+        }
+    }
     if (have > offset[keep]) {
         fs::resize_file(o.out, offset[keep], ec); // a game cut off before its index line: played again
         if (ec) {
@@ -651,7 +735,14 @@ int main(int argc, char **argv) {
         std::cerr << "cannot open " << o.out << "\n";
         return 1;
     }
-    std::ofstream index;
+    std::ofstream index, moves;
+    if (o.moveLog) {
+        moves.open(o.out + ".moves", std::ios::app | std::ios::binary);
+        if (!moves) {
+            std::cerr << "cannot open " << o.out << ".moves\n";
+            return 1;
+        }
+    }
     if (shard) {
         index.open(indexPath, std::ios::app | std::ios::binary);
         if (!index) {
@@ -669,7 +760,7 @@ int main(int argc, char **argv) {
     auto start = std::chrono::steady_clock::now();
     std::vector<std::thread> threads;
     for (int i = 0; i < o.threads; ++i) {
-        if (shard) threads.emplace_back(shardWorker, std::cref(o), std::ref(out), std::ref(index));
+        if (shard) threads.emplace_back(shardWorker, std::cref(o), std::ref(out), std::ref(index), std::ref(moves));
         else threads.emplace_back(worker, std::cref(o), i, std::ref(out));
     }
     std::atomic<bool> finished{false};
@@ -684,6 +775,10 @@ int main(int argc, char **argv) {
     for (auto &t : threads) t.join();
     finished = true;
     progress.join();
+    if (writeFailed) {
+        std::cerr << "cannot write shard " << o.out << "\n";
+        return 1;
+    }
     if (o.relabelNodes) {
         const long long kept = positionsWritten.load();
         std::fprintf(stderr, "nags_datagen: relabelled %lld of %lld positions written (%.1f%%) at %llu nodes, mean "
