@@ -181,7 +181,12 @@ again from the start under its original plan (`tools/funnel.py --kind fix`: SPRT
 (1528850), whose engine sources are those of the VM run's base `fa21bd2` (`git diff fa21bd2 7464810 -- src/
 CMakeLists.txt nets/` is empty). Started 2026-10-30 21:39 from `..\NAGS-fix\runs\stalemate_pc.cmd` (through
 `explorer.exe`); funnel: `stalemate-piece: bench 1584695 against 1528850; stages nonreg [-5, 0] 3+0.03 cap 6000`.
-Result: below when it finishes.
+
+**Network 9 step 0.1 (2026-12-26).** The Windows rerun remains unverified. Neither `main` at `cf5ee5a` nor
+`pc/results` at `01f91bc` records a decision. The Linux Cloud workspace had no NAGS job running and no
+Windows worktrees, launcher, `result.json` or `nonreg.log` for this match. Its final score and forfeits
+are unknown. The 2,422 games above belong to the earlier VM run. The user confirmed proceeding in Cloud
+without `06f55df`. No match was started or resumed here.
 
 **Detached-job helpers fixed** (`docs/pc_env.example.ps1`, added here from `fix/round3-review` with these
 changes):

@@ -60,6 +60,20 @@ seed, and no game of a seed twice. The index gives the game boundaries (for
 a validation split by game). Without `--first-game` the output of a command
 is exactly what it was.
 
+**Move log** (`--move-log on`, shards only). Use this from the first game
+to keep the history behind each record. Each line in `<out>.moves` has three
+tab-separated fields in index order. They hold the game number, the starting
+FEN before any random moves, and all moves in space-separated UCI notation.
+Use `--record-state on` for binary records so the fullmove number and side to
+move identify the position in the game.
+
+The generator flushes each game's records, then its move line, then its
+index line. Resuming keeps the complete games common to all three files.
+A missing or unfinished last line causes replay, and any unindexed tail is
+discarded. Keep the same logging option when resuming. An indexed shard
+with no log file cannot be converted in place. Logging leaves the records
+and v2 index unchanged, including the header.
+
 **Deeper labels for chosen positions** (`--relabel-nodes N
 --relabel-select RULE`, opt-in). A kept position chosen by the rule is
 searched again with N nodes by a second searcher with its own table, and
@@ -409,6 +423,20 @@ on a network), `tests/python/test_nnue.py` (features, export, and exact
 agreement between the engine's `eval` and the trainer's integer reference
 `quantized_eval`) and `tests/python/test_nnue_v4.py` (the same for format
 version 4, through castling, promotions and en passant).
+
+**Scale an exported version 3 network** with a fresh output path.
+
+```sh
+python tools/nnue/scale_net.py --net nets/nags.nnue --factor 0.8 --data data/selfplay.bin --out nets/candidates/n8_08.nnue
+```
+
+The tool rounds the output weights and biases and rejects weights outside
+±128. It draws 16,000 binary records without replacement across the files
+given to `--data` (`--seed` defaults to 1). In each output bucket it chooses
+the integer bias that brings the mean engine score closest to the original
+mean times the factor. It reports the remaining signed error in centipawns.
+A bucket absent from the sample keeps its rounded bias with a warning.
+Factor 1 gives a byte-identical copy without needing `--data`.
 
 **Quantization error** (`tools/nnue/quant_error.py`): a training
 checkpoint's float evaluation against the exported network, computed both in
