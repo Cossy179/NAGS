@@ -6,7 +6,9 @@ version of this file, including the ones on `integ/round3`, `fix/round3-review` 
 
 **Run this code:** branch **`main`**, code commit **`26b2d6c`**. Later commits on `main` may change
 documentation only. Section R checks this: `git diff 26b2d6c HEAD -- src CMakeLists.txt cmake tools tests nets`
-must print nothing. If it prints anything, stop and ask the user before running any of it.
+must print nothing. If it prints anything, stop and ask the user before running any of it. (On 2026-12-26 it lists
+the browser build, its tests and two website tools. They do not affect this work, and stage 0 of the Network 9
+brief, `docs/NAGS_Network_9_Codex_Brief.md`, pins a new commit.)
 
 `main` at `26b2d6c` includes:
 
@@ -25,7 +27,9 @@ of `integ/round3`: **1417097, 1340613, 1528850, 1528850** for nags_basic, nags_f
 
 - every label and every training game is made by NAGS's own searches;
 - the only other sources are Syzygy results (exact) and start positions from opening books;
-- Stockfish is an opponent and a measuring stick only, never a teacher.
+- Stockfish is an opponent and a measuring stick only, never a teacher;
+- Network 9 is the one exception: it may also learn from Leela's evaluations
+  (`docs/NAGS_Network_9_Codex_Brief.md`).
 
 ## Status and order
 
@@ -89,7 +93,9 @@ Outcomes not yet recorded anywhere in the repository. When each finishes, its re
      stopped: shards from their indexes, `train.py --resume`, `sprt.py --resume`.
 5. **One heavy job at a time.** Data generation, a match, and GPU training or a GPU timing never overlap: no two
    of them run at the same time. GPU training does not run alongside data generation either. That is the
-   user's rule for this machine, and it is stricter than the GPU's limits.
+   user's rule for this machine, and it is stricter than the GPU's limits. One exception, for Network 9 only:
+   self-play with `--threads 5` may run while Leela labels finished shards on the GPU
+   (`docs/NAGS_Network_9_Codex_Brief.md`).
 6. **Only an SPRT decides strength, and only as declared before its first game.** Copy each declaration into
    `docs/PC_RESULTS.md`, commit and push it before the first game.
    - H1 passes and H0 fails.
@@ -261,6 +267,10 @@ every shell has it: `@('--ft-impl', 'fused')` if this section adopted the fused 
 
 Question: does starting from network 8's weights (`--init-from`) on new data give a network at least as strong as
 training from scratch, in less GPU time?
+
+**Do stage 0 of the Network 9 brief first** (`docs/NAGS_Network_9_Codex_Brief.md`). Network 9 learns from the same
+data and also needs a log of every move, which cannot be added to finished shards. The brief changes two of 6a's
+options: `--threads 5` and `--move-log on`.
 
 **6a. New data (about 20-24 hours; resumable).** In the new directory `$R9`:
 
