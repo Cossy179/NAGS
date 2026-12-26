@@ -50,9 +50,11 @@ class IntegerNet:
     def __init__(self, path):
         ft_w, ft_b, out_w, out_b, info = train.read_net(path)
         kb, mirror, layout = info["king_buckets"], info["mirror"], info["layout"]
-        name = "none" if kb == 1 and not mirror else ",".join(str(int(layout[r * 8 + f])) for r in range(8)
-                                                               for f in range(4))
-        self.king = train.KingBuckets(name, factor=False)
+        # Use the file's full layout, including non-mirrored v3 networks.
+        self.king = train.KingBuckets(factor=False)
+        self.king.count, self.king.mirror = kb, mirror
+        self.king.layout = torch.from_numpy(layout)
+        self.king.rows = kb * train.FEATURES
         self.ft_w = torch.from_numpy(np.vstack([ft_w, np.zeros((1, ft_w.shape[1]), np.int32)])).long()
         self.ft_b = torch.from_numpy(ft_b).long()
         self.out_w = torch.from_numpy(out_w).long()
@@ -67,12 +69,12 @@ class IntegerNet:
         rows = torch.where(rows == self.king.rows, len(ft_w) - 1, rows)
         return (self.ft_b if ft_b is None else ft_b) + ft_w[rows].sum(dim=1)
 
-    def evaluate(self, white, black, stm, bucket):
-        """(engine, rounded) centipawns for the side to move; white/black/stm/bucket as train.tensors gives."""
+    def output_sum(self, white, black, stm, bucket, weights):
+        """Integer engine sum before the output bias and final conversion to centipawns."""
         aw, ab = self._acc(white), self._acc(black)
         s = stm.bool().unsqueeze(1)
         us, them = torch.where(s, ab, aw), torch.where(s, aw, ab)
-        w = self.out_w[bucket]
+        w = weights[bucket]
         h = self.hidden
         # The engine: clipped integer activations, integer sums, divisions truncated towards zero.
         a, b = us.clamp(0, QA), them.clamp(0, QA)
@@ -80,6 +82,11 @@ class IntegerNet:
             total = torch.div((a * a * w[:, :h]).sum(1) + (b * b * w[:, h:]).sum(1), QA, rounding_mode="trunc")
         else:
             total = (a * w[:, :h]).sum(1) + (b * w[:, h:]).sum(1)
+        return total
+
+    def evaluate(self, white, black, stm, bucket):
+        """(engine, rounded) centipawns for the side to move; white/black/stm/bucket as train.tensors gives."""
+        total = self.output_sum(white, black, stm, bucket, self.out_w)
         engine = torch.div((total + self.out_b[bucket]) * SCALE, QA * QB, rounding_mode="trunc")
         return engine.double(), self.float_eval(white, black, stm, bucket)
 

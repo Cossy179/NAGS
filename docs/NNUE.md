@@ -410,6 +410,20 @@ agreement between the engine's `eval` and the trainer's integer reference
 `quantized_eval`) and `tests/python/test_nnue_v4.py` (the same for format
 version 4, through castling, promotions and en passant).
 
+**Scale an exported version 3 network** with a fresh output path.
+
+```sh
+python tools/nnue/scale_net.py --net nets/nags.nnue --factor 0.8 --data data/selfplay.bin --out nets/candidates/n8_08.nnue
+```
+
+The tool rounds the output weights and biases and rejects weights outside
+±128. It draws 16,000 binary records without replacement across the files
+given to `--data` (`--seed` defaults to 1). In each output bucket it chooses
+the integer bias that brings the mean engine score closest to the original
+mean times the factor. It reports the remaining signed error in centipawns.
+A bucket absent from the sample keeps its rounded bias with a warning.
+Factor 1 gives a byte-identical copy without needing `--data`.
+
 **Quantization error** (`tools/nnue/quant_error.py`): a training
 checkpoint's float evaluation against the exported network, computed both in
 floating point and as the engine computes it, so the error splits into weight
