@@ -22,6 +22,13 @@ allowed:
   probes in play.
 - Start positions from human games (opening books).
 
+**Exception for Network 9 (the user's decision, 2026-12-26).** Network 9 may also learn from Leela Chess Zero's
+evaluations of positions from NAGS's own games, to test whether Leela is a better teacher
+(`docs/NAGS_Network_9_Codex_Brief.md`). The rest of the rule stands: the games are NAGS's, and nothing from
+Stockfish is trained on. A NAGS-only network is trained on the same games as the control. A network that learned
+from Leela no longer comes from NAGS alone, so its origin is recorded with it, and an event's rules are checked
+before it is entered. If Leela's labels do not win their match, the exception ends.
+
 The rules of `docs/TESTING.md` hold throughout:
 
 - Only an SPRT decides strength. Gain tests use [0, 10] at 3+0.03 with an 8,000-game cap.
