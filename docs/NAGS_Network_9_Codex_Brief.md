@@ -33,7 +33,7 @@ Don't build anything for a later stage early. A "no" is a result too: record it,
 
 | Finding | What follows |
 |---|---|
-| Network 8's scores are too large for the search, whose margins are fixed in centipawns. At 10,000 nodes a move, scores × 0.8 gained 32 ± 17 Elo and scores × 1.3 lost 38 ± 18. At 3+0.03 the × 0.8 copy passed its test, +20 ± 14 Elo. The 10+0.1 match that follows is in `docs/TESTING.md` (experiment record, "Evaluation scale × 0.8"). | Each network plays at its own best [output scale](#setting-a-networks-output-scale). Otherwise a match between two networks partly measures their scales. |
+| Network 8's scores are too large for the search, whose margins are fixed in centipawns. At 10,000 nodes a move, scores × 0.8 gained 32 ± 17 Elo and scores × 1.3 lost 38 ± 18. The × 0.8 copy then passed both of its matches: +20 ± 14 Elo at 3+0.03, and no regression at 10+0.1 (+6 ± 7). Details are in `docs/TESTING.md` (experiment record, "Evaluation scale × 0.8"). | Each network plays at its own best [output scale](#setting-a-networks-output-scale). Otherwise a match between two networks partly measures their scales. |
 | Labels fitted to game results would teach scores up to 1.3 times larger than NAGS's labels do. | Leela's labels are put on NAGS's scale before training. |
 | An expected score stored in the records' 16-bit score field is off by 0.0003 at most. | The record format and the trainer stay as they are. |
 | `nags_datagen` limits its searches by nodes, never by time. | A job running beside it changes its speed, not its games. |
@@ -212,7 +212,7 @@ Then set each network's output scale.
 |---|---|
 | 1. `n9-leela` against `n9-nags` | H1: `n9-leela` leads. Otherwise `n9-nags` leads. |
 | 2. `n9-blend` against the leader | H1: `n9-blend` leads. |
-| 3. The leader against Network 8, or its × 0.8 copy if that passed its test | H1: play match 4. Otherwise this stage has no candidate, but stage 2 still uses the leader's kind of labels. |
+| 3. The leader against Network 8's × 0.8 copy, which passed its test (`network8-scaled-0.8.nnue`, SHA-256 `fa2d1e891dc798d5…`; the user has the file) | H1: play match 4. Otherwise this stage has no candidate, but stage 2 still uses the leader's kind of labels. |
 | 4. The same pair at 10+0.1, SPRT [−5, 0], at most 6,000 games | H1: the leader is a candidate for the default network, and the user decides. |
 
 If `n9-nags` still leads after match 2, the work with Leela ends and later networks follow the NAGS-only rule.
