@@ -7,6 +7,7 @@ The public site pairs the NAGS knight with the engine's full name, Neuro-Adaptiv
 - On wide screens the headline and knight share a row. Stack the actions above the knight on phones. Keep the daily puzzle and its feedback together.
 - The static knight in `web/knight.webp` is original generated artwork. The optional canvas in `web/projection.js` samples its contours. Motion pauses offscreen and starts disabled for reduced motion. Keep all controls usable independently of the effects.
 - Play, Puzzles and Contracts share the navigation and palette. Keep decorative animation away from board input and use the live game state for status and analysis.
+- The admin panel (`web/admin.html`) uses the same type, near-black surfaces and lime for a denser dashboard. Each view opens with its main number as the headline. Lime is the current period, grey the one before, amber anything waiting for a decision and red a harmful action. Won, drawn and lost are lime, grey and violet everywhere. The chart colours in `web/admin.css` were checked together for colour-blind separation, so change them together.
 
 See `PRODUCT.md` for gameplay and accessibility requirements. The earlier concept below is retained for reference only.
 

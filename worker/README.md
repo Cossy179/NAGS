@@ -40,7 +40,7 @@ The same release applies `0005_rapid.sql`. Public play needs a NAGS account. The
 The single queue defaults to **unrated**. Before switching to ranked, configure a long random `ADMIN_TOKEN` as described below, confirm that a moderator can review reports, and check that players are regularly finding games. Set `RAPID_RANKED` to `"true"` in the Worker configuration and redeploy to switch the queue. With no valid admin secret it stays unrated. Set it back to `"false"` and redeploy to stop new ranked pairings. Existing games retain their terms.
 
 - Rapid Elo starts at 1200 with K=32. Only the Worker can finish a game. A database trigger applies both players' changes once. Bot ratings remain independent. Ranked games exclude same-network pairings and opponents who finished a ranked game together in the previous 24 hours.
-- **Report & block** records the complaint for the current opponent and prevents future pairings. In `admin.html`, open **Human rapid reports** to inspect the server moves and elapsed milliseconds per move. Close the report, void the game to reverse its original rating changes, or suspend a player. A report alone never changes a result. The site restricts its analysis engine during a public game. These measures cannot detect all outside assistance.
+- **Report & block** records the complaint for the current opponent and prevents future pairings. In `admin.html`, open **Fair play**. **Replay** shows the server's moves and the time spent on each one. Close the report, void the result to reverse its original rating changes, or ban a player. A report alone never changes a result. The site restricts its analysis engine during a public game. These measures cannot detect all outside assistance.
 - Account history in the library combines bot and public games. Private replays, guest games, imported studies and one-move practice puzzles stay in local browser storage, scoped to the current profile or guest. Export PGN to keep a copy before clearing site data. PGN import reads one game at a time and uses its main line.
 
 The local browser checks also include `tests/wasm/e2e-rapid.cjs` and `tests/wasm/e2e-analysis.cjs`. The Worker tests exercise both queue settings against the SQL migrations, including a full ranked game and rating reversal.
@@ -61,10 +61,32 @@ and serving `web/` (with `nags.js`/`nags.wasm`) on port 8765, which the Worker a
 
 ## Admin panel and anti-cheat
 
-`web/admin.html` (published with the site at `/admin.html`) lists every rated game
-with its moves, per-move times and anti-cheat flags. From it you can rule a game
-as cheating, which removes it from the leaderboard, and ban a player, which hides
-them and stops them starting rated games.
+`web/admin.html` (published with the site at `/admin.html`) shows how the site is
+doing and what needs a decision:
+
+- **Overview**, **Players** and **Games** chart the last 7 days, 28 days, 12 weeks,
+  52 weeks or all time, next to the period before. These come from the server's own
+  records. Guests' casual games stay on their own device, so they aren't counted.
+- **Visitors** covers the last 30 days, and only browsers that agreed to analytics.
+- **Fair play** lists the games and reports waiting for you. Replay a rated game with
+  its move times and anti-cheat flags, then rule it clean or cheating. Cheating removes
+  it from the leaderboard. A ban hides a player and stops them starting rated games.
+- **Log** lists every decision and every failed sign-in.
+
+Days are UTC. Each chart reads out its values on hover, touch or with the arrow keys,
+and most can be switched to a table. The numbers are read-only counts
+(`src/analytics.js`), need no migration and never include keys, networks or browser IDs.
+The page and the Worker are published separately, in either order: until the Worker has
+the numbers, the page shows lifetime totals and all of Fair play and Log still work.
+
+To see it full of made-up data on your own machine:
+
+```bash
+export ADMIN_TOKEN=$(openssl rand -hex 24)     # a throwaway one, never the live token
+SAMPLE=busy PORT=3001 worker/preview.sh        # or SAMPLE=quiet; from the repository root
+echo "$ADMIN_TOKEN"                            # sign in at http://127.0.0.1:3001/NAGS/admin.html
+node tests/wasm/e2e-admin.cjs                  # with the same ADMIN_TOKEN, in another terminal
+```
 
 **Enable it** with a long random token, stored as a Worker secret (never in git):
 
